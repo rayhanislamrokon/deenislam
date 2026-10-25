@@ -2,18 +2,14 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { HOME_LANGUAGES } from "../../../web/app/data/homeLanguages";
 import { deleteManagedImage } from "../lib/imageUpload";
-import BaseRichTextEditor, {
-  commitRichTextUploads,
-} from "../islamic-lifestyle/RichTextEditor";
+import { commitRichTextUploads } from "../islamic-lifestyle/RichTextEditor";
+import BookPageBuilder from "../books/BookPageBuilder";
 const SAHABA_LANGUAGES = HOME_LANGUAGES.filter(
   (item) => !["iw", "jw"].includes(item.code),
 );
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 ).replace(/\/$/, "");
-const RichTextEditor = (
-  props: Parameters<typeof BaseRichTextEditor>[0],
-) => <BaseRichTextEditor {...props} cleanupUnsavedImages />;
 const empty = {
   slug: "",
   title: "",
@@ -431,26 +427,20 @@ export default function SahabaAdmin() {
               )}
             </label>
             <div className="wide editor">
-              <label>Complete biography text</label>
-              <RichTextEditor
-                value={form.content || ""}
+              <BookPageBuilder
+                pages={form.pages || []}
+                content={form.content || ""}
                 api={API}
                 token={tokenValue}
+                language={form.language || "English"}
                 recordId={`sahaba:${form.slug || "new"}:${form.languageCode}`}
                 onMessage={setMessage}
-                onChange={(content) =>
+                kind="biography"
+                onChange={(pages, content) =>
                   setForm((current: any) => ({
                     ...current,
                     content,
-                    pages: [
-                      {
-                        number: 1,
-                        text: content,
-                        markdown: content,
-                        confidence: 100,
-                        needsReview: false,
-                      },
-                    ],
+                    pages,
                   }))
                 }
               />

@@ -14,6 +14,23 @@ const list = (value, max = 30, maxChars = 1200) =>
         .map((x) => clean(x, maxChars))
         .filter(Boolean)
     : [];
+const structuredPages = (value) =>
+  Array.isArray(value)
+    ? value.slice(0, 100).map((part, partIndex) => ({
+        number: partIndex + 1,
+        title: clean(part?.title, 180) || `Part ${partIndex + 1}`,
+        reference: clean(part?.reference, 500),
+        pages: (Array.isArray(part?.pages) && part.pages.length
+          ? part.pages
+          : [part]
+        ).slice(0, 250).map((page, pageIndex) => ({
+          number: pageIndex + 1,
+          originalPage: Math.max(1, Number(page?.originalPage) || pageIndex + 1),
+          text: clean(page?.text || page?.markdown, 50000),
+          markdown: clean(page?.markdown || page?.text, 50000),
+        })),
+      }))
+    : [];
 const slugify = (value) =>
   clean(value, 120)
     .toLowerCase()
@@ -94,6 +111,7 @@ const ensureSharedCategories = async (collection) => {
 const localizedPayload = (body) => ({
   title: clean(body.title, 180),
   subtitle: clean(body.subtitle, 300),
+  pages: structuredPages(body.pages),
   quran:
     body.quran && typeof body.quran === "object"
       ? {
@@ -137,6 +155,7 @@ const publicItem = (item, language = "en", adminView = false) => {
     category: item.category,
     title: localized.title || item.title,
     subtitle: localized.subtitle || item.subtitle,
+    pages: localized.pages?.length ? localized.pages : item.pages || [],
     icon: item.icon,
     order: item.order,
     published: item.published,
@@ -189,6 +208,7 @@ function createLifestyleRouter(getCollection, adminKey, jwtSecret) {
     category: clean(body.category, 80) || "General Muslim Life",
     title: clean(body.title, 180),
     subtitle: clean(body.subtitle, 300),
+    pages: structuredPages(body.pages),
     icon: clean(body.icon, 20) || "\u25C6",
     order: Math.max(1, Math.min(999, Number(body.order) || 1)),
     published: body.published !== false,

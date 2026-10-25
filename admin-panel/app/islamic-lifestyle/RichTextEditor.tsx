@@ -943,10 +943,11 @@ export default function RichTextEditor({
           border-bottom: 1px solid #c8d9cd;
         }
         .richViewTabs button {
+          position: relative;
           min-height: 43px;
-          border: 0;
+          border: 1px solid #c7d9cc;
           border-radius: 9px;
-          background: transparent;
+          background: #fff;
           color: #315747;
           font-size: 12px;
           font-weight: 800;
@@ -956,9 +957,22 @@ export default function RichTextEditor({
           background: #dfece3;
         }
         .richViewTabs button.active {
+          border-color: #d7b64f;
+          background: #fff5d2;
+          color: #173d2e;
+          box-shadow: inset 0 -3px 0 #c89b18, 0 4px 12px rgba(91, 69, 10, 0.16);
+        }
+        .richViewTabs button.active::before {
+          content: "✓";
+          display: inline-grid;
+          width: 18px;
+          height: 18px;
+          margin-right: 7px;
+          place-items: center;
+          border-radius: 50%;
           background: #087a4d;
           color: #fff;
-          box-shadow: 0 4px 12px rgba(8, 122, 77, 0.2);
+          font-size: 10px;
         }
         .richToolbar {
           display: flex;

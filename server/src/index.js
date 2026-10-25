@@ -1495,6 +1495,12 @@ app.post("/api/auth/login", async (req, res) => {
     res.status(500).json({ message: "Unable to sign in right now." });
   }
 });
+app.get("/api/auth/google-config", (_req, res) => {
+  if (!googleClientId)
+    return res.status(503).json({ message: "Google sign-in is not configured." });
+  res.set("Cache-Control", "public, max-age=3600");
+  res.json({ data: { clientId: googleClientId } });
+});
 app.post("/api/auth/google", async (req, res) => {
   try {
     if (!googleClientId)

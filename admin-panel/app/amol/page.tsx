@@ -115,7 +115,11 @@ export default function AmolAdmin() {
             .join("\n\n"),
           extraction: {
             method: "editorial",
-            pageCount: pages.length,
+            pageCount: pages.reduce(
+              (total: number, part: any) =>
+                total + (part.pages?.length || 1),
+              0,
+            ),
             averageConfidence: 100,
             needsReview: [],
           },

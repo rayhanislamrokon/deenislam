@@ -105,19 +105,19 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
             stay connected with their faith anytime and anywhere.
           </p>
           <nav className='footer-socials'>
-            <a href='https://facebook.com' target='_blank' rel='noreferrer'>
+            <a href='https://facebook.com' target='_blank' rel='noreferrer' aria-label='Facebook'>
               f
             </a>
-            <a href='https://instagram.com' target='_blank' rel='noreferrer'>
+            <a href='https://instagram.com' target='_blank' rel='noreferrer' aria-label='Instagram'>
               ◎
             </a>
-            <a href='https://youtube.com' target='_blank' rel='noreferrer'>
+            <a href='https://youtube.com' target='_blank' rel='noreferrer' aria-label='YouTube'>
               ▶
             </a>
-            <a href='https://x.com' target='_blank' rel='noreferrer'>
-              𝕏
+            <a href='https://x.com' target='_blank' rel='noreferrer' aria-label='X'>
+              X
             </a>
-            <a href='https://whatsapp.com' target='_blank' rel='noreferrer'>
+            <a href='https://whatsapp.com' target='_blank' rel='noreferrer' aria-label='WhatsApp'>
               <MessageCircle />
             </a>
           </nav>

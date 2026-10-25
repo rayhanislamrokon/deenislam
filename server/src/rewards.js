@@ -4,8 +4,8 @@ const jwt = require("jsonwebtoken");
 
 const REQUIRED = 20;
 const FREE_PREMIUM_MS = 24 * 60 * 60 * 1000;
-const FREE_PREMIUM_USES = 5;
-const FREE_CONTENT_USES = 5;
+const FREE_PREMIUM_USES = 10;
+const FREE_CONTENT_USES = 0;
 const FREE_AI_DAILY_LIMIT = 0;
 const ESSENTIAL_AI_DAILY_LIMIT = 4;
 const PAID_AI_DAILY_LIMIT = 12;
@@ -51,7 +51,7 @@ function summary(account = {}, timeZone = "UTC") {
   const now = new Date(),
     today = dayKey(now, timeZone),
     totalRewardedAds =
-      account.rewardModelVersion === 4 && account.rewardDayKey === today
+      account.rewardModelVersion === 5 && account.rewardDayKey === today
         ? Math.max(0, Number(account.dailyRewardedAds) || 0)
         : 0,
     completedBatches = Math.floor(totalRewardedAds / REQUIRED),
@@ -184,12 +184,12 @@ async function accountFor(accounts, ownerKey) {
 async function recordReward(accounts, account, timeZone) {
   const now = new Date(),
     today = dayKey(now, timeZone);
-  if (account.rewardModelVersion !== 4 || account.rewardDayKey !== today)
+  if (account.rewardModelVersion !== 5 || account.rewardDayKey !== today)
     await accounts.updateOne(
       { _id: account._id },
       {
         $set: {
-          rewardModelVersion: 4,
+          rewardModelVersion: 5,
           rewardDayKey: today,
           dailyRewardedAds: 0,
           rewardPremiumGrantedBlocksToday: 0,
@@ -391,6 +391,42 @@ function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
       res.status(500).json({ message: "Unable to record rewarded ad." });
     }
   });
+  router.post("/api/rewards/gam/client-earned", async (req, res) => {
+    try {
+      const ownerKey = owner(req, jwtSecret),
+        clientEventId = String(req.body?.clientEventId || "").slice(0, 100),
+        adUnitPath = String(req.body?.adUnitPath || "").slice(0, 180),
+        expectedPath = String(process.env.GAM_REWARDED_AD_UNIT_PATH || process.env.NEXT_PUBLIC_GAM_REWARDED_AD_UNIT_PATH || ""),
+        timeZone = safeTimeZone(req.get("x-time-zone"));
+      if (!ownerKey || !clientEventId)
+        return res.status(400).json({ message: "Reward details are incomplete." });
+      if (!expectedPath || adUnitPath !== expectedPath)
+        return res.status(400).json({ message: "The rewarded web ad unit is not configured." });
+      const account = await accountFor(getAccounts(), ownerKey), event = {
+        ownerKey,
+        provider: "google_ad_manager",
+        adType: "rewarded_web",
+        transactionId: "gam:" + clientEventId,
+        adUnitId: adUnitPath,
+        rewardAmount: Number(req.body?.rewardAmount) || 1,
+        rewardType: String(req.body?.rewardType || "ai_progress").slice(0, 80),
+        status: "verified",
+        source: "gpt_rewarded_slot_granted",
+        createdAt: new Date(),
+      };
+      try { await getEvents().insertOne(event); }
+      catch (error) {
+        if (error?.code !== 11000) throw error;
+        const current = await getAccounts().findOne({ _id: account._id });
+        return res.json({ data: { ...summary(current, timeZone), verificationUserId: account.verificationUserId } });
+      }
+      const updated = await recordReward(getAccounts(), account, timeZone);
+      res.json({ data: { ...summary(updated, timeZone), verificationUserId: account.verificationUserId } });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Unable to record rewarded web ad." });
+    }
+  });
   router.post("/api/rewards/premium/consume", async (req, res) => {
     try {
       const ownerKey = owner(req, jwtSecret),
@@ -469,7 +505,7 @@ function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
       if (!result.modifiedCount)
         return res.status(429).json({
           message:
-            "You need a Content credit. Watch 20 rewarded ads to earn 5 Content credits.",
+            "This feature requires a paid Premium plan.",
         });
       const updated = await getAccounts().findOne({ _id: account._id });
       res.json({

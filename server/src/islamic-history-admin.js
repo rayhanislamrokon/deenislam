@@ -26,6 +26,14 @@ const chapters = (body) =>
       content: clean(chapter?.content, 100000),
       about: clean(chapter?.about, 5000),
       reference: clean(chapter?.reference, 3000),
+      pages: (Array.isArray(chapter?.pages) ? chapter.pages : [])
+        .slice(0, 250)
+        .map((page, pageIndex) => ({
+          number: pageIndex + 1,
+          text: clean(page?.text || page?.markdown, 100000),
+          markdown: clean(page?.markdown || page?.text, 100000),
+        }))
+        .filter((page) => page.markdown || page.text),
       order: index + 1,
     }))
     .filter((chapter) => chapter.title);

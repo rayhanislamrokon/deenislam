@@ -2,10 +2,12 @@
 const jwt = require("jsonwebtoken");
 const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
 const STATIC_HADITHS = require("../../web/app/data/hadeethenc-en.json");
+const { findCommentary, transliterateArabic } = require("./hadith-admin");
 
 const TYPES = [
   "dua",
   "duas",
+  "amol",
   "dhikr",
   "quran",
   "tafsir",
@@ -80,6 +82,100 @@ function normalize(body, date) {
       instruction: clean(item.instruction, 1000),
       detailArabic: clean(item.detailArabic, 2000),
       detailMeaning: clean(item.detailMeaning, 4000),
+      duaPronunciation: clean(item.duaPronunciation, 12000),
+      duaSource: clean(item.duaSource, 2000),
+      duas: (Array.isArray(item.duas) ? item.duas : [])
+        .slice(0, 50)
+        .map((dua) => ({
+          id: clean(dua.id || dua.contentId, 160),
+          title: clean(dua.title, 120),
+          arabic: clean(dua.arabic, 2000),
+          pronunciation: clean(dua.pronunciation, 12000),
+          meaning: clean(dua.meaning, 4000),
+          source: clean(dua.source, 2000),
+        }))
+        .filter((dua) => dua.title && (dua.arabic || dua.meaning)),
+      amolParts: (Array.isArray(item.amolParts) ? item.amolParts : [])
+        .slice(0, 100)
+        .map((part, partIndex) => ({
+          number: Math.max(1, Number(part.number) || partIndex + 1),
+          title: clean(part.title, 180),
+          content: clean(part.content, 30000),
+        }))
+        .filter((part) => part.title || part.content),
+      bookSlug: clean(item.bookSlug, 180),
+      bookTitle: clean(item.bookTitle, 180),
+      bookAuthor: clean(item.bookAuthor, 180),
+      bookPartNumber: item.bookPartNumber == null ? undefined : Math.max(1, Math.floor(Number(item.bookPartNumber) || 1)),
+      bookPartTitle: clean(item.bookPartTitle, 180),
+      bookStartPage: item.bookStartPage == null ? undefined : Math.max(1, Math.floor(Number(item.bookStartPage) || 1)),
+      bookEndPage: item.bookEndPage == null ? undefined : Math.max(1, Math.floor(Number(item.bookEndPage) || 1)),
+      bookPages: (Array.isArray(item.bookPages) ? item.bookPages : [])
+        .slice(0, 100)
+        .map((page, pageIndex) => ({
+          number: Math.max(1, Number(page.number) || pageIndex + 1),
+          originalPage: Math.max(1, Number(page.originalPage) || Number(page.number) || pageIndex + 1),
+          text: clean(page.text, 30000),
+          imageUrl: clean(page.imageUrl, 2000),
+        }))
+        .filter((page) => page.text || page.imageUrl),
+      lifestyleCategorySlug: clean(item.lifestyleCategorySlug, 180),
+      lifestyleCategoryTitle: clean(item.lifestyleCategoryTitle, 180),
+      lifestylePartId: clean(item.lifestylePartId, 180),
+      lifestylePartTitle: clean(item.lifestylePartTitle, 180),
+      lifestyleStartPage: item.lifestyleStartPage == null ? undefined : Math.max(1, Math.floor(Number(item.lifestyleStartPage) || 1)),
+      lifestyleEndPage: item.lifestyleEndPage == null ? undefined : Math.max(1, Math.floor(Number(item.lifestyleEndPage) || 1)),
+      lifestylePages: (Array.isArray(item.lifestylePages) ? item.lifestylePages : [])
+        .slice(0, 100)
+        .map((page, pageIndex) => ({
+          number: Math.max(1, Number(page.number) || pageIndex + 1),
+          title: clean(page.title, 180),
+          content: clean(page.content, 30000),
+        }))
+        .filter((page) => page.title || page.content),
+      prophetSlug: clean(item.prophetSlug, 180),
+      prophetName: clean(item.prophetName, 180),
+      prophetPartNumber: item.prophetPartNumber == null ? undefined : Math.max(1, Math.floor(Number(item.prophetPartNumber) || 1)),
+      prophetPartTitle: clean(item.prophetPartTitle, 250),
+      prophetStartPage: item.prophetStartPage == null ? undefined : Math.max(1, Math.floor(Number(item.prophetStartPage) || 1)),
+      prophetEndPage: item.prophetEndPage == null ? undefined : Math.max(1, Math.floor(Number(item.prophetEndPage) || 1)),
+      prophetPages: (Array.isArray(item.prophetPages) ? item.prophetPages : [])
+        .slice(0, 100)
+        .map((page, pageIndex) => ({
+          number: Math.max(1, Number(page.number) || pageIndex + 1),
+          title: clean(page.title, 180),
+          content: clean(page.content, 30000),
+        }))
+        .filter((page) => page.title || page.content),
+      sahabaSlug: clean(item.sahabaSlug, 180),
+      sahabaTitle: clean(item.sahabaTitle, 180),
+      sahabaPartNumber: item.sahabaPartNumber == null ? undefined : Math.max(1, Math.floor(Number(item.sahabaPartNumber) || 1)),
+      sahabaPartTitle: clean(item.sahabaPartTitle, 250),
+      sahabaStartPage: item.sahabaStartPage == null ? undefined : Math.max(1, Math.floor(Number(item.sahabaStartPage) || 1)),
+      sahabaEndPage: item.sahabaEndPage == null ? undefined : Math.max(1, Math.floor(Number(item.sahabaEndPage) || 1)),
+      sahabaPages: (Array.isArray(item.sahabaPages) ? item.sahabaPages : [])
+        .slice(0, 100)
+        .map((page, pageIndex) => ({
+          number: Math.max(1, Number(page.number) || pageIndex + 1),
+          originalPage: Math.max(1, Number(page.originalPage) || Number(page.number) || pageIndex + 1),
+          text: clean(page.text, 30000),
+          imageUrl: clean(page.imageUrl, 2000),
+        }))
+        .filter((page) => page.text || page.imageUrl),
+      historySlug: clean(item.historySlug, 180),
+      historyTitle: clean(item.historyTitle, 220),
+      historyPartNumber: item.historyPartNumber == null ? undefined : Math.max(1, Math.floor(Number(item.historyPartNumber) || 1)),
+      historyPartTitle: clean(item.historyPartTitle, 250),
+      historyStartPage: item.historyStartPage == null ? undefined : Math.max(1, Math.floor(Number(item.historyStartPage) || 1)),
+      historyEndPage: item.historyEndPage == null ? undefined : Math.max(1, Math.floor(Number(item.historyEndPage) || 1)),
+      historyPages: (Array.isArray(item.historyPages) ? item.historyPages : [])
+        .slice(0, 100)
+        .map((page, pageIndex) => ({
+          number: Math.max(1, Number(page.number) || pageIndex + 1),
+          title: clean(page.title, 180),
+          content: clean(page.content, 30000),
+        }))
+        .filter((page) => page.title || page.content),
       surahNumber:
         item.surahNumber == null
           ? undefined
@@ -112,7 +208,12 @@ function normalize(body, date) {
           : Math.min(100000, Math.max(1, Math.floor(Number(item.target) || 1))),
       contentId: clean(item.contentId, 160),
       hadithCollection: clean(item.hadithCollection, 180),
+      hadithCollectionId: clean(item.hadithCollectionId, 30),
       hadithNumber: clean(item.hadithNumber, 80),
+      hadithPronunciation: clean(item.hadithPronunciation, 12000),
+      hadithExplanation: clean(item.hadithExplanation, 30000),
+      hadithEssence: clean(item.hadithEssence, 20000),
+      hadithSource: clean(item.hadithSource, 2000),
       tafsirSourceId: clean(item.tafsirSourceId, 100),
       tafsirSourceName: clean(item.tafsirSourceName, 240),
       ayahs: (Array.isArray(item.ayahs) ? item.ayahs : [])
@@ -161,7 +262,45 @@ function normalize(body, date) {
 function publicPlan(item) {
   if (!item) return null;
   const { _id, ...data } = item;
-  return { id: _id.toString(), ...data };
+  const tasks = [];
+  let duaTask = null;
+  for (const task of Array.isArray(data.tasks) ? data.tasks : []) {
+    if (task.type !== "dua") {
+      tasks.push(task);
+      continue;
+    }
+    const entries = Array.isArray(task.duas) && task.duas.length
+      ? task.duas
+      : [{
+          id: task.contentId || task.id,
+          title: task.title,
+          arabic: task.detailArabic,
+          pronunciation: task.duaPronunciation,
+          meaning: task.detailMeaning,
+          source: task.duaSource,
+        }];
+    if (!duaTask) {
+      duaTask = { ...task, duas: [] };
+      tasks.push(duaTask);
+    }
+    const known = new Set(duaTask.duas.map((dua) => String(dua.id || dua.title)));
+    for (const entry of entries) {
+      const key = String(entry.id || entry.title);
+      if (key && !known.has(key)) {
+        duaTask.duas.push(entry);
+        known.add(key);
+      }
+    }
+  }
+  if (duaTask && duaTask.duas.length > 1) {
+    duaTask.title = "Dua & Azkar";
+    duaTask.subtitle = `${duaTask.duas.length} Duas selected`;
+    duaTask.rewardPoints = duaTask.duas.reduce(
+      (total, dua) => total + (Number(dua.rewardPoints) || 0),
+      Number(duaTask.rewardPoints) || 0,
+    );
+  }
+  return { id: _id.toString(), ...data, tasks };
 }
 async function hydrateQuranAyahs(item, getSources) {
   if (!item || !Array.isArray(item.tasks)) return item;
@@ -247,18 +386,31 @@ async function hydrateHadithTasks(item, getSources) {
     item.tasks.map(async (task) => {
       if (task.type !== "hadith" || !task.hadithNumber) return task;
       const number = String(task.hadithNumber);
-      let row = collection
-        ? await collection.findOne({
+      const query = {
             recordType: { $ne: "collection" },
             $or: [
               { hadithNumber: number },
               { hadithNumber: Number(number) },
               { id: number },
             ],
-          })
+          };
+      if (task.hadithCollectionId) query.collectionId = task.hadithCollectionId;
+      let row = collection
+        ? await collection.findOne(query)
         : null;
-      if (!row) row = STATIC_HADITHS.find((entry) => String(entry.id) === number);
-      if (!row) return task;
+      if (!row && !task.hadithCollectionId)
+        row = STATIC_HADITHS.find((entry) => String(entry.id) === number);
+      if (!row) {
+        const commentary = findCommentary(task.detailMeaning);
+        return {
+          ...task,
+          hadithPronunciation: task.hadithPronunciation || transliterateArabic(task.detailArabic),
+          hadithExplanation: task.hadithExplanation || commentary?.explanation || "",
+          hadithEssence: task.hadithEssence || commentary?.benefits || "",
+          hadithSource: task.hadithSource || commentary?.source || task.instruction || "",
+        };
+      }
+      const commentary = findCommentary(row.text || row.meaning || task.detailMeaning);
       const source = clean(row.collectionName || row.collectionId || task.hadithCollection || "HadeethEnc", 180);
       return {
         ...task,
@@ -267,6 +419,10 @@ async function hydrateHadithTasks(item, getSources) {
         instruction: clean(row.reference || row.source || task.instruction, 1000),
         detailArabic: clean(row.arabic || task.detailArabic, 2000),
         detailMeaning: clean(row.text || row.meaning || row.explanation || task.detailMeaning, 10000),
+        hadithPronunciation: clean(row.pronunciation || task.hadithPronunciation || transliterateArabic(row.arabic || task.detailArabic), 12000),
+        hadithExplanation: clean(row.explanation || task.hadithExplanation || commentary?.explanation, 30000),
+        hadithEssence: clean(row.benefits || row.essence || task.hadithEssence || commentary?.benefits, 20000),
+        hadithSource: clean(commentary?.source || row.reference || row.source || task.hadithSource, 2000),
         hadithCollection: source,
       };
     }),
@@ -360,6 +516,11 @@ function createDailyPrayerRouter(
           .find({ recordType: { $ne: "collection" } })
           .sort({ collectionId: 1, hadithNumber: 1 })
           .limit(1000)
+          .toArray();
+      else if (type === "amol")
+        rows = await source("books", "books")
+          .find({ category: "Amol", published: { $ne: false } })
+          .sort({ title: 1 })
           .toArray();
       else if (type === "books")
         rows = await source("books", "books")

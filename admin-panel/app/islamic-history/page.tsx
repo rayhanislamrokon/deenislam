@@ -4,9 +4,8 @@ import Link from "next/link";
 import AdminLanguagePicker, {
   ADMIN_LANGUAGES,
 } from "../components/AdminLanguagePicker";
-import RichTextEditor, {
-  commitRichTextUploads,
-} from "../islamic-lifestyle/RichTextEditor";
+import { commitRichTextUploads } from "../islamic-lifestyle/RichTextEditor";
+import BookPageBuilder from "../books/BookPageBuilder";
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 ).replace(/\/$/, "");
@@ -15,6 +14,11 @@ type Chapter = {
   content: string;
   about: string;
   reference: string;
+  pages?: Array<{
+    number: number;
+    text?: string;
+    markdown?: string;
+  }>;
 };
 type Form = {
   id: string;
@@ -250,78 +254,51 @@ export default function IslamicHistoryManager() {
             </label>
           </div>
           <div className="chapterHead">
-            <h3>Content chapters</h3>
-            <button
-              type="button"
-              onClick={() =>
-                setForm({
-                  ...form,
-                  chapters: [
-                    ...form.chapters,
-                    { title: "", content: "", about: "", reference: "" },
-                  ],
-                })
-              }
-            >
-              + Add chapter
-            </button>
+            <h3>History parts and pages</h3>
           </div>
+          <BookPageBuilder
+            pages={form.chapters.map((chapter, index) => ({
+              ...chapter,
+              number: index + 1,
+              text: chapter.content,
+              markdown: chapter.content,
+            }))}
+            content={form.chapters.map((chapter) => chapter.content).join("\n\n")}
+            api={API}
+            token={token}
+            language={language.toUpperCase()}
+            recordId={`history:${form.id || "new"}:${language}`}
+            kind="structured-book"
+            onMessage={setMessage}
+            onChange={(parts) =>
+              setForm((current) => ({
+                ...current,
+                chapters: parts.map((part, index) => ({
+                  title: part.title || `Part ${index + 1}`,
+                  reference: part.reference || "",
+                  pages: part.pages || [],
+                  content: (part.pages || [])
+                    .map((page) => page.markdown || page.text || "")
+                    .filter(Boolean)
+                    .join("\n\n"),
+                  about: current.chapters[index]?.about || "",
+                })),
+              }))
+            }
+          />
           {form.chapters.map((chapter, index) => (
-            <article key={index}>
+            <article key={`history-about-${index}`}>
               <div className="chapterTop">
-                <b>CHAPTER {index + 1}</b>
-                {form.chapters.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm({
-                        ...form,
-                        chapters: form.chapters.filter((_, i) => i !== index),
-                      })
-                    }
-                  >
-                    Remove
-                  </button>
-                )}
+                <b>PART {index + 1} DETAILS</b>
               </div>
               <label>
-                Chapter title
-                <input
-                  required
-                  value={chapter.title}
-                  onChange={(e) =>
-                    updateChapter(index, "title", e.target.value)
-                  }
-                />
-              </label>
-              <div className="chapterEditor">
-                <label>Detailed content</label>
-                <RichTextEditor
-                  value={chapter.content}
-                  onChange={(value) => updateChapter(index, "content", value)}
-                  api={API}
-                  token={token}
-                  onMessage={setMessage}
-                  recordId={`history:${form.id || "new"}:${index}`}
-                />
-              </div>
-              <label>
-                About this chapter
+                About this part
                 <textarea
                   value={chapter.about || ""}
                   onChange={(e) =>
                     updateChapter(index, "about", e.target.value)
                   }
                   placeholder="Short chapter introduction shown in App and Web"
-                />
-              </label>
-              <label>
-                Quran / Hadith / verified source
-                <textarea
-                  value={chapter.reference}
-                  onChange={(e) =>
-                    updateChapter(index, "reference", e.target.value)
-                  }
                 />
               </label>
             </article>

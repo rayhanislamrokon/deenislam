@@ -2,6 +2,7 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
 const { deleteStoredImages } = require("./s3-books");
+const { transliterateArabic } = require("./hadith-admin");
 const clean = (v, n = 30000) =>
   String(v ?? "")
     .trim()
@@ -33,7 +34,7 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
     name: clean(b.name, 500),
     description: clean(b.description, 1200),
     arabic: clean(b.arabic),
-    pronunciation: clean(b.pronunciation),
+    pronunciation: clean(b.pronunciation) || transliterateArabic(clean(b.arabic)),
     meaning: clean(b.meaning),
     source: clean(b.source, 1500),
     category: clean(b.category, 200) || "General",
@@ -146,7 +147,10 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
             name: t?.name || row.name,
             description: t?.description || row.description || "",
             arabic: row.arabic,
-            pronunciation: t?.pronunciation || row.pronunciation,
+            pronunciation:
+              t?.pronunciation ||
+              row.pronunciation ||
+              transliterateArabic(row.arabic),
             meaning: t?.meaning || row.meaning,
             source: t?.source || row.source,
             category: t?.category || row.category,

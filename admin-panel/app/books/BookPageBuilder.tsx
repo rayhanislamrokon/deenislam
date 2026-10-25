@@ -133,7 +133,7 @@ export default function BookPageBuilder({
   };
   return (
     <section className="builder">
-      <header>
+      <div className="builderHero">
         <div>
           <small>
             {structured
@@ -154,7 +154,7 @@ export default function BookPageBuilder({
         <button type="button" onClick={add}>
           + Add {unit.toLowerCase()}
         </button>
-      </header>
+      </div>
       <nav className="pageTabs">
         {list.map((part, i) => (
           <a key={i} href={`#book-page-${i + 1}`}>
@@ -222,7 +222,7 @@ export default function BookPageBuilder({
               <div className="subPages">
                 {subPages(part).map((page, pageIndex) => (
                   <section key={pageIndex}>
-                    <header>
+                    <div className="pageHeader">
                       <b>
                         PAGE {pageIndex + 1}
                         {page.originalPage
@@ -236,7 +236,7 @@ export default function BookPageBuilder({
                       >
                         Remove page
                       </button>
-                    </header>
+                    </div>
                     <RichTextEditor
                       value={value(page)}
                       onChange={(html) => updateSub(index, pageIndex, html)}
@@ -285,30 +285,60 @@ export default function BookPageBuilder({
           border-radius: 16px;
           background: #f7fbf8;
         }
-        .builder > header,
+        .builderHero,
         .partHead,
-        .subPages section > header {
+        .pageHeader {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
         }
-        .builder h3 {
-          margin: 4px 0;
-          color: #173d2e;
+        .builderHero {
+          margin: -16px -16px 16px;
+          padding: 20px 22px;
+          border-radius: 16px 16px 12px 12px;
+          background: linear-gradient(135deg, #075b3b 0%, #087a4d 100%);
+          color: #fff;
+          box-shadow: 0 8px 22px rgba(7, 91, 59, 0.18);
         }
-        .builder small {
-          color: #a27f24;
+        .builderHero > div {
+          min-width: 0;
+          flex: 1;
+        }
+        .builderHero > button {
+          flex: none;
+          min-width: 112px;
+          border: 1px solid rgba(255, 255, 255, 0.28);
+          background: rgba(255, 255, 255, 0.14);
+          box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+        }
+        .builderHero > button:hover {
+          background: rgba(255, 255, 255, 0.22);
+        }
+        .builderHero h3 {
+          margin: 4px 0;
+          color: #fff;
+          font-size: 20px;
+          line-height: 1.2;
+        }
+        .builderHero small {
+          color: #f1cf68;
           font-size: 9px;
           font-weight: 900;
           letter-spacing: 1px;
         }
-        .builder p {
+        .builderHero p {
           margin: 0;
-          color: #6d7d74;
-          font-size: 10px;
+          max-width: 560px;
+          color: #e4f3e9;
+          font-size: 12px;
+          line-height: 1.5;
         }
-        .builder button {
+        .builderHero > button,
+        .partHead button,
+        .pageHeader button,
+        .addPage,
+        .addBottom {
           border: 0;
           border-radius: 9px;
           padding: 9px 12px;
@@ -354,7 +384,7 @@ export default function BookPageBuilder({
           gap: 8px;
         }
         .partHead b,
-        .subPages header b {
+        .pageHeader b {
           color: #087a4d;
           font-size: 11px;
         }
@@ -406,8 +436,11 @@ export default function BookPageBuilder({
           border-radius: 12px;
           background: #f9fcfa;
         }
-        .subPages section > header {
+        .pageHeader {
           margin-bottom: 9px;
+          padding: 12px 14px;
+          border-radius: 10px;
+          background: #e9f5ed;
         }
         .pages :global(.tiptapShell),
         .subPages :global(.tiptapShell) {
@@ -429,10 +462,13 @@ export default function BookPageBuilder({
           margin-top: 13px;
         }
         @media (max-width: 700px) {
-          .builder > header,
+          .builderHero,
           .partHead {
             align-items: flex-start;
             flex-direction: column;
+          }
+          .builderHero > button {
+            width: 100%;
           }
           .partFields {
             grid-template-columns: 1fr;

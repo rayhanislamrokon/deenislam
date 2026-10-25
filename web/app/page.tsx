@@ -180,6 +180,13 @@ const nav = [
   ["🔖", "Bookmarks"],
   ["⚙", "Settings"],
 ] as const;
+const mobileNav = [
+  { target: "Home", label: "Home", bn: "হোম" },
+  { target: "Islamic Books", label: "Library", bn: "লাইব্রেরি" },
+  { target: "Islamic AI", label: "AI", bn: "AI", featured: true },
+  { target: "Masala", label: "Masala", bn: "মাসআলা" },
+  { target: "Profile", label: "Profile", bn: "প্রোফাইল" },
+] as const;
 const features = [
   ["📖", "Quran", "Read & Listen"],
   ["▤", "Hadith", "Authentic Sayings"],
@@ -1069,6 +1076,7 @@ export default function Home() {
                   <DeenIcon name='Language' size={15} strokeWidth={2} />
                 </span>
                 <b>{selectedLanguage.label}</b>
+                <small className='mobile-language-code'>{selectedLanguage.short}</small>
                 <em aria-hidden='true' />
               </button>
               {languageOpen && (
@@ -1413,7 +1421,15 @@ export default function Home() {
                   ],
                   ["▥", "Knowledge", "Learn Islamic knowledge and resources"],
                 ].map(([icon, title, sub]) => (
-                  <button key={title} onClick={() => act(`${title} opened`)}>
+                  <button
+                    key={title}
+                    onClick={() => {
+                      navigate(title);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                      act(`${title} opened`);
+                    }}
+                    aria-label={`Open ${title}`}
+                  >
                     <i>
                       <DeenIcon name={title} size={23} />
                     </i>
@@ -1560,17 +1576,18 @@ export default function Home() {
         )}
         {active === "Home" && <SiteFooter navigate={navigate} act={act} />}
       </section>
-      <nav className='mobile'>
-        {nav.slice(0, 5).map(([, label]) => (
+      <nav className='mobile' aria-label='Mobile navigation'>
+        {mobileNav.map((item) => (
           <button
-            key={label}
-            className={active === label ? "active" : ""}
-            onClick={() => navigate(label)}
+            key={item.target}
+            className={`${active === item.target ? "active" : ""} ${"featured" in item && item.featured ? "mobile-ai" : ""}`.trim()}
+            onClick={() => navigate(item.target)}
+            aria-label={item.label}
           >
             <i>
-              <DeenIcon name={label} />
+              <DeenIcon name={item.target} />
             </i>
-            <span>{t(label)}</span>
+            <span>{language === "bn" ? item.bn : item.label}</span>
           </button>
         ))}
       </nav>

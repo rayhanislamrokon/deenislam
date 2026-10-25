@@ -29,6 +29,13 @@ const localized = (body) => ({
           title: clean(part?.title, 250),
           story: clean(part?.story, 50000),
           reference: clean(part?.reference, 1500),
+          pages: Array.isArray(part?.pages)
+            ? part.pages.slice(0, 250).map((page, pageIndex) => ({
+                number: pageIndex + 1,
+                text: clean(page?.text, 50000),
+                markdown: clean(page?.markdown ?? page?.text, 50000),
+              }))
+            : [],
           order: index + 1,
         }))
         .filter((part) => part.title || part.story || part.reference)

@@ -75,6 +75,20 @@ const clean = (v, n = 12000) =>
   String(v ?? "")
     .trim()
     .slice(0, n);
+const ARABIC_LATIN = {
+  "ا":"ā","أ":"a","إ":"i","آ":"ā","ب":"b","ت":"t","ث":"th","ج":"j","ح":"ḥ","خ":"kh",
+  "د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"ṣ","ض":"ḍ","ط":"ṭ","ظ":"ẓ",
+  "ع":"ʿ","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"ah",
+  "و":"w","ي":"y","ى":"ā","ء":"ʾ","ؤ":"ʾ","ئ":"ʾ","َ":"a","ِ":"i","ُ":"u","ْ":"",
+  "ّ":"","ً":"an","ٍ":"in","ٌ":"un","ـ":""
+};
+const transliterateArabic = (value) =>
+  String(value || "")
+    .split("")
+    .map((character) => ARABIC_LATIN[character] ?? character)
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
 const language = (v) => {
   const x = clean(v, 20).toLowerCase();
   return /^[a-z]{2,3}(?:-[a-z]{2,8})?$/.test(x) ? x : "en";
@@ -575,6 +589,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
               title: "Hadith " + no,
               text,
               arabic: clean(item.arabic, 20000),
+              pronunciation: transliterateArabic(item.arabic),
               by: narrator,
               book: String(item.chapterId || "1"),
               sectionName:
@@ -616,6 +631,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
           title: "Hadith " + item.hadithnumber,
           text: clean(item.text, 30000),
           arabic: clean(arabicByNumber.get(String(item.hadithnumber)), 20000),
+          pronunciation: transliterateArabic(arabicByNumber.get(String(item.hadithnumber))),
           by: "",
           book: String(item.reference?.book || "1"),
           sectionName:
@@ -666,6 +682,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
             title: override.title || source.title,
             text: override.text || source.text,
             arabic: override.arabic || source.arabic,
+            pronunciation: override.pronunciation || source.pronunciation,
             by: override.by || source.by,
             book: override.book || source.book,
             sectionName: override.sectionName || source.sectionName,
@@ -805,4 +822,4 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
   );
   return router;
 }
-module.exports = { createHadithRouter };
+module.exports = { createHadithRouter, findCommentary, transliterateArabic };

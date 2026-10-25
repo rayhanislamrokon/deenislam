@@ -8,6 +8,7 @@ type Era = {
   summary: string;
   topics: string[];
   chapterContent?: string[];
+  chapterPages?: string[][];
   chapterAbout?: string[];
   chapterReferences?: string[];
 };
@@ -300,6 +301,7 @@ export function IslamicHistoryWorkspace({
 }) {
   const [selected, setSelected] = useState<Era | null>(null),
     [chapter, setChapter] = useState<number | null>(null),
+    [selectedPage, setSelectedPage] = useState(0),
     [eras, setEras] = useState<Era[]>(ERAS);
   useEffect(() => {
     let live = true;
@@ -320,6 +322,13 @@ export function IslamicHistoryWorkspace({
             topics: (item.chapters || []).map((chapter: any) => chapter.title),
             chapterContent: (item.chapters || []).map(
               (chapter: any) => chapter.content || "",
+            ),
+            chapterPages: (item.chapters || []).map((chapter: any) =>
+              chapter.pages?.length
+                ? chapter.pages.map(
+                    (page: any) => page.markdown || page.text || "",
+                  )
+                : [chapter.content || ""],
             ),
             chapterAbout: (item.chapters || []).map(
               (chapter: any) => chapter.about || "",
@@ -355,6 +364,7 @@ export function IslamicHistoryWorkspace({
   const open = (era: Era) => {
     setSelected(era);
     setChapter(null);
+    setSelectedPage(0);
     window.history.pushState({}, "", `/islamic-history/${era.id}`);
   };
   useEffect(() => {
@@ -367,6 +377,7 @@ export function IslamicHistoryWorkspace({
       setChapter(
         era && number >= 1 && number <= era.topics.length ? number - 1 : null,
       );
+      setSelectedPage(0);
     };
     sync();
     window.addEventListener("popstate", sync);
@@ -375,6 +386,7 @@ export function IslamicHistoryWorkspace({
   const openChapter = (index: number) => {
     if (!selected) return;
     setChapter(index);
+    setSelectedPage(0);
     window.history.pushState(
       {},
       "",
@@ -383,6 +395,9 @@ export function IslamicHistoryWorkspace({
   };
   if (selected && chapter !== null) {
     const title = selected.topics[chapter],
+      pages = selected.chapterPages?.[chapter]?.filter(Boolean) || [
+        selected.chapterContent?.[chapter] || selected.summary,
+      ],
       copy = `${title}\n\n${selected.title} · ${selected.range}\n\n${selected.summary}`;
     return (
       <div className='history-chapter'>
@@ -407,9 +422,34 @@ export function IslamicHistoryWorkspace({
           <div
             className='history-content'
             dangerouslySetInnerHTML={{
-              __html: selected.chapterContent?.[chapter] || selected.summary,
+              __html: pages[selectedPage] || selected.summary,
             }}
           />
+          {pages.length > 1 && (
+            <nav className='sahaba-page-nav'>
+              <button
+                disabled={selectedPage === 0}
+                onClick={() =>
+                  setSelectedPage((value) => Math.max(0, value - 1))
+                }
+              >
+                ← Previous page
+              </button>
+              <span>
+                Page {selectedPage + 1} / {pages.length}
+              </span>
+              <button
+                disabled={selectedPage === pages.length - 1}
+                onClick={() =>
+                  setSelectedPage((value) =>
+                    Math.min(pages.length - 1, value + 1),
+                  )
+                }
+              >
+                Next page →
+              </button>
+            </nav>
+          )}
           {selected.chapterReferences?.[chapter] ? (
             <aside>
               <b>Verified sources</b>

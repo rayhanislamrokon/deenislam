@@ -4,6 +4,21 @@ import { HadithWorkspace } from "./HadithWorkspace";
 import { TafsirWorkspace } from "./TafsirWorkspace";
 import { IslamicHistoryWorkspace } from "./IslamicHistoryWorkspace";
 import { DeenIcon } from "./DeenIcon";
+import { AdSenseUnit } from "./AdSenseUnit";
+import { RewardedWebAd } from "./RewardedWebAd";
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (options: { client_id: string; callback: (response: { credential?: string }) => void; auto_select?: boolean; cancel_on_tap_outside?: boolean }) => void;
+          renderButton: (element: HTMLElement, options: Record<string, string | number | boolean>) => void;
+        };
+      };
+    };
+  }
+}
 
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
@@ -17,6 +32,83 @@ const descriptionText = (value = "") =>
     .replace(/&gt;/gi, ">")
     .replace(/\s+/g, " ")
     .trim();
+
+type ConfirmTone = "default" | "danger" | "location";
+const deenConfirm = ({
+  title,
+  message,
+  confirmText = "Continue",
+  cancelText = "Cancel",
+  tone = "default",
+}: {
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  tone?: ConfirmTone;
+}) =>
+  new Promise<boolean>((resolve) => {
+    const old = document.querySelector(".deen-confirm-backdrop");
+    old?.remove();
+    const backdrop = document.createElement("div");
+    backdrop.className = `deen-confirm-backdrop tone-${tone}`;
+    const modal = document.createElement("section");
+    modal.className = "deen-confirm-modal";
+    modal.setAttribute("role", "alertdialog");
+    modal.setAttribute("aria-modal", "true");
+    const close = document.createElement("button");
+    close.className = "deen-confirm-close";
+    close.type = "button";
+    close.setAttribute("aria-label", "Close dialog");
+    close.textContent = "×";
+    const brand = document.createElement("div");
+    brand.className = "deen-confirm-brand";
+    brand.innerHTML = "<i>☾</i><b>DEEN ISLAM</b>";
+    const icon = document.createElement("span");
+    icon.className = "deen-confirm-icon";
+    icon.textContent = tone === "danger" ? "!" : tone === "location" ? "⌖" : "✓";
+    const eyebrow = document.createElement("small");
+    eyebrow.textContent = tone === "danger" ? "PLEASE CONFIRM" : tone === "location" ? "LOCATION ACCESS" : "CONFIRM ACTION";
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    const copy = document.createElement("p");
+    copy.textContent = message;
+    const actions = document.createElement("div");
+    actions.className = "deen-confirm-actions";
+    const cancel = document.createElement("button");
+    cancel.className = "deen-confirm-cancel";
+    cancel.type = "button";
+    cancel.textContent = cancelText;
+    const confirmButton = document.createElement("button");
+    confirmButton.className = "deen-confirm-accept";
+    confirmButton.type = "button";
+    confirmButton.textContent = confirmText;
+    actions.append(cancel, confirmButton);
+    modal.append(close, brand, icon, eyebrow, heading, copy, actions);
+    backdrop.append(modal);
+    document.body.append(backdrop);
+    document.body.classList.add("dialog-open");
+    const finish = (answer: boolean) => {
+      document.removeEventListener("keydown", onKey);
+      backdrop.classList.add("closing");
+      document.body.classList.remove("dialog-open");
+      window.setTimeout(() => backdrop.remove(), 140);
+      resolve(answer);
+    };
+    close.onclick = () => finish(false);
+    cancel.onclick = () => finish(false);
+    confirmButton.onclick = () => finish(true);
+    backdrop.onmousedown = (event) => {
+      if (event.target === backdrop) finish(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        finish(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    window.setTimeout(() => cancel.focus(), 0);
+  });
 type Props = { feature: string; onBack: () => void; language?: string };
 type WebNotification = {
   id: string;
@@ -110,6 +202,12 @@ type LifestyleItem = {
   subtitle: string;
   icon?: string;
   order?: number;
+  pages?: Array<{
+    number: number;
+    title?: string;
+    reference?: string;
+    pages?: Array<{ number: number; text?: string; markdown?: string }>;
+  }>;
   quran?: {
     surah?: string;
     reference?: string;
@@ -1344,6 +1442,8 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
   const [items, setItems] = useState<LifestyleItem[]>([]),
     [category, setCategory] = useState<LifestyleItem | null>(null),
     [chapter, setChapter] = useState<LifestyleItem | null>(null),
+    [partIndex, setPartIndex] = useState(0),
+    [pageIndex, setPageIndex] = useState(0),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   useEffect(() => {
@@ -1386,6 +1486,11 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
     [items, category],
   );
   const push = (path: string) => window.history.pushState({}, "", path);
+  const lifestyleParts = chapter?.pages || [];
+  const activePart = lifestyleParts[partIndex];
+  const activePages = activePart?.pages || [];
+  const activePage = activePages[pageIndex];
+  const activePageHtml = activePage?.markdown || activePage?.text || "";
   useEffect(() => {
     if (!items.length) return;
     const sync = () => {
@@ -1403,6 +1508,8 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
             ) || null
           : null,
       );
+      setPartIndex(0);
+      setPageIndex(0);
     };
     sync();
     window.addEventListener("popstate", sync);
@@ -1429,22 +1536,51 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
           {chapter.subtitle && (
             <p className='lifestyle-lead'>{chapter.subtitle}</p>
           )}
-          {chapter.quran?.arabic && (
+          {lifestyleParts.length ? (
+            <section className='lifestyle-part-reader'>
+              <nav className='lifestyle-part-tabs'>
+                {lifestyleParts.map((part, index) => (
+                  <button
+                    key={`${part.number}-${part.title}`}
+                    className={index === partIndex ? "active" : ""}
+                    onClick={() => { setPartIndex(index); setPageIndex(0); }}
+                  >
+                    <small>PART {String(index + 1).padStart(2, "0")}</small>
+                    <b>{part.title || `Part ${index + 1}`}</b>
+                  </button>
+                ))}
+              </nav>
+              <header>
+                <div>
+                  <small>PART {partIndex + 1} · PAGE {pageIndex + 1}</small>
+                  <h3>{activePart?.title || chapter.title}</h3>
+                  {activePart?.reference && <p>{activePart.reference}</p>}
+                </div>
+                <b>{pageIndex + 1} / {Math.max(activePages.length, 1)}</b>
+              </header>
+              <div dangerouslySetInnerHTML={{ __html: activePageHtml }} />
+              <footer>
+                <button disabled={pageIndex <= 0} onClick={() => setPageIndex((value) => Math.max(0, value - 1))}>← Previous page</button>
+                <button disabled={pageIndex >= activePages.length - 1} onClick={() => setPageIndex((value) => Math.min(activePages.length - 1, value + 1))}>Next page →</button>
+              </footer>
+            </section>
+          ) : null}
+          {!lifestyleParts.length && chapter.quran?.arabic && (
             <blockquote>
               <b dir='rtl'>{chapter.quran.arabic}</b>
               {chapter.quran.meaning && <p>{chapter.quran.meaning}</p>}
               <small>{chapter.quran.reference}</small>
             </blockquote>
           )}
-          <LifestyleSection
+          {!lifestyleParts.length && <LifestyleSection
             title='Detailed explanation'
             rows={chapter.introduction}
-          />
-          <LifestyleSection
+          />}
+          {!lifestyleParts.length && <LifestyleSection
             title='Key lessons'
             rows={chapter.lessons}
             numbered
-          />
+          />}
           <LifestyleSection
             title='Practical action plan'
             rows={chapter.actions}
@@ -2849,13 +2985,14 @@ function Prayer({ tracker }: { tracker: boolean }) {
       )
       .finally(() => setLoading(false));
   };
-  const locate = () => {
-    if (
-      !window.confirm(
-        "Use current location? Your coordinates will be shared with Aladhan only to calculate local prayer times.",
-      )
-    )
-      return;
+  const locate = async () => {
+    if (!(await deenConfirm({
+      title: "Use your current location?",
+      message: "Your coordinates will only be shared with Aladhan to calculate accurate local prayer times.",
+      confirmText: "Use my location",
+      cancelText: "Not now",
+      tone: "location",
+    }))) return;
     setLoading(true);
     navigator.geolocation?.getCurrentPosition(
       (position) => {
@@ -3126,6 +3263,9 @@ type WebDailyTask = {
   instruction?: string;
   detailArabic?: string;
   detailMeaning?: string;
+  duaPronunciation?: string;
+  duaSource?: string;
+  duas?: Array<{ id?: string; title: string; arabic?: string; pronunciation?: string; meaning?: string; source?: string }>;
   contentId?: string;
   surahNumber?: number;
   surahName?: string;
@@ -3139,6 +3279,10 @@ type WebDailyTask = {
   }>;
   tafsirSourceName?: string;
   tafsirAyahs?: Array<{ number: number; arabic?: string; pronunciation?: string; meaning?: string; text: string }>;
+  hadithPronunciation?: string;
+  hadithExplanation?: string;
+  hadithEssence?: string;
+  hadithSource?: string;
   rewardPoints: number;
   target?: number;
   progress?: number;
@@ -3277,6 +3421,9 @@ function DailyTasks() {
               detailMeaning: item.detailMeaning
                 ? String(item.detailMeaning)
                 : undefined,
+              duaPronunciation: item.duaPronunciation ? String(item.duaPronunciation) : undefined,
+              duaSource: item.duaSource ? String(item.duaSource) : undefined,
+              duas: Array.isArray(item.duas) ? item.duas : undefined,
               contentId: item.contentId ? String(item.contentId) : undefined,
               surahNumber: item.surahNumber
                 ? Number(item.surahNumber)
@@ -3287,6 +3434,10 @@ function DailyTasks() {
               ayahs: Array.isArray(item.ayahs) ? item.ayahs : undefined,
               tafsirSourceName: item.tafsirSourceName ? String(item.tafsirSourceName) : undefined,
               tafsirAyahs: Array.isArray(item.tafsirAyahs) ? item.tafsirAyahs : undefined,
+              hadithPronunciation: item.hadithPronunciation ? String(item.hadithPronunciation) : undefined,
+              hadithExplanation: item.hadithExplanation ? String(item.hadithExplanation) : undefined,
+              hadithEssence: item.hadithEssence ? String(item.hadithEssence) : undefined,
+              hadithSource: item.hadithSource ? String(item.hadithSource) : undefined,
               rewardPoints: Number(item.rewardPoints) || 0,
               target: item.target ? Number(item.target) : undefined,
               progress: old?.progress ?? (item.target ? 0 : undefined),
@@ -3430,8 +3581,13 @@ function DailyTasks() {
           </button>
           <b>{Math.round(progress)}% complete</b>
           <button
-            onClick={() =>
-              window.confirm("Reset this Dhikr count?") &&
+            onClick={async () =>
+              (await deenConfirm({
+                title: "Reset this Dhikr count?",
+                message: "The current count will return to zero. You can start counting again immediately.",
+                confirmText: "Reset count",
+                tone: "danger",
+              })) &&
               setTasks((rows) =>
                 rows.map((item) =>
                   item.id === task.id
@@ -3539,6 +3695,28 @@ function DailyTasks() {
                 </section>
               ))}
               <p>{displayDetail.note}</p>
+            </div>
+          ) : task.type === "dua" ? (
+            <div className='daily-hadith-detail'>
+              {(task.duas?.length ? task.duas : [{ title: task.title, arabic: displayDetail.arabic, pronunciation: task.duaPronunciation, meaning: displayDetail.text, source: task.duaSource }]).map((dua, index) => (
+                <section className='daily-ayah-card' key={dua.id || `${dua.title}-${index}`}>
+                  <b>{index + 1}</b>
+                  <h3>{dua.title}</h3>
+                  {dua.arabic ? <p className='daily-hadith-arabic' dir='rtl'>{dua.arabic}</p> : null}
+                  {dua.pronunciation ? <section><strong>Pronunciation</strong><p className='daily-hadith-pronunciation'>{dua.pronunciation}</p></section> : null}
+                  {dua.meaning ? <section><strong>Meaning</strong><p className='daily-hadith-meaning'>{dua.meaning}</p></section> : null}
+                  {dua.source ? <section><strong>Source</strong><p>{dua.source}</p></section> : null}
+                </section>
+              ))}
+              {displayDetail.note ? <section><strong>Instruction</strong><p>{displayDetail.note}</p></section> : null}
+            </div>
+          ) : task.type === "hadith" ? (
+            <div className='daily-hadith-detail'>
+              {displayDetail.arabic ? <p className='daily-hadith-arabic' dir='rtl'>{displayDetail.arabic}</p> : null}
+              {task.hadithPronunciation ? <section><strong>Pronunciation</strong><p className='daily-hadith-pronunciation'>{task.hadithPronunciation}</p></section> : null}
+              <section><strong>Meaning</strong><p className='daily-hadith-meaning'>{displayDetail.text}</p></section>
+              {task.hadithExplanation ? <section><strong>Detailed explanation</strong><p>{task.hadithExplanation}</p></section> : null}
+              {task.hadithEssence ? <section><strong>Essence &amp; benefits</strong><p className='daily-hadith-essence'>{task.hadithEssence}</p></section> : null}
             </div>
           ) : (
             <>
@@ -3937,8 +4115,13 @@ function Tasbih() {
       );
     }
   };
-  const reset = () => {
-    if (!count || window.confirm(`Reset ${selected.label} counter?`))
+  const reset = async () => {
+    if (!count || await deenConfirm({
+      title: `Reset ${selected.label}?`,
+      message: "Your current Tasbih count will return to zero.",
+      confirmText: "Reset counter",
+      tone: "danger",
+    }))
       setCounts((value) => ({ ...value, [selected.id]: 0 }));
   };
   const openAdd = () => {
@@ -3983,8 +4166,13 @@ function Tasbih() {
     setAdding(false);
     setEditingId(null);
   };
-  const removeCustom = (id: string) => {
-    if (!window.confirm("Delete this custom Tasbih?")) return;
+  const removeCustom = async (id: string) => {
+    if (!(await deenConfirm({
+      title: "Delete this custom Tasbih?",
+      message: "This custom Tasbih and its saved count will be removed from your collection.",
+      confirmText: "Delete Tasbih",
+      tone: "danger",
+    }))) return;
     setCustom((value) => value.filter((item) => item.id !== id));
     setFavorites((value) => value.filter((itemId) => itemId !== id));
     setCounts((value) => {
@@ -4415,8 +4603,13 @@ function TasbihHistoryPanel({
         </div>
         {rows.length > 0 && (
           <button
-            onClick={() =>
-              window.confirm("Clear all Tasbih history?") && onClear()
+            onClick={async () =>
+              (await deenConfirm({
+                title: "Clear all Tasbih history?",
+                message: "Every saved counting session in your history will be permanently removed.",
+                confirmText: "Clear history",
+                tone: "danger",
+              })) && onClear()
             }
           >
             Clear history
@@ -4523,8 +4716,13 @@ function TasbihHistoryPanel({
                 </span>
                 <button
                   className='tasbih-history-delete'
-                  onClick={() =>
-                    window.confirm("Remove this history item?") &&
+                  onClick={async () =>
+                    (await deenConfirm({
+                      title: "Remove this history item?",
+                      message: "This counting activity will be removed from your Tasbih history.",
+                      confirmText: "Remove item",
+                      tone: "danger",
+                    })) &&
                     onDelete(row.id)
                   }
                 >
@@ -5203,6 +5401,21 @@ function Saved({ type }: { type: string }) {
   );
 }
 function Account({ language }: { language: string }) {
+  type ProfilePanel =
+    | "profile" | "billing" | "password" | "support" | "removeAds"
+    | "subscription" | "rewards" | "language" | "reciter"
+    | "notifications" | "privacy" | "signOut" | "deleteAccount";
+  const panelFromPath = (): ProfilePanel | null => {
+    if (typeof window === "undefined") return null;
+    const slug = window.location.pathname.split("/").filter(Boolean)[1] || "";
+    return ({
+      information: "profile", billing: "billing", password: "password",
+      support: "support", "remove-ads": "removeAds", premium: "subscription",
+      "earn-premium": "rewards", language: "language", reciter: "reciter",
+      notifications: "notifications", privacy: "privacy", "sign-out": "signOut",
+      "delete-account": "deleteAccount",
+    } as Record<string, ProfilePanel>)[slug] || null;
+  };
   type Profile = {
     name: string;
     email: string;
@@ -5232,19 +5445,44 @@ function Account({ language }: { language: string }) {
     aiSearchCreditsLimit?: number;
     contentCreditsRemaining?: number | null;
     contentCreditsLimit?: number | null;
+    totalRewardedAds?: number;
   };
   const [user, setUser] = useState<Profile | null>(null),
     [reward, setReward] = useState<Reward | null>(null),
     [mode, setMode] = useState<"login" | "register">("login"),
-    [panel, setPanel] = useState<
-      "profile" | "billing" | "password" | "support" | null
-    >(null),
+    [panel, setPanel] = useState<ProfilePanel | null>(() => panelFromPath()),
     [billing, setBilling] = useState<any[]>([]),
+    [billingTotals, setBillingTotals] = useState({ paid: 0, currency: "USD", purchases: 0 }),
+    [premiumPlans, setPremiumPlans] = useState<any[]>([]),
+    [selectedPlan, setSelectedPlan] = useState("standard"),
+    [selectedMonths, setSelectedMonths] = useState(12),
+    [rewardHistory, setRewardHistory] = useState<any[]>([]),
     [error, setError] = useState(""),
+    [googleError, setGoogleError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [checking, setChecking] = useState(true),
-    [notifications, setNotifications] = useState(true);
+    [notifications, setNotifications] = useState(true),
+    [deleteOpen, setDeleteOpen] = useState(false);
+  const recordWebReward = async (payload: { amount: number; type: string; eventId: string }) => {
+    const result = await json("/api/rewards/gam/client-earned", {
+      method: "POST",
+      headers: {
+        "x-device-id": deviceId(),
+        "x-time-zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
+      body: JSON.stringify({
+        clientEventId: payload.eventId,
+        rewardAmount: payload.amount,
+        rewardType: payload.type,
+        adUnitPath: process.env.NEXT_PUBLIC_GAM_REWARDED_AD_UNIT_PATH || "",
+      }),
+    });
+    setReward(result.data || null);
+    const history = await json("/api/rewards/admob/history");
+    setRewardHistory(Array.isArray(history.data) ? history.data : []);
+  };
+  const googleButtonRef = useRef<HTMLDivElement>(null);
   const bookmarks = (() => {
       try {
         return (
@@ -5300,6 +5538,112 @@ function Account({ language }: { language: string }) {
     );
     load();
   }, []);
+  useEffect(() => {
+    const syncProfileRoute = () => setPanel(panelFromPath());
+    window.addEventListener("popstate", syncProfileRoute);
+    return () => window.removeEventListener("popstate", syncProfileRoute);
+  }, []);
+  useEffect(() => {
+    if (!user || !panel) return;
+    if (panel === "billing") {
+      void json("/api/account/billing-history").then((x) => {
+        setBilling(x.data?.items || []);
+        setBillingTotals(x.data?.totals || { paid: 0, currency: "USD", purchases: 0 });
+      }).catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to load billing history"));
+    }
+    if (panel === "removeAds" || panel === "subscription") {
+      void json("/api/premium-plans").then((x) => {
+        const items = Array.isArray(x.data) ? x.data : [];
+        setPremiumPlans(items);
+        if (items.length) setSelectedPlan((current) => items.some((item: any) => item.id === current) ? current : items.find((item: any) => item.recommended)?.id || items[0].id);
+      }).catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to load Premium plans"));
+    }
+    if (panel === "rewards") {
+      void Promise.all([json("/api/rewards/admob/progress"), json("/api/rewards/admob/history")]).then(([progress, history]) => {
+        setReward(progress.data || null);
+        setRewardHistory(Array.isArray(history.data) ? history.data : []);
+      }).catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to load reward progress"));
+    }
+  }, [panel, user]);
+  useEffect(() => {
+    if (checking || user || !googleButtonRef.current) return;
+    let active = true;
+    const mountGoogleButton = async () => {
+      try {
+        setGoogleError("");
+        let clientId =
+          process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+          "390750352456-6rqvh7q5qltmadebhtdccrfvpdi5oloi.apps.googleusercontent.com";
+        if (!clientId) {
+          try {
+            const config = await json("/api/auth/google-config");
+            clientId = String(config.data?.clientId || "");
+          } catch {
+            // Older API deployments may not expose the public config route yet.
+          }
+        }
+        if (!clientId || !active) return;
+        if (!window.google?.accounts?.id) {
+          await new Promise<void>((resolve, reject) => {
+            const existing = document.querySelector<HTMLScriptElement>(
+              'script[data-deenislam-google="true"]',
+            );
+            if (existing) {
+              existing.addEventListener("load", () => resolve(), { once: true });
+              existing.addEventListener("error", () => reject(Error("Unable to load Google Sign-In.")), { once: true });
+              return;
+            }
+            const script = document.createElement("script");
+            script.src = "https://accounts.google.com/gsi/client";
+            script.async = true;
+            script.defer = true;
+            script.dataset.deenislamGoogle = "true";
+            script.onload = () => resolve();
+            script.onerror = () => reject(Error("Unable to load Google Sign-In."));
+            document.head.appendChild(script);
+          });
+        }
+        if (!active || !window.google?.accounts?.id || !googleButtonRef.current) return;
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          callback: async ({ credential }) => {
+            if (!credential || busy) return;
+            setBusy(true);
+            setGoogleError("");
+            try {
+              const result = await json("/api/auth/google", {
+                method: "POST",
+                body: JSON.stringify({ idToken: credential, deviceId: deviceId() }),
+              });
+              localStorage.setItem("deen_islam_auth_token_v2", result.token);
+              setChecking(true);
+              load();
+            } catch (reason) {
+              setGoogleError(reason instanceof Error ? reason.message : "Google sign-in failed");
+            } finally {
+              setBusy(false);
+            }
+          },
+        });
+        googleButtonRef.current.replaceChildren();
+        window.google.accounts.id.renderButton(googleButtonRef.current, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "rectangular",
+          logo_alignment: "left",
+          width: Math.min(364, googleButtonRef.current.clientWidth || 364),
+        });
+      } catch (reason) {
+        if (active) setGoogleError(reason instanceof Error ? reason.message : "Google Sign-In is unavailable.");
+      }
+    };
+    void mountGoogleButton();
+    return () => { active = false; };
+  }, [checking, user, mode]);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
@@ -5328,28 +5672,21 @@ function Account({ language }: { language: string }) {
       setBusy(false);
     }
   };
-  const signOut = () => {
-    if (
-      !confirm(
-        "Sign out of DeenIslam? Your saved device data will remain available.",
-      )
-    )
-      return;
+  const signOut = async () => {
+    if (!(await deenConfirm({
+      title: "Sign out of DeenIslam?",
+      message: "Your saved device data will remain available. You can securely sign back in at any time.",
+      confirmText: "Yes, sign out",
+      cancelText: "Stay signed in",
+    }))) return;
     localStorage.removeItem("deen_islam_auth_token_v2");
     localStorage.removeItem("deenislam_web_user");
     setUser(null);
     setReward(null);
     setPanel(null);
+    history.replaceState({}, "", "/profile");
   };
   const deleteAccount = async () => {
-    if (!confirm("Delete your account and all linked server data permanently?"))
-      return;
-    if (
-      !confirm(
-        "Final confirmation: this account cannot be recovered. Continue?",
-      )
-    )
-      return;
     setBusy(true);
     try {
       await json("/api/account", { method: "DELETE" });
@@ -5357,23 +5694,25 @@ function Account({ language }: { language: string }) {
       localStorage.removeItem("deenislam_web_user");
       setUser(null);
       setPanel(null);
+      history.replaceState({}, "", "/profile");
+      setDeleteOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Account deletion failed");
     } finally {
       setBusy(false);
     }
   };
-  const openBilling = async () => {
-    setPanel("billing");
+  const openBilling = () => {
+    openProfilePage("billing");
     setError("");
-    try {
-      const x = await json("/api/account/billing-history");
-      setBilling(x.data?.items || []);
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Unable to load billing history",
-      );
-    }
+  };
+  const openPremium = (nextPanel: "removeAds" | "subscription") => {
+    openProfilePage(nextPanel === "removeAds" ? "remove-ads" : "premium");
+    setError("");
+  };
+  const openRewards = () => {
+    openProfilePage("earn-premium");
+    setError("");
   };
   const changePassword = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -5389,7 +5728,7 @@ function Account({ language }: { language: string }) {
         }),
       });
       setNotice("Password changed successfully.");
-      setPanel(null);
+      closeProfilePage();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to change password");
     } finally {
@@ -5400,6 +5739,14 @@ function Account({ language }: { language: string }) {
     history.pushState({}, "", path);
     window.dispatchEvent(new PopStateEvent("popstate"));
   };
+  function openProfilePage(slug: string) {
+    nav(`/profile/${slug}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function closeProfilePage() {
+    nav("/profile");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   if (checking)
     return (
       <div className='auth-loading'>
@@ -5461,6 +5808,19 @@ function Account({ language }: { language: string }) {
                 ? "Sign In Securely"
                 : "Create Account"}
           </button>
+          <div className='auth-divider'><span>OR CONTINUE WITH</span></div>
+          <div className='google-signin-button' ref={googleButtonRef} aria-label='Continue with Google'>
+            <span className='google-button-placeholder'>
+              <svg viewBox='0 0 24 24' aria-hidden='true'>
+                <path fill='#4285F4' d='M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.91h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.33 2.98-7.4Z'/>
+                <path fill='#34A853' d='M12 22c2.7 0 4.97-.9 6.62-2.37l-3.24-2.54c-.9.6-2.05.96-3.38.96-2.6 0-4.81-1.76-5.6-4.13H3.05v2.62A10 10 0 0 0 12 22Z'/>
+                <path fill='#FBBC05' d='M6.4 13.92A6.02 6.02 0 0 1 6.08 12c0-.67.12-1.32.32-1.92V7.46H3.05A10 10 0 0 0 2 12c0 1.61.39 3.14 1.05 4.54l3.35-2.62Z'/>
+                <path fill='#EA4335' d='M12 5.95c1.47 0 2.79.5 3.83 1.5l2.87-2.88A9.62 9.62 0 0 0 12 2a10 10 0 0 0-8.95 5.46l3.35 2.62c.79-2.37 3-4.13 5.6-4.13Z'/>
+              </svg>
+              <b>Continue with Google</b>
+            </span>
+          </div>
+          {googleError && <p className='google-signin-error'>{googleError}</p>}
           <button
             type='button'
             className='link'
@@ -5488,9 +5848,23 @@ function Account({ language }: { language: string }) {
     aiCredit = reward?.aiSearchCreditsRemaining || 0,
     aiLimit = reward?.aiSearchCreditsLimit || 0,
     otherCredit = reward?.contentCreditsRemaining || 0,
-    otherLimit = reward?.contentCreditsLimit || 0;
+    otherLimit = reward?.contentCreditsLimit || 0,
+    plans = premiumPlans.length ? premiumPlans : [
+      { id: "essential", name: "Essential", price: 9.99, dailyAiLimit: 4, yearlyDiscount: 10, description: "For light, everyday learning" },
+      { id: "standard", name: "Standard", price: 24.99, dailyAiLimit: 12, yearlyDiscount: 10, description: "Best balance of value and AI access", recommended: true },
+      { id: "pro", name: "Pro", price: 39.99, dailyAiLimit: 25, yearlyDiscount: 10, description: "For serious daily study" },
+    ],
+    currentPlan = plans.find((item: any) => item.id === selectedPlan) || plans[0],
+    premiumSubtotal = Number((Number(currentPlan?.price || 0) * selectedMonths).toFixed(2)),
+    premiumDiscount = selectedMonths === 12 ? Number((premiumSubtotal * (Number(currentPlan?.yearlyDiscount || 0) / 100)).toFixed(2)) : 0,
+    premiumTotal = premiumSubtotal - premiumDiscount;
   return (
-    <div className='profile-web'>
+    <div className={panel ? "profile-web profile-route-open" : "profile-web"}>
+      {panel && (
+        <button className='profile-page-back' onClick={closeProfilePage}>
+          <span>←</span> Back to Profile
+        </button>
+      )}
       <section className='profile-web-hero'>
         <div className='profile-web-avatar'>
           {user.name.slice(0, 2).toUpperCase()}
@@ -5587,13 +5961,14 @@ function Account({ language }: { language: string }) {
           <span>Downloads</span>
         </button>
       </section>
+      {!paid && <AdSenseUnit className='profile-adsense' label='Sponsored' />}
       {notice && <p className='profile-success'>{notice}</p>}
       {error && <p className='error'>{error}</p>}
       {panel === "profile" && (
         <section className='profile-detail'>
           <header>
             <h2>Profile Information</h2>
-            <button onClick={() => setPanel(null)}>×</button>
+            <button onClick={closeProfilePage}>×</button>
           </header>
           <dl>
             <div>
@@ -5644,23 +6019,69 @@ function Account({ language }: { language: string }) {
         </section>
       )}
       {panel === "billing" && (
-        <section className='profile-detail'>
+        <section className='profile-detail premium-web-panel billing-web-panel'>
           <header>
             <h2>Billing History</h2>
-            <button onClick={() => setPanel(null)}>×</button>
+            <button onClick={closeProfilePage}>×</button>
           </header>
+          <div className='billing-summary'>
+            <small>YOUR PURCHASES</small>
+            <strong>{new Intl.NumberFormat(undefined, { style: "currency", currency: billingTotals.currency || "USD" }).format(billingTotals.paid || 0)}</strong>
+            <span>{billingTotals.purchases} successful purchase{billingTotals.purchases === 1 ? "" : "s"}</span>
+          </div>
           {billing.length ? (
             billing.map((x, i) => (
-              <article key={x.transactionId || i}>
-                <b>{x.productName || x.plan || "DeenIslam purchase"}</b>
-                <small>
-                  {x.status || "paid"} · {x.amount || 0} {x.currency || "USD"}
-                </small>
+              <article className='billing-transaction' key={x.transactionId || i}>
+                <i>$</i><div><b>{x.productName || x.plan || "DeenIslam purchase"}</b>
+                <small>{x.purchasedAt ? new Date(x.purchasedAt).toLocaleString() : "Verified purchase"}</small></div>
+                <strong>{new Intl.NumberFormat(undefined, { style: "currency", currency: x.currency || "USD" }).format(Number(x.amount || 0))}</strong>
+                <em>{String(x.status || "paid").toUpperCase()}</em>
               </article>
             ))
           ) : (
-            <p>No billing transactions found.</p>
+            <div className='premium-empty'><b>◇</b><h3>No purchases yet</h3><p>Verified subscriptions and purchases will appear here automatically.</p></div>
           )}
+        </section>
+      )}
+      {(panel === "subscription" || panel === "removeAds") && (
+        <section className='profile-detail premium-web-panel'>
+          <header><h2>{panel === "removeAds" ? "Remove Ads" : "Deen Premium"}</h2><button onClick={closeProfilePage}>×</button></header>
+          <div className='premium-panel-hero'>
+            <i>{panel === "removeAds" ? "◎" : "♛"}</i>
+            <small>{panel === "removeAds" ? "AD-FREE EXPERIENCE" : "DEEN PREMIUM"}</small>
+            <h3>{panel === "removeAds" ? "Learn without interruptions" : "Learn without limits"}</h3>
+            <p>{panel === "removeAds" ? "Remove regular banner and interstitial ads across your DeenIslam experience." : "Choose a plan matching your daily learning and AI usage."}</p>
+          </div>
+          {panel === "removeAds" ? (
+            <div className='remove-ads-offer'>
+              <span><small>MONTHLY PLAN</small><strong>$9.99</strong><em>/ month</em></span>
+              <ul><li>✓ No banner advertisements</li><li>✓ No interstitial interruptions</li><li>✓ Same access on App and Web</li><li>✓ Cancel anytime</li></ul>
+            </div>
+          ) : (
+            <>
+              <div className='premium-plan-grid'>
+                {plans.map((item: any) => <button key={item.id} className={selectedPlan === item.id ? "active" : ""} onClick={() => setSelectedPlan(item.id)}>{item.recommended && <em>RECOMMENDED</em>}<span><b>{item.name}</b><small>{item.description}</small><u>{item.dailyAiLimit} AI answers/day</u></span><strong>${Number(item.price).toFixed(2)}<small>/month</small></strong></button>)}
+              </div>
+              <div className='premium-duration'>
+                <header><div><small>BUILD YOUR PLAN</small><b>Choose duration</b></div><em>{selectedMonths === 12 ? `SAVE ${currentPlan.yearlyDiscount || 0}%` : "FLEXIBLE"}</em></header>
+                <div className='duration-stepper'><button disabled={selectedMonths === 1} onClick={() => setSelectedMonths((n) => Math.max(1, n - 1))}>−</button><strong>{selectedMonths}<small>{selectedMonths === 1 ? "month" : "months"}</small></strong><button disabled={selectedMonths === 12} onClick={() => setSelectedMonths((n) => Math.min(12, n + 1))}>+</button></div>
+                <nav>{[1,3,6,12].map((n) => <button className={selectedMonths === n ? "active" : ""} key={n} onClick={() => setSelectedMonths(n)}>{n} {n === 1 ? "month" : "months"}</button>)}</nav>
+                <div className='premium-total'><span><small>TOTAL TODAY</small><b>{selectedMonths} month access</b></span><strong>${premiumTotal.toFixed(2)}</strong></div>
+              </div>
+            </>
+          )}
+          <button className='premium-checkout' onClick={() => void deenConfirm({ title: panel === "removeAds" ? "Remove Ads subscription" : `Get ${currentPlan.name} Premium`, message: "Store billing will become available here after Google Play and App Store product IDs are configured. Your App and Web use the same account.", confirmText: "Got it" })}>{paid ? "Premium is active" : panel === "removeAds" ? "Continue with $9.99/month" : `Get ${currentPlan.name} · $${premiumTotal.toFixed(2)}`}</button>
+        </section>
+      )}
+      {panel === "rewards" && (
+        <section className='profile-detail premium-web-panel rewards-web-panel'>
+          <header><h2>Earn Premium</h2><button onClick={closeProfilePage}>×</button></header>
+          <div className='premium-panel-hero reward'><i>♛</i><small>WATCH & EARN</small><h3>Unlock Premium credits</h3><p>Reward progress is shared with your DeenIslam mobile App.</p></div>
+          <div className='reward-progress-card'><header><b>Current batch</b><strong>{reward?.completed || 0} / {reward?.required || 20}</strong></header><span><i style={{ width: `${Math.min(100, ((reward?.completed || 0) / (reward?.required || 20)) * 100)}%` }} /></span><p>{Math.max(0, (reward?.required || 20) - (reward?.completed || 0))} ads until your next reward</p></div>
+          <div className='reward-credit-grid'><article><small>AI CREDITS</small><b>{reward?.aiSearchCreditsRemaining || 0}</b></article><article><small>VERIFIED ADS TODAY</small><b>{reward?.totalRewardedAds || 0}</b></article></div>
+          <RewardedWebAd disabled={!user} onReward={recordWebReward} />
+          {!paid && <AdSenseUnit className='reward-adsense' label='Sponsored · Google AdSense' />}
+          <div className='reward-history'><h3>Reward history</h3>{rewardHistory.length ? rewardHistory.map((item, index) => <article key={item.transactionId || index}><i>✓</i><div><b>Rewarded Ad #{rewardHistory.length - index}</b><small>{new Date(item.createdAt).toLocaleString()}</small></div></article>) : <p>No completed rewarded ads yet.</p>}</div>
         </section>
       )}
       {panel === "password" && (
@@ -5670,7 +6091,7 @@ function Account({ language }: { language: string }) {
         >
           <header>
             <h2>Password & Security</h2>
-            <button type='button' onClick={() => setPanel(null)}>
+            <button type='button' onClick={closeProfilePage}>
               ×
             </button>
           </header>
@@ -5689,12 +6110,54 @@ function Account({ language }: { language: string }) {
         <section className='profile-detail'>
           <header>
             <h2>Help & Support</h2>
-            <button onClick={() => setPanel(null)}>×</button>
+            <button onClick={closeProfilePage}>×</button>
           </header>
           <p>
             For assistance, contact the Deen Islam support team from your
             registered email: <b>{user.email}</b>.
           </p>
+        </section>
+      )}
+      {panel === "language" && (
+        <section className='profile-detail profile-choice-page'>
+          <header><h2>Language</h2><button onClick={closeProfilePage}>×</button></header>
+          <p>Your current language is <b>{language.toUpperCase()}</b>.</p>
+          <button className='profile-primary-action' onClick={() => setNotice("Use the language button in the top bar to choose from all available languages.")}>Open language selector</button>
+        </section>
+      )}
+      {panel === "reciter" && (
+        <section className='profile-detail profile-choice-page'>
+          <header><h2>Quran Reciter</h2><button onClick={closeProfilePage}>×</button></header>
+          <p>Choose the voice used across Quran audio.</p>
+          {["Mishary Rashid Alafasy", "Abdul Basit Abdus Samad", "Mahmoud Khalil Al-Husary"].map((name, index) => <button className='profile-option-row' key={name} onClick={() => { localStorage.setItem("deenislam_web_reciter", name); setNotice(`${name} selected.`); }}><span>{name}</span><b>{index === 0 ? "Recommended" : "Select"}</b></button>)}
+        </section>
+      )}
+      {panel === "notifications" && (
+        <section className='profile-detail profile-choice-page'>
+          <header><h2>Notifications</h2><button onClick={closeProfilePage}>×</button></header>
+          <button className='profile-option-row' onClick={() => { const next = !notifications; setNotifications(next); localStorage.setItem("deenislam_web_notifications", next ? "on" : "off"); }}><span><b>Prayer and daily reminders</b><small>Receive important reminders on this device.</small></span><em className={notifications ? "profile-toggle on" : "profile-toggle"}><u /></em></button>
+        </section>
+      )}
+      {panel === "privacy" && (
+        <section className='profile-detail profile-choice-page'>
+          <header><h2>Privacy & Security</h2><button onClick={closeProfilePage}>×</button></header>
+          <p>Your account data is shared securely between the DeenIslam Web and App.</p>
+          <button className='profile-option-row' onClick={() => nav("/privacy-policy")}><span>Read Privacy Policy</span><b>›</b></button>
+          <button className='profile-option-row' onClick={() => openProfilePage("password")}><span>Password & Security</span><b>›</b></button>
+        </section>
+      )}
+      {panel === "signOut" && (
+        <section className='profile-detail profile-choice-page'>
+          <header><h2>Sign Out</h2><button onClick={closeProfilePage}>×</button></header>
+          <p>Sign out of this browser. Your saved server data will remain available.</p>
+          <button className='profile-primary-action' onClick={() => void signOut()}>Sign out securely</button>
+        </section>
+      )}
+      {panel === "deleteAccount" && (
+        <section className='profile-detail profile-choice-page profile-danger-page'>
+          <header><h2>Delete Account</h2><button onClick={closeProfilePage}>×</button></header>
+          <p>Permanently remove your profile, saved activity and linked server data.</p>
+          <button className='profile-primary-action danger' onClick={() => setDeleteOpen(true)}>Review account deletion</button>
         </section>
       )}
       <ProfileGroup
@@ -5704,7 +6167,7 @@ function Account({ language }: { language: string }) {
             icon: "Profile",
             title: "Profile Information",
             sub: "Name, email and sign-in details",
-            go: () => setPanel("profile"),
+            go: () => openProfilePage("information"),
           },
         ]}
       />
@@ -5715,21 +6178,13 @@ function Account({ language }: { language: string }) {
             icon: "Premium",
             title: "Remove Ads",
             sub: "$9.99/month for an ad-free experience",
-            go: () =>
-              setNotice(
-                "Remove Ads purchase is managed by the same App subscription account.",
-              ),
+            go: () => void openPremium("removeAds"),
           },
           {
             icon: "Premium",
             title: "Deen Premium Subscription",
             sub: "Monthly or yearly Premium membership",
-            go: () =>
-              setNotice(
-                paid
-                  ? "Your Premium membership is active."
-                  : "Open the App to complete a Premium purchase securely.",
-              ),
+            go: () => void openPremium("subscription"),
           },
           {
             icon: "Billing History",
@@ -5740,11 +6195,8 @@ function Account({ language }: { language: string }) {
           {
             icon: "Premium",
             title: "Watch Ads & Unlock Premium",
-            sub: "20 ads = 20 uses until midnight",
-            go: () =>
-              setNotice(
-                "Rewarded ads are available in the mobile App; progress is synced here.",
-              ),
+            sub: "20 verified ads = 10 AI credits",
+            go: () => void openRewards(),
           },
         ]}
       />
@@ -5755,28 +6207,19 @@ function Account({ language }: { language: string }) {
             icon: "Language",
             title: "Language",
             sub: language.toUpperCase(),
-            go: () => setNotice("Use the language selector in the top bar."),
+            go: () => openProfilePage("language"),
           },
           {
             icon: "Audio",
             title: "Quran Reciter",
             sub: "Mishary Rashid Alafasy",
-            go: () =>
-              setNotice("Reciter selection will be used across Quran audio."),
+            go: () => openProfilePage("reciter"),
           },
           {
             icon: "Notifications",
             title: "Notifications",
             sub: "Prayer and daily reminders",
-            toggle: notifications,
-            go: () => {
-              const next = !notifications;
-              setNotifications(next);
-              localStorage.setItem(
-                "deenislam_web_notifications",
-                next ? "on" : "off",
-              );
-            },
+            go: () => openProfilePage("notifications"),
           },
         ]}
       />
@@ -5787,13 +6230,13 @@ function Account({ language }: { language: string }) {
             icon: "Settings",
             title: "Privacy & Security",
             sub: "Your data and account settings",
-            go: () => setPanel("password"),
+            go: () => openProfilePage("privacy"),
           },
           {
             icon: "Help",
             title: "Help & Support",
             sub: "FAQs and contact support",
-            go: () => setPanel("support"),
+            go: () => openProfilePage("support"),
           },
         ]}
       />
@@ -5804,24 +6247,91 @@ function Account({ language }: { language: string }) {
             icon: "Settings",
             title: "Password & Security",
             sub: "Change or recover your password",
-            go: () => setPanel("password"),
+            go: () => openProfilePage("password"),
           },
           {
             icon: "Profile",
             title: "Sign Out",
             sub: "Sign out of your DeenIslam account",
-            go: signOut,
+            go: () => openProfilePage("sign-out"),
           },
         ]}
       />
       <button
         className='delete-account'
         disabled={busy}
-        onClick={() => void deleteAccount()}
+        onClick={() => openProfilePage("delete-account")}
       >
         <span>Delete Account</span>
         <small>Permanently delete your account and linked server data</small>
       </button>
+      {deleteOpen && (
+        <div
+          className='account-delete-backdrop'
+          role='presentation'
+          onMouseDown={(event) => {
+            if (event.currentTarget === event.target && !busy)
+              setDeleteOpen(false);
+          }}
+        >
+          <section
+            className='account-delete-modal'
+            role='alertdialog'
+            aria-modal='true'
+            aria-labelledby='delete-account-title'
+            aria-describedby='delete-account-description'
+          >
+            <button
+              type='button'
+              className='account-delete-close'
+              aria-label='Close dialog'
+              disabled={busy}
+              onClick={() => setDeleteOpen(false)}
+            >
+              ×
+            </button>
+            <div className='account-delete-brand' aria-hidden='true'>
+              <span>☾</span>
+              <b>DEEN ISLAM</b>
+            </div>
+            <span className='account-delete-icon' aria-hidden='true'>
+              <svg viewBox='0 0 24 24'>
+                <path d='M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5' />
+              </svg>
+            </span>
+            <small>ACCOUNT DELETION</small>
+            <h2 id='delete-account-title'>Delete your account?</h2>
+            <p id='delete-account-description'>
+              This will permanently remove your DeenIslam account and everything
+              connected to it. This action cannot be undone.
+            </p>
+            <div className='account-delete-warning'>
+              <b>What will be removed</b>
+              <span><i>✓</i> Profile and account information</span>
+              <span><i>✓</i> Saved activity and personal progress</span>
+              <span><i>✓</i> Access on both Web and App</span>
+            </div>
+            <div className='account-delete-actions'>
+              <button
+                type='button'
+                className='account-delete-cancel'
+                disabled={busy}
+                onClick={() => setDeleteOpen(false)}
+              >
+                Keep my account
+              </button>
+              <button
+                type='button'
+                className='account-delete-confirm'
+                disabled={busy}
+                onClick={() => void deleteAccount()}
+              >
+                {busy ? "Deleting…" : "Delete permanently"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       <footer className='profile-version'>
         Deen Islam · Muslim Guide & Path
         <br />
@@ -5959,7 +6469,12 @@ type WebProphet = {
   slug?: string;
   arabic?: string;
   summary?: string;
-  parts?: Array<{ title: string; story: string; reference?: string }>;
+  parts?: Array<{
+    title: string;
+    story: string;
+    reference?: string;
+    pages?: Array<{ number?: number; text?: string; markdown?: string }>;
+  }>;
 };
 function ProphetArticle({ story }: { story: string }) {
   if (/<(?:p|h[1-6]|ul|ol|li|blockquote|strong|em|a|img|span)\b/i.test(story)) {
@@ -6022,6 +6537,7 @@ function Prophets({
       null,
     ),
     [part, setPart] = useState<number | null>(null),
+    [prophetPage, setProphetPage] = useState(0),
     [remote, setRemote] = useState<WebProphet[]>([]);
   useEffect(() => {
     let active = true;
@@ -6063,7 +6579,14 @@ function Prophets({
       arabic = fromApi?.arabic || selected[1],
       summary = fromApi?.summary || selected[2];
     if (part !== null) {
-      const article = parts[part];
+      const article = parts[part],
+        nestedPages = "pages" in article ? article.pages : undefined,
+        articlePages = nestedPages?.length
+          ? nestedPages
+              .map((page) => page.markdown || page.text || "")
+              .filter(Boolean)
+          : [article.story],
+        currentStory = articlePages[prophetPage] || article.story;
       return (
         <div className='prophet-reader'>
           <button className='prophet-back' onClick={() => setPart(null)}>
@@ -6075,7 +6598,7 @@ function Prophets({
             <p>{selected[0]}</p>
           </header>
           <article>
-            <ProphetArticle story={article.story} />
+            <ProphetArticle story={currentStory} />
             {article.reference && (
               <aside>
                 <small>QURAN / VERIFIED SOURCE</small>
@@ -6083,6 +6606,29 @@ function Prophets({
               </aside>
             )}
           </article>
+          {articlePages.length > 1 && (
+            <nav>
+              <button
+                disabled={prophetPage === 0}
+                onClick={() => setProphetPage((value) => Math.max(0, value - 1))}
+              >
+                ← Previous page
+              </button>
+              <span>
+                Page {prophetPage + 1} / {articlePages.length}
+              </span>
+              <button
+                disabled={prophetPage === articlePages.length - 1}
+                onClick={() =>
+                  setProphetPage((value) =>
+                    Math.min(articlePages.length - 1, value + 1),
+                  )
+                }
+              >
+                Next page →
+              </button>
+            </nav>
+          )}
           <nav>
             <button
               disabled={part === 0}
@@ -6120,7 +6666,10 @@ function Prophets({
           {parts.map((item, index) => (
             <button
               key={`${item.title}-${index}`}
-              onClick={() => setPart(index)}
+              onClick={() => {
+                setPart(index);
+                setProphetPage(0);
+              }}
             >
               <span>PART {index + 1}</span>
               <h3>{item.title}</h3>
@@ -6188,6 +6737,7 @@ function Prophets({
               onClick={() => {
                 setSelected(item);
                 setPart(null);
+                setProphetPage(0);
               }}
             >
               <div className='prophet-row'>

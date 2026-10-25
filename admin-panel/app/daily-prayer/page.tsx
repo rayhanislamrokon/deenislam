@@ -16,6 +16,7 @@ const taskTypes = [
   ["tafsir", "Tafsir"],
   ["hadith", "Hadith"],
   ["dua", "Dua"],
+  ["amol", "Amol"],
   ["books", "Books"],
   ["islamicLifestyle", "Islamic Lifestyle"],
   ["prophets", "Prophets"],
@@ -154,6 +155,7 @@ export default function DailyPrayerControl() {
   function changeTaskType(index: number, type: string) {
     const titles: any = {
       dua: "Today's Dua",
+      amol: "Today's Amol",
       dhikr: "Today's Dhikr",
       quran: "Quran Reading",
       tafsir: "Tafsir Study",
@@ -544,7 +546,7 @@ export default function DailyPrayerControl() {
                       }))
                     }
                   />
-                  {item.type !== "tafsir" && item.type !== "quran" && item.type !== "hadith" ? (
+                  {item.type !== "tafsir" && item.type !== "quran" && item.type !== "hadith" && item.type !== "dua" && item.type !== "amol" && item.type !== "books" && item.type !== "islamicLifestyle" && item.type !== "prophets" && item.type !== "sahaba" && item.type !== "islamicHistory" ? (
                     <>
                       <label>
                         Title
@@ -564,7 +566,7 @@ export default function DailyPrayerControl() {
                       </label>
                     </>
                   ) : null}
-                  {item.type !== "quran" && item.type !== "tafsir" && item.type !== "hadith" ? (
+                  {item.type !== "quran" && item.type !== "tafsir" && item.type !== "hadith" && item.type !== "dua" && item.type !== "amol" && item.type !== "books" && item.type !== "islamicLifestyle" && item.type !== "prophets" && item.type !== "sahaba" && item.type !== "islamicHistory" ? (
                     <>
                       <label className="wide">
                         Detail Arabic text
