@@ -180,6 +180,57 @@ const sanitizePreviewHtml = (html: string) =>
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '$1="#"');
 
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const inlineMarkdown = (value: string) =>
+  escapeHtml(value)
+    .replace(/\[([^\]]+)]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+    .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>");
+
+/**
+ * Older seeded/imported records were saved as Markdown. TipTap accepts HTML,
+ * so passing that Markdown directly turns the whole document into one plain
+ * paragraph and exposes # / ## / - in Admin previews. Convert only clearly
+ * marked Markdown; ordinary plain text remains untouched.
+ */
+const normalizeEditorHtml = (content: string) => {
+  const source = String(content || "").replace(/\r\n?/g, "\n").trim();
+  if (!source) return "<p></p>";
+  if (/<[a-z][\s\S]*>/i.test(source)) return sanitizePreviewHtml(source);
+  if (!/(^|\n)\s{0,3}(#{1,4}\s+|[-*]\s+|\d+\.\s+)/m.test(source))
+    return `<p>${inlineMarkdown(source).replace(/\n/g, "<br>")}</p>`;
+
+  const blocks = source.split(/\n{2,}/).map((block) => block.trim()).filter(Boolean);
+  const html: string[] = [];
+  for (const block of blocks) {
+    const heading = block.match(/^(#{1,4})\s+([\s\S]+)$/);
+    if (heading) {
+      const level = heading[1].length;
+      html.push(`<h${level}>${inlineMarkdown(heading[2].trim())}</h${level}>`);
+      continue;
+    }
+    const lines = block.split("\n").map((line) => line.trim()).filter(Boolean);
+    if (lines.every((line) => /^[-*]\s+/.test(line))) {
+      html.push(`<ul>${lines.map((line) => `<li>${inlineMarkdown(line.replace(/^[-*]\s+/, ""))}</li>`).join("")}</ul>`);
+      continue;
+    }
+    if (lines.every((line) => /^\d+\.\s+/.test(line))) {
+      html.push(`<ol>${lines.map((line) => `<li>${inlineMarkdown(line.replace(/^\d+\.\s+/, ""))}</li>`).join("")}</ol>`);
+      continue;
+    }
+    html.push(`<p>${lines.map(inlineMarkdown).join("<br>")}</p>`);
+  }
+  return sanitizePreviewHtml(html.join(""));
+};
+
 export default function RichTextEditor({
   value,
   onChange,
@@ -231,7 +282,7 @@ export default function RichTextEditor({
       }),
       Image.configure({ inline: false, allowBase64: false }),
     ],
-    content: value,
+    content: normalizeEditorHtml(value),
     editable: true,
     editorProps: {
       attributes: {
@@ -317,9 +368,10 @@ export default function RichTextEditor({
         return;
       }
     }
-    const nextContent = value && value !== "<p></p>" ? value : "<p></p>";
+    const nextContent = normalizeEditorHtml(value);
     if (editor.getHTML() !== nextContent) {
       editor.commands.setContent(nextContent, { emitUpdate: false });
+      if (value && nextContent !== value) onChangeRef.current(nextContent);
       if (!value || value === "<p></p>") {
         editor.commands.setTextSelection(1);
         editor.view.dispatch(editor.state.tr.setStoredMarks([]));
@@ -475,14 +527,8 @@ export default function RichTextEditor({
     </button>
   );
 
-  const updateFromPreview = (html: string) => {
-    const next = sanitizePreviewHtml(html);
-    editor.commands.setContent(next, { emitUpdate: false });
-    onChange(next);
-  };
-
   const previewHtml =
-    sanitizePreviewHtml(value || editor.getHTML()) ||
+    normalizeEditorHtml(value || editor.getHTML()) ||
     "<p>Start writing to see the preview.</p>";
 
   return (
@@ -885,16 +931,11 @@ export default function RichTextEditor({
             </div>
             <div
               className="sharedAppPreview richPreviewContent"
-              contentEditable
-              suppressContentEditableWarning
               dangerouslySetInnerHTML={{ __html: previewHtml }}
-              onBlur={(event) =>
-                updateFromPreview(event.currentTarget.innerHTML)
-              }
             />
           </div>
           <p className="previewEditHint">
-            Preview text is editable. Changes save when you click outside.
+            Read-only preview · Formatting follows Edit text.
           </p>
         </div>
       )}
@@ -913,16 +954,11 @@ export default function RichTextEditor({
             </div>
             <div
               className="sharedWebPreview richPreviewContent"
-              contentEditable
-              suppressContentEditableWarning
               dangerouslySetInnerHTML={{ __html: previewHtml }}
-              onBlur={(event) =>
-                updateFromPreview(event.currentTarget.innerHTML)
-              }
             />
           </div>
           <p className="previewEditHint">
-            Preview text is editable. Changes save when you click outside.
+            Read-only preview · Formatting follows Edit text.
           </p>
         </div>
       )}
@@ -937,41 +973,55 @@ export default function RichTextEditor({
         .richViewTabs {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 6px;
-          padding: 7px;
-          background: #edf4ef;
+          align-items: stretch;
+          gap: 4px;
+          padding: 6px;
+          background: #f0f6f2;
           border-bottom: 1px solid #c8d9cd;
         }
         .richViewTabs button {
           position: relative;
-          min-height: 43px;
-          border: 1px solid #c7d9cc;
-          border-radius: 9px;
-          background: #fff;
-          color: #315747;
+          display: inline-flex;
+          width: 100%;
+          min-width: 0;
+          min-height: 42px;
+          margin: 0;
+          padding: 0 12px;
+          align-items: center;
+          justify-content: center;
+          justify-self: stretch;
+          border: 1px solid transparent;
+          border-radius: 8px;
+          background: transparent;
+          color: #49685a;
           font-size: 12px;
           font-weight: 800;
+          white-space: nowrap;
           cursor: pointer;
+          transition: background 0.18s ease, color 0.18s ease,
+            border-color 0.18s ease, box-shadow 0.18s ease;
         }
         .richViewTabs button:hover {
-          background: #dfece3;
+          border-color: #d1e2d7;
+          background: #fff;
+          color: #087a4d;
         }
         .richViewTabs button.active {
-          border-color: #d7b64f;
-          background: #fff5d2;
-          color: #173d2e;
-          box-shadow: inset 0 -3px 0 #c89b18, 0 4px 12px rgba(91, 69, 10, 0.16);
+          border-color: #087a4d;
+          background: #087a4d;
+          color: #fff;
+          box-shadow: 0 5px 13px rgba(8, 122, 77, 0.2);
         }
         .richViewTabs button.active::before {
           content: "✓";
           display: inline-grid;
-          width: 18px;
-          height: 18px;
-          margin-right: 7px;
+          width: 17px;
+          height: 17px;
+          margin-right: 6px;
           place-items: center;
           border-radius: 50%;
-          background: #087a4d;
-          color: #fff;
+          background: rgba(255, 255, 255, 0.18);
+          color: inherit;
           font-size: 10px;
         }
         .richToolbar {
@@ -1099,6 +1149,18 @@ export default function RichTextEditor({
         @media (max-width: 700px) {
           .linkFields {
             grid-template-columns: 1fr;
+          }
+          .richViewTabs {
+            gap: 3px;
+            padding: 5px;
+          }
+          .richViewTabs button {
+            min-height: 40px;
+            padding: 0 7px;
+            font-size: 10px;
+          }
+          .richViewTabs button.active::before {
+            display: none;
           }
         }
         .richEditorBody {
@@ -1615,9 +1677,6 @@ export default function RichTextEditor({
             16px/1.75 Arial,
             sans-serif;
           overflow-wrap: anywhere;
-        }
-        .richPreviewContent:focus {
-          box-shadow: inset 0 0 0 2px rgba(8, 122, 77, 0.22);
         }
         .richPreviewContent p {
           margin: 8px 0 13px;

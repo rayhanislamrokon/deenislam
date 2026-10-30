@@ -6,6 +6,52 @@ export type PageSeo = {
 
 export const SITE_URL = "https://deenislam.app";
 
+export const NON_INDEXABLE_SLUGS = new Set([
+  "profile",
+  "settings",
+  "bookmarks",
+  "downloads",
+  "notifications",
+]);
+
+export const INDEXABLE_SLUGS = new Set([
+  "home",
+  "quran",
+  "hadith",
+  "islamic-books",
+  "prayer-times",
+  "qibla-direction",
+  "islamic-ai",
+  "daily-prayer",
+  "masala",
+  "nearby-mosques",
+  "ramadan",
+  "islamic-calendar",
+  "knowledge",
+  "community",
+  "tafsir",
+  "zakat",
+  "islamic-lifestyle",
+  "prophets",
+  "sahaba",
+  "islamic-history",
+  "tasbih",
+  "duas-and-amol",
+  "about-us",
+  "help-center",
+  "contact",
+  "privacy-policy",
+  "terms-and-conditions",
+]);
+
+// Every top-level route the web application can render. Keeping this list
+// explicit prevents a misspelled URL from silently rendering the homepage.
+export const VALID_FEATURE_SLUGS = new Set([
+  ...INDEXABLE_SLUGS,
+  ...NON_INDEXABLE_SLUGS,
+  "billing-history",
+]);
+
 const common = ["Deen Islam", "Islamic Knowledge", "Muslim Guide"];
 
 const pageSeo: Record<string, PageSeo> = {
@@ -325,6 +371,36 @@ const pageSeo: Record<string, PageSeo> = {
       "Masnoon Dua",
       ...common,
     ],
+  },
+  "about-us": {
+    title: "About Deen Islam - Islamic Learning Platform",
+    description:
+      "Learn about Deen Islam, our Islamic learning platform, purpose and commitment to useful Quran, Hadith and Muslim lifestyle resources.",
+    keywords: ["About Deen Islam", "Islamic Platform", ...common],
+  },
+  "help-center": {
+    title: "Deen Islam Help Center",
+    description:
+      "Get help using Deen Islam features, accounts, Quran, Hadith, prayer tools and Islamic learning resources.",
+    keywords: ["Deen Islam Help", "Deen Islam Support", ...common],
+  },
+  contact: {
+    title: "Contact Deen Islam",
+    description:
+      "Contact the Deen Islam team for account assistance, technical support, feedback and general enquiries.",
+    keywords: ["Contact Deen Islam", "Deen Islam Support", ...common],
+  },
+  "privacy-policy": {
+    title: "Privacy Policy | Deen Islam",
+    description:
+      "Read how Deen Islam collects, uses, protects and manages information across its website and mobile application.",
+    keywords: ["Deen Islam Privacy Policy", "Privacy", ...common],
+  },
+  "terms-and-conditions": {
+    title: "Terms and Conditions | Deen Islam",
+    description:
+      "Read the terms and conditions that govern use of the Deen Islam website, mobile application and related services.",
+    keywords: ["Deen Islam Terms", "Terms and Conditions", ...common],
   },
 };
 

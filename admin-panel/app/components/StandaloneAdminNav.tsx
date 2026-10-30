@@ -18,6 +18,7 @@ const items=[
  {label:"Islamic History",href:"/islamic-history",permission:"islamic_history.manage"},
  {label:"Islamic Lifestyle",href:"/islamic-lifestyle",permission:"lifestyle.manage"},
  {label:"Push Notifications",href:"/notifications",permission:"notifications.manage"},
+ {label:"Newsletter",href:"/newsletter",permission:"newsletter.manage"},
  {label:"Change Password",href:"/?view=security",permission:"settings.manage"},
 ];
 

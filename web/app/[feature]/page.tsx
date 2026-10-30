@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
-import { getSeoForSlug, SITE_URL } from "../seo";
+import { notFound } from "next/navigation";
+import { getSeoForSlug, INDEXABLE_SLUGS, NON_INDEXABLE_SLUGS, SITE_URL, VALID_FEATURE_SLUGS } from "../seo";
 
 type FeaturePageProps = { params: Promise<{ feature: string }> };
 
 export async function generateMetadata({ params }: FeaturePageProps): Promise<Metadata> {
   const { feature } = await params;
+  if (!VALID_FEATURE_SLUGS.has(feature)) return {};
   const seo = getSeoForSlug(feature);
   const canonical = `${SITE_URL}/${feature}`;
+  const indexable = INDEXABLE_SLUGS.has(feature) && !NON_INDEXABLE_SLUGS.has(feature);
 
   return {
     title: seo.title,
     description: seo.description,
     keywords: seo.keywords,
     alternates: { canonical },
+    robots: { index: indexable, follow: indexable },
     openGraph: {
       type: "website",
       siteName: "Deen Islam",
@@ -30,4 +34,10 @@ export async function generateMetadata({ params }: FeaturePageProps): Promise<Me
   };
 }
 
-export { default } from "../page";
+export default async function FeaturePage({ params }: FeaturePageProps) {
+  const { feature } = await params;
+  if (!VALID_FEATURE_SLUGS.has(feature)) notFound();
+
+  const { default: HomePage } = await import("../page");
+  return <HomePage />;
+}

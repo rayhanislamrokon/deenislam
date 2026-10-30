@@ -4,7 +4,6 @@ import { HadithWorkspace } from "./HadithWorkspace";
 import { TafsirWorkspace } from "./TafsirWorkspace";
 import { IslamicHistoryWorkspace } from "./IslamicHistoryWorkspace";
 import { DeenIcon } from "./DeenIcon";
-import { AdSenseUnit } from "./AdSenseUnit";
 import { RewardedWebAd } from "./RewardedWebAd";
 
 declare global {
@@ -32,6 +31,104 @@ const descriptionText = (value = "") =>
     .replace(/&gt;/gi, ">")
     .replace(/\s+/g, " ")
     .trim();
+
+const normalizeRichHtml = (value = "") => {
+  const decoded = value
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&");
+
+  const looksLikeMarkdown =
+    !/<(?:h[1-6]|p|div|ul|ol|li|blockquote|strong|em|b|i|a|br|img)\b/i.test(decoded) &&
+    /(^|\n)\s*(?:#{1,4}\s+|[-*]\s+|\d+[.)]\s+)/m.test(decoded);
+  const formatted = looksLikeMarkdown
+    ? decoded
+        .split(/\n{2,}/)
+        .map((block) => {
+          const text = block.trim();
+          const heading = text.match(/^(#{1,4})\s+([\s\S]+)$/);
+          if (heading) return `<h${heading[1].length}>${heading[2]}</h${heading[1].length}>`;
+          const lines = text.split(/\n/).map((line) => line.trim()).filter(Boolean);
+          if (lines.every((line) => /^[-*]\s+/.test(line)))
+            return `<ul>${lines.map((line) => `<li>${line.replace(/^[-*]\s+/, "")}</li>`).join("")}</ul>`;
+          if (lines.every((line) => /^\d+[.)]\s+/.test(line)))
+            return `<ol>${lines.map((line) => `<li>${line.replace(/^\d+[.)]\s+/, "")}</li>`).join("")}</ol>`;
+          return `<p>${text.replace(/\n/g, "<br>")}</p>`;
+        })
+        .join("")
+    : decoded;
+
+  // Admin content is trusted, but remove executable markup before rendering it
+  // in the public reader.
+  return formatted
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s(?:href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\1/gi, "");
+};
+
+const normalizeDailyTaskContent = (value = "", title = "") => {
+  let content = value.trim();
+  if (!content) return "";
+
+  if (/<(?:h[1-6]|p|div|ul|ol|li|blockquote|strong|em|b|i|a|br|img)\b/i.test(content)) {
+    return normalizeRichHtml(content);
+  }
+
+  // Older saved cards can contain Markdown flattened into a single line.
+  content = content
+    .replace(/\s+(#{2,4})\s+(Lessons|Additional Lessons|References|Key Guidance|Overview)\s*/gi, "\n$1 $2\n")
+    .replace(/\s+-\s+(?=[A-Z0-9])/g, "\n- ")
+    .replace(/\r\n?/g, "\n");
+
+  if (title) {
+    const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    content = content.replace(new RegExp(`^\\s*#\\s*${escapedTitle}\\s*`, "i"), "");
+  }
+
+  const html: string[] = [];
+  let listItems: string[] = [];
+  const flushList = () => {
+    if (!listItems.length) return;
+    html.push(`<ul>${listItems.map((item) => `<li>${item}</li>`).join("")}</ul>`);
+    listItems = [];
+  };
+
+  content
+    .split("\n")
+    .map((line) => line.trim())
+    .forEach((line) => {
+      if (!line) {
+        flushList();
+        return;
+      }
+      const heading = line.match(/^(#{1,4})\s+(.+)$/);
+      if (heading) {
+        flushList();
+        const level = Math.min(heading[1].length, 4);
+        html.push(`<h${level}>${heading[2]}</h${level}>`);
+        return;
+      }
+      const bullet = line.match(/^[-*]\s+(.+)$/);
+      if (bullet) {
+        listItems.push(bullet[1]);
+        return;
+      }
+      flushList();
+      html.push(`<p>${line}</p>`);
+    });
+  flushList();
+
+  return normalizeRichHtml(html.join(""));
+};
+
+const hasRichHtml = (value = "") =>
+  /<(?:h[1-6]|p|div|ul|ol|li|blockquote|strong|em|b|i|a|br|img|table|thead|tbody|tr|th|td)\b/i.test(
+    normalizeRichHtml(value),
+  );
 
 type ConfirmTone = "default" | "danger" | "location";
 const deenConfirm = ({
@@ -109,7 +206,12 @@ const deenConfirm = ({
     document.addEventListener("keydown", onKey);
     window.setTimeout(() => cancel.focus(), 0);
   });
-type Props = { feature: string; onBack: () => void; language?: string };
+type Props = {
+  feature: string;
+  onBack: () => void;
+  language?: string;
+  translate?: (text: string) => string;
+};
 type WebNotification = {
   id: string;
   title: string;
@@ -355,7 +457,12 @@ async function json(path: string, init?: RequestInit) {
   if (!res.ok) throw new Error(body.message || "Unable to load data");
   return body;
 }
-export function FeatureWorkspace({ feature, onBack, language = "en" }: Props) {
+export function FeatureWorkspace({
+  feature,
+  onBack,
+  language = "en",
+  translate = (text) => text,
+}: Props) {
   const [q, setQ] = useState("");
   const account = feature === "Profile" || feature === "Settings",
     ai = feature === "Islamic AI",
@@ -380,12 +487,12 @@ export function FeatureWorkspace({ feature, onBack, language = "en" }: Props) {
         <header>
           <button onClick={onBack} aria-label='Back to home'>
             <b>‹</b>
-            <span>Home</span>
+            <span>{translate("Home")}</span>
           </button>
           <div>
             {quran ? (
               <>
-                <h1>Al Quran</h1>
+                <h1>{translate("Quran")}</h1>
                 <small>QURAN KAREEM</small>
               </>
             ) : (
@@ -412,6 +519,7 @@ export function FeatureWorkspace({ feature, onBack, language = "en" }: Props) {
           onQueryChange={setQ}
           language={language}
           onBack={onBack}
+          translate={translate}
         />
       </div>
     </section>
@@ -423,12 +531,14 @@ function Feature({
   onQueryChange,
   language,
   onBack,
+  translate,
 }: {
   feature: string;
   query: string;
   onQueryChange: (value: string) => void;
   language: string;
   onBack: () => void;
+  translate: (text: string) => string;
 }) {
   if (feature === "Tafsir")
     return (
@@ -437,7 +547,15 @@ function Feature({
   if (feature === "Islamic History")
     return <IslamicHistoryWorkspace query={query} language={language} />;
   if (feature === "Quran")
-    return <Quran tafsir={false} query={query} onQueryChange={onQueryChange} language={language} />;
+    return (
+      <Quran
+        tafsir={false}
+        query={query}
+        onQueryChange={onQueryChange}
+        language={language}
+        translate={translate}
+      />
+    );
   if (feature === "Hadith")
     return <HadithWorkspace query={query} language={language} />;
   if (feature === "Masala") return <Duas query={query} language={language} />;
@@ -881,7 +999,7 @@ function SupportContent({ feature }: { feature: string }) {
     return <div className='support-page contact-page'>
       <section className='support-hero contact-hero'><div><small>CONTACT DEEN ISLAM</small><h1>We would love to hear from you</h1><p>Send feedback, report an issue or ask for assistance.</p></div><span aria-hidden='true'>✉</span></section>
       <div className='support-contact-grid'>
-        <section className='support-card contact-info'><div><small>GET IN TOUCH</small><h2>Contact information</h2><p>Our support team is ready to help with your questions, feedback and technical issues.</p></div><div className='contact-methods'><a href='mailto:info@deenislam.com'><i>✉</i><span><small>EMAIL US</small><b>info@deenislam.com</b></span></a><a href='tel:+15551234567'><i>☎</i><span><small>CALL US</small><b>+1 (555) 123-4567</b></span></a><div><i>⌖</i><span><small>LOCATION</small><b>New York, NY, USA</b></span></div></div><aside><b>Typical response time</b><span>We usually respond within 24–48 hours.</span></aside></section>
+        <section className='support-card contact-info'><div><small>GET IN TOUCH</small><h2>Contact information</h2><p>Our support team is ready to help with your questions, feedback and technical issues.</p></div><div className='contact-methods'><a href='mailto:info@deenislam.com'><i>✉</i><span><small>EMAIL US</small><b>info@deenislam.com</b></span></a></div><aside><b>Typical response time</b><span>We usually respond within 24–48 hours.</span></aside></section>
         <form className='support-card support-form contact-form' onSubmit={sendMessage}><div><small>SUPPORT REQUEST</small><h2>Send a message</h2><p>Complete the form and your message will be delivered securely to our team.</p></div><div className='contact-form-row'><label>Name<input required minLength={2} placeholder='Your full name' value={name} onChange={event=>setName(event.target.value)} /></label><label>Email address<input required type='email' placeholder='you@example.com' value={email} onChange={event=>setEmail(event.target.value)} /></label></div><label>Subject<input required minLength={3} placeholder='How can we help?' value={subject} onChange={event=>setSubject(event.target.value)} /></label><label>Message<textarea required minLength={10} rows={5} placeholder='Describe your question or issue' value={message} onChange={event=>setMessage(event.target.value)} /></label>{notice&&<p className={`contact-notice ${sent?"success":"error"}`}>{notice}</p>}<button type='submit' disabled={sending}>{sending?"Sending…":"Send Message"}<span aria-hidden='true'>→</span></button></form>
       </div>
     </div>;
@@ -1258,6 +1376,7 @@ function SahabaLibrary({
       : [{ title: selected.title, reference: selected.sourceUrl || "", pages: [selected.content || ""] }];
     if (selectedPart !== null) {
       const active = parts[selectedPart], activeContent = active.pages[selectedPage] || "";
+      const richContent = normalizeRichHtml(activeContent);
       return (
         <div className='amol-reader sahaba-detail-reader'>
           <button className='section-back' onClick={() => setSelectedPart(null)}>
@@ -1275,9 +1394,16 @@ function SahabaLibrary({
             <div className='amol-reader-content'>
               <section>
                 <span>PART {selectedPart + 1} · PAGE {selectedPage + 1} OF {active.pages.length}</span>
-                {activeContent.split(/\n{2,}/).filter(Boolean).map((paragraph, index) => (
-                  <p key={index}>{paragraph.replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "")}</p>
-                ))}
+                {hasRichHtml(activeContent) ? (
+                  <div
+                    className='admin-rich-content'
+                    dangerouslySetInnerHTML={{ __html: richContent }}
+                  />
+                ) : (
+                  activeContent.split(/\n{2,}/).filter(Boolean).map((paragraph, index) => (
+                    <p key={index}>{paragraph.replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "")}</p>
+                  ))
+                )}
                 {active.reference && <aside><b>Source</b><p>{active.reference}</p></aside>}
               </section>
             </div>
@@ -1771,7 +1897,13 @@ function groupAyahsByPage(ayahs: Ayah[]) {
   }
   return [...pages.entries()];
 }
-function WebFullQuran({ language }: { language: string }) {
+function WebFullQuran({
+  language,
+  translate,
+}: {
+  language: string;
+  translate: (text: string) => string;
+}) {
   const [juzs, setJuzs] = useState<
       Array<{ number: number; sections: Array<Surah & { ayahs: Ayah[] }> }>
     >([]),
@@ -1827,16 +1959,19 @@ function WebFullQuran({ language }: { language: string }) {
   return (
     <div className='web-mushaf'>
       <header>
-        <small>FULL ARABIC MUSHAF</small>
+        <small>{translate("Full Arabic Mushaf").toUpperCase()}</small>
         <h2>القرآن الكريم</h2>
-        <p>Al-Fatihah to An-Nas · Arabic only · scroll to continue reading</p>
+        <p>
+          {translate("Al-Fatihah to An-Nas")} · {translate("Arabic only")} ·{" "}
+          {translate("Scroll to continue reading")}
+        </p>
       </header>
       {juzs.map((juz) => (
         <section className='web-mushaf-juz' key={juz.number}>
           <div className='web-juz-divider'>
             <i />
             <b>
-              JUZ {juz.number} · الجزء {juz.number}
+              {translate("Juz").toUpperCase()} {juz.number} · الجزء {juz.number}
             </b>
             <i />
           </div>
@@ -1858,16 +1993,18 @@ function WebFullQuran({ language }: { language: string }) {
                   >
                     <header className='web-page-banner'>
                       <div className='web-page-orb'>
-                        <small>Juz</small>
+                        <small>{translate("Juz")}</small>
                         <b>{juz.number}</b>
                       </div>
                       <div className='web-page-surah'>
                         <strong dir='rtl'>{section.name}</strong>
-                        <b>Surah {section.englishName}</b>
-                        <small>PAGE {page} OF 604</small>
+                        <b>{translate("Surah")} {section.englishName}</b>
+                        <small>
+                          {translate("Page").toUpperCase()} {page} {translate("of").toUpperCase()} 604
+                        </small>
                       </div>
                       <div className='web-page-orb'>
-                        <small>Page</small>
+                        <small>{translate("Page")}</small>
                         <b>{page}</b>
                       </div>
                     </header>
@@ -1912,7 +2049,9 @@ function WebFullQuran({ language }: { language: string }) {
         ) : error ? (
           <>
             <p>{error}</p>
-            <button onClick={() => void loadNext()}>Try again</button>
+            <button onClick={() => void loadNext()}>
+              {translate("Try again")}
+            </button>
           </>
         ) : nextJuz > 30 ? (
           <b>صَدَقَ اللَّهُ الْعَظِيمُ</b>
@@ -1926,11 +2065,13 @@ function Quran({
   query,
   onQueryChange,
   language,
+  translate,
 }: {
   tafsir: boolean;
   query: string;
   onQueryChange: (value: string) => void;
   language: string;
+  translate: (text: string) => string;
 }) {
   const [list, setList] = useState<Surah[]>([]),
     [selected, setSelected] = useState<Surah | null>(null),
@@ -2090,13 +2231,13 @@ function Quran({
             window.history.pushState({}, "", "/quran");
           }}
         >
-          ← All Juz
+          ← {translate("All Juz")}
         </button>
         <div className='reader-title'>
           <span>{selectedJuz.number}</span>
           <div>
-            <h2>Juz {selectedJuz.number}</h2>
-            <p>{selectedJuz.sections.length} Surahs in this Juz</p>
+            <h2>{translate("Juz")} {selectedJuz.number}</h2>
+            <p>{selectedJuz.sections.length} {translate("Surahs")}</p>
           </div>
           <b>الجزء {selectedJuz.number}</b>
         </div>
@@ -2126,7 +2267,7 @@ function Quran({
                       )
                     }
                   >
-                    ♡ Bookmark
+                    ♡ {translate("Bookmark")}
                   </button>
                   <button
                     onClick={() =>
@@ -2136,7 +2277,7 @@ function Quran({
                       )
                     }
                   >
-                    ⇩ Save offline
+                    ⇩ {translate("Save offline")}
                   </button>
                 </div>
               </article>
@@ -2147,13 +2288,14 @@ function Quran({
     );
   if (selected)
     return (
-      <div className='reader'>
+      <div className='reader surah-reader'>
         <div className='reader-title'>
           <span>{selected.number}</span>
           <div>
             <h2>{selected.englishName}</h2>
             <p>
-              {selected.englishNameTranslation} · {selected.numberOfAyahs} Ayahs
+              {selected.englishNameTranslation} · {selected.numberOfAyahs}{" "}
+              {translate("Ayahs")}
             </p>
           </div>
           <b>{selected.name}</b>
@@ -2184,7 +2326,7 @@ function Quran({
                   )
                 }
               >
-                ♡ Bookmark
+                ♡ {translate("Bookmark")}
               </button>
               <button
                 onClick={() =>
@@ -2194,7 +2336,7 @@ function Quran({
                   )
                 }
               >
-                ⇩ Save offline
+                ⇩ {translate("Save offline")}
               </button>
             </div>
           </article>
@@ -2279,7 +2421,7 @@ function Quran({
             aria-pressed={browseMode === tab.key}
           >
             <i>{tab.icon}</i>
-            <span>{tab.label}</span>
+            <span>{translate(tab.label)}</span>
           </button>
         ))}
       </nav>
@@ -2291,18 +2433,20 @@ function Quran({
             onQueryChange(event.target.value);
             if (event.target.value.trim()) setBrowseMode("surah");
           }}
-          placeholder='Search Surah or Quran…'
-          aria-label='Search Surah or Quran'
+          placeholder={translate("Search Surah or Quran…")}
+          aria-label={translate("Search Surah or Quran")}
         />
         {query && (
-          <button className='quran-search-clear' type='button' onClick={() => {onQueryChange("");setBrowseMode("quran")}} aria-label='Clear search'>
+          <button className='quran-search-clear' type='button' onClick={() => {onQueryChange("");setBrowseMode("quran")}} aria-label={translate("Clear search")}>
             ×
           </button>
         )}
-        <button className='quran-search-submit' type='submit'>Search</button>
+        <button className='quran-search-submit' type='submit'>
+          {translate("Search")}
+        </button>
       </form>
       {browseMode === "quran" ? (
-        <WebFullQuran language={language} />
+        <WebFullQuran language={language} translate={translate} />
       ) : browseMode === "juz" ? (
         <div className='juz-card-grid'>
           {juzBoundaries.map((item, index) => (
@@ -2316,9 +2460,9 @@ function Quran({
                 <div>
                   <div>
                     <strong>
-                      Juz {item[0]} / Para {item[0]}
+                      {translate("Juz")} {item[0]} / {translate("Para")} {item[0]}
                     </strong>
-                    <span>{juzSurahCounts[index]} Surahs</span>
+                    <span>{juzSurahCounts[index]} {translate("Surahs")}</span>
                     <button
                       type='button'
                       aria-label={`Bookmark Juz ${item[0]}`}
@@ -2335,7 +2479,7 @@ function Quran({
                 </div>
               </header>
               <section>
-                <span>Progress</span>
+                <span>{translate("Progress")}</span>
                 <b>0%</b>
               </section>
               <em>
@@ -2349,7 +2493,7 @@ function Quran({
                     void openJuz(Number(item[0]));
                   }}
                 >
-                  ▤ Read
+                  ▤ {translate("Read")}
                 </button>
                 <button
                   type='button'
@@ -2358,7 +2502,7 @@ function Quran({
                     void openJuz(Number(item[0]));
                   }}
                 >
-                  ◉ Listen
+                  ◉ {translate("Listen")}
                 </button>
                 <button
                   type='button'
@@ -2367,7 +2511,7 @@ function Quran({
                     download(`Juz ${item[0]}`, `${item[1]} to ${item[2]}`);
                   }}
                 >
-                  ⇩ Download
+                  ⇩ {translate("Download")}
                 </button>
               </footer>
             </article>
@@ -2386,7 +2530,7 @@ function Quran({
                 <div>
                   <div>
                     <strong>{s.englishName}</strong>
-                    <span>{s.numberOfAyahs} Ayahs</span>
+                    <span>{s.numberOfAyahs} {translate("Ayahs")}</span>
                     <button
                       type='button'
                       aria-label={`Bookmark ${s.englishName}`}
@@ -2401,13 +2545,13 @@ function Quran({
                   <b dir='rtl'>{s.name}</b>
                   <small>
                     {browseMode === "sajdah"
-                      ? "Contains a Sajdah verse"
+                      ? translate("Contains a Sajdah verse")
                       : s.englishNameTranslation}
                   </small>
                 </div>
               </header>
               <section>
-                <span>Progress</span>
+                <span>{translate("Progress")}</span>
                 <b>0%</b>
               </section>
               <em>
@@ -2421,7 +2565,7 @@ function Quran({
                     void open(s);
                   }}
                 >
-                  ▤ Read
+                  ▤ {translate("Read")}
                 </button>
                 <button
                   type='button'
@@ -2430,7 +2574,7 @@ function Quran({
                     void open(s);
                   }}
                 >
-                  ◉ Listen
+                  ◉ {translate("Listen")}
                 </button>
                 <button
                   type='button'
@@ -2442,7 +2586,7 @@ function Quran({
                     );
                   }}
                 >
-                  ⇩ Download
+                  ⇩ {translate("Download")}
                 </button>
               </footer>
             </article>
@@ -3644,7 +3788,11 @@ function DailyTasks() {
                   },
       displayDetail = {
         ...detail,
-        arabic: task.detailArabic || detail.arabic,
+        arabic:
+          task.detailArabic ||
+          (["dua", "quran", "lesson", "goodDeed", "reflection"].includes(task.type)
+            ? detail.arabic
+            : ""),
         text: task.detailMeaning || detail.text,
         note: task.instruction || detail.note,
       };
@@ -3719,11 +3867,20 @@ function DailyTasks() {
               {task.hadithEssence ? <section><strong>Essence &amp; benefits</strong><p className='daily-hadith-essence'>{task.hadithEssence}</p></section> : null}
             </div>
           ) : (
-            <>
-              <span dir='rtl'>{displayDetail.arabic}</span>
-              <h3>{displayDetail.text}</h3>
-              <p>{displayDetail.note}</p>
-            </>
+            <div className='daily-task-document'>
+              {displayDetail.arabic &&
+              !/(^|\s)#{1,4}\s/.test(displayDetail.text) &&
+              !/<h[1-4]\b/i.test(displayDetail.text) ? (
+                <span dir='rtl'>{displayDetail.arabic}</span>
+              ) : null}
+              <div
+                className='daily-task-rich-copy'
+                dangerouslySetInnerHTML={{
+                  __html: normalizeDailyTaskContent(displayDetail.text, task.title),
+                }}
+              />
+              {displayDetail.note ? <p className='daily-task-note'>{displayDetail.note}</p> : null}
+            </div>
           )}
           {task.type === "reflection" && (
             <textarea
@@ -5961,7 +6118,6 @@ function Account({ language }: { language: string }) {
           <span>Downloads</span>
         </button>
       </section>
-      {!paid && <AdSenseUnit className='profile-adsense' label='Sponsored' />}
       {notice && <p className='profile-success'>{notice}</p>}
       {error && <p className='error'>{error}</p>}
       {panel === "profile" && (
@@ -6080,7 +6236,6 @@ function Account({ language }: { language: string }) {
           <div className='reward-progress-card'><header><b>Current batch</b><strong>{reward?.completed || 0} / {reward?.required || 20}</strong></header><span><i style={{ width: `${Math.min(100, ((reward?.completed || 0) / (reward?.required || 20)) * 100)}%` }} /></span><p>{Math.max(0, (reward?.required || 20) - (reward?.completed || 0))} ads until your next reward</p></div>
           <div className='reward-credit-grid'><article><small>AI CREDITS</small><b>{reward?.aiSearchCreditsRemaining || 0}</b></article><article><small>VERIFIED ADS TODAY</small><b>{reward?.totalRewardedAds || 0}</b></article></div>
           <RewardedWebAd disabled={!user} onReward={recordWebReward} />
-          {!paid && <AdSenseUnit className='reward-adsense' label='Sponsored · Google AdSense' />}
           <div className='reward-history'><h3>Reward history</h3>{rewardHistory.length ? rewardHistory.map((item, index) => <article key={item.transactionId || index}><i>✓</i><div><b>Rewarded Ad #{rewardHistory.length - index}</b><small>{new Date(item.createdAt).toLocaleString()}</small></div></article>) : <p>No completed rewarded ads yet.</p>}</div>
         </section>
       )}
@@ -6764,14 +6919,7 @@ function Prophets({
   );
 }
 function Knowledge({ title, query }: { title: string; query: string }) {
-  const base = knowledge[title] || [
-      `${title} introduction`,
-      `${title} essentials`,
-      `${title} learning guide`,
-      `${title} resources`,
-      `${title} saved lessons`,
-      `${title} recommended content`,
-    ],
+  const base = knowledge[title] || [],
     items = base.filter((x) => x.toLowerCase().includes(query.toLowerCase()));
   if (title === "Islamic Books") {
     const covers = [
@@ -6892,6 +7040,15 @@ function Knowledge({ title, query }: { title: string; query: string }) {
           </article>
         ))}
       </div>
+      {!items.length && (
+        <div className='empty-state knowledge-empty-state'>
+          <b aria-hidden='true'>☾</b>
+          <h2>No published {title} lessons yet</h2>
+          <p>
+            Verified lessons will appear here when content is published.
+          </p>
+        </div>
+      )}
     </>
   );
 }

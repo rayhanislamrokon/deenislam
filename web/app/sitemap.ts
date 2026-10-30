@@ -8,7 +8,13 @@ const routes = [
   "/prayer-times",
   "/qibla-direction",
   "/islamic-ai",
-  "/daily-tasks",
+  "/daily-prayer",
+  "/masala",
+  "/nearby-mosques",
+  "/ramadan",
+  "/islamic-calendar",
+  "/knowledge",
+  "/community",
   "/tafsir",
   "/zakat",
   "/islamic-lifestyle",
@@ -25,10 +31,8 @@ const routes = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   return routes.map((route, index) => ({
     url: `https://deenislam.app${route}`,
-    lastModified,
     changeFrequency: index === 0 ? "daily" : "weekly",
     priority: index === 0 ? 1 : 0.8,
   }));

@@ -16,6 +16,49 @@ const plain = (value: unknown) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const SAHABA_CATEGORIES = new Set(["sahaba", "male sahaba", "female sahabiyat"]);
+
+const sahabaId = (row: any) =>
+  String(row?.slug || row?.id || row?._id || "").trim();
+
+const positiveCount = (value: unknown) => {
+  const count = Number(value);
+  return Number.isFinite(count) && count > 0 ? Math.trunc(count) : 0;
+};
+
+const normalizeSahabaStory = (value: any) => {
+  const source = value && typeof value === "object" ? value : {};
+  const nested = [source.story, source.book, source.data].find(
+    (candidate) => candidate && typeof candidate === "object" && !Array.isArray(candidate),
+  );
+  const row = nested ? { ...source, ...nested } : source;
+  const parts = Array.isArray(row.parts)
+    ? row.parts
+    : Array.isArray(row.pages)
+      ? row.pages
+      : [];
+  const inferredPageCount = parts.reduce((total: number, part: any) => {
+    if (Array.isArray(part?.pages)) return total + part.pages.length;
+    return total + (plain(part?.markdown || part?.text || part?.content) ? 1 : 0);
+  }, 0);
+
+  return {
+    ...row,
+    title: plain(row.title || row.name || row.storyTitle),
+    category: plain(row.category || row.type),
+    partCount: positiveCount(row.partCount) || parts.length,
+    pageCount: positiveCount(row.pageCount) || inferredPageCount,
+  };
+};
+
+const isUsableSahabaStory = (row: any) =>
+  row?.published !== false &&
+  SAHABA_CATEGORIES.has(plain(row?.category).toLocaleLowerCase()) &&
+  Boolean(sahabaId(row)) &&
+  Boolean(plain(row?.title)) &&
+  positiveCount(row?.partCount) > 0 &&
+  positiveCount(row?.pageCount) > 0;
+
 const normalizedDuaCategory = (value: unknown) => {
   const category = plain(value);
   return category || "Uncategorized";
@@ -181,7 +224,14 @@ export default function TaskSourceFields({ api, token, item, onPatch, onAddExtra
         } else if (item.type === "books") {
           setRows(contentRows.filter((row: any) => row.category !== "Amol" && row.published !== false));
         } else if (item.type === "sahaba") {
-          setRows(contentRows.filter((row: any) => /sahaba/i.test(String(row.category || "")) && row.published !== false));
+          const sahabaRows = contentRows
+            .map(normalizeSahabaStory)
+            .filter(isUsableSahabaStory)
+            .sort((first: any, second: any) => plain(first.title).localeCompare(plain(second.title)));
+          setRows(sahabaRows);
+          setSelectedId((current) =>
+            sahabaRows.some((row: any) => sahabaId(row) === current) ? current : "",
+          );
         } else if (item.type === "islamicLifestyle") {
           setRows(contentRows.filter((row: any) => row.published !== false));
         } else if (item.type === "prophets") {
@@ -782,6 +832,9 @@ export default function TaskSourceFields({ api, token, item, onPatch, onAddExtra
   const selectedDua = item.type === "dua"
     ? allDuaRows.find((row: any) => String(row.id || row.key) === selectedId)
     : null;
+  const usableSahabaRows = item.type === "sahaba"
+    ? rows.map(normalizeSahabaStory).filter(isUsableSahabaStory)
+    : [];
   return (
     <div className="sourceFields">
       <div className="sourceTitle">
@@ -811,8 +864,8 @@ export default function TaskSourceFields({ api, token, item, onPatch, onAddExtra
       ) : item.type === "sahaba" ? (
         <div className="sourceGrid bookGrid sahabaGrid">
           <div className="bookStep bookLibrary">
-            <div className="stepHeading"><span>1</span><div><b>Select a Sahaba story</b><small>Choose published Sahaba content from your server.</small></div></div>
-            <div className="bookOptions">{rows.length ? rows.map((row) => { const id=String(row.slug || row.id || row._id); const active=id===selectedId; return <button type="button" className={active ? "selected" : ""} key={id} onClick={() => { setSelectedId(id); setBookParts([]); setSelectedBookPart(0); setBookStartPage(1); setBookEndPage(1); setAppliedBookSignature(""); }}><span><b>{plain(row.title) || "Untitled Sahaba story"}</b><small>{plain(row.description) || `${Number(row.partCount) || 0} parts · ${Number(row.pageCount) || 0} pages`}</small></span><strong>{active ? "Selected ✓" : "Select"}</strong></button>; }) : <p>No published Sahaba content found.</p>}</div>
+            <div className="stepHeading"><span>1</span><div><b>Select a Sahaba story</b><small>{usableSahabaRows.length ? `${usableSahabaRows.length} published stories with saved parts and pages.` : "Choose published Sahaba content from your server."}</small></div></div>
+          <div className="bookOptions">{usableSahabaRows.length ? usableSahabaRows.map((row) => { const id=sahabaId(row); const active=Boolean(id) && id===selectedId; const partCount=positiveCount(row.partCount); const pageCount=positiveCount(row.pageCount); return <button type="button" className={active ? "selected" : ""} key={id} onClick={() => { setSelectedId(id); setBookParts([]); setSelectedBookPart(0); setBookStartPage(1); setBookEndPage(1); setAppliedBookSignature(""); }}><span><b>{plain(row.title)}</b><small>{plain(row.category)} · {partCount} part{partCount === 1 ? "" : "s"} · {pageCount} page{pageCount === 1 ? "" : "s"}</small></span><strong>{active ? "Selected ✓" : "Select"}</strong></button>; }) : <p className="bookNotice">No published Sahaba stories with saved parts and pages were found. Add the story content first, then return here.</p>}</div>
           </div>
           <div className={`bookStep ${selectedBook ? "" : "disabledStep"}`}>
             <div className="stepHeading"><span>2</span><div><b>Select a story part</b><small>{selectedBook ? plain(selectedBook.title) : "Select a Sahaba story first."}</small></div></div>

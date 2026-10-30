@@ -325,6 +325,7 @@ export default function Home() {
       | "terms-content"
       | "help-content"
       | "notifications"
+      | "newsletter"
       | "amol"
       | "security"
       | "premium"
@@ -1816,6 +1817,16 @@ export default function Home() {
             <span>Duas Content</span>
           </button>
           <button
+            className={view === "amol" ? "active" : ""}
+            onClick={() => {
+              setView("amol");
+              setBookForm((current: any) => ({ ...current, category: "Amol" }));
+            }}
+          >
+            <NavIcon name="lifestyle" />
+            <span>Amol Content</span>
+          </button>
+          <button
             className={view === "daily-prayer" ? "active" : ""}
             onClick={() => setView("daily-prayer")}
           >
@@ -1862,14 +1873,12 @@ export default function Home() {
             <span>Push Notifications</span>
           </button>
           <button
-            className={view === "amol" ? "active" : ""}
-            onClick={() => {
-              setView("amol");
-              setBookForm((current: any) => ({ ...current, category: "Amol" }));
-            }}
+            data-permission="newsletter.manage"
+            className={view === "newsletter" ? "active" : ""}
+            onClick={() => setView("newsletter")}
           >
-            <NavIcon name="lifestyle" />
-            <span>Amol Content</span>
+            <NavIcon name="ads" />
+            <span>Newsletter</span>
           </button>
           <button
             className={view === "security" ? "active" : ""}
@@ -2480,6 +2489,23 @@ export default function Home() {
             <iframe
               title="Push Notifications Manager"
               src="/notifications"
+              style={{ width: "100%", height: "100%", border: 0 }}
+            />
+          </section>
+        )}
+        {view === "newsletter" && (
+          <section
+            style={{
+              height: "calc(100vh - 125px)",
+              overflow: "hidden",
+              borderRadius: 18,
+              background: "#fff",
+              boxShadow: "0 8px 28px rgba(20,60,43,.08)",
+            }}
+          >
+            <iframe
+              title="Newsletter Subscribers"
+              src="/newsletter?embedded=1"
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -3468,6 +3494,14 @@ export default function Home() {
                 </span>
               </div>
             </div>
+            <div className="deviceSectionHead">
+              <div>
+                <small>INSTALLATION LOCATIONS</small>
+                <h3>Devices by country</h3>
+                <p>Select a country to filter the device registry.</p>
+              </div>
+              <span>{countryBreakdown(devices).length} countries</span>
+            </div>
             {countryBreakdown(devices).length ? (
               <div className="countrySummary">
                 {countryBreakdown(devices).map((row) => (
@@ -3503,6 +3537,24 @@ export default function Home() {
                 </div>
               </div>
             )}
+            <div className="deviceSectionHead deviceRegistryHead">
+              <div>
+                <small>DEVICE REGISTRY</small>
+                <h3>Installation details</h3>
+                <p>Login, location, platform and activity for every device.</p>
+              </div>
+              <span>
+                {devices.filter(
+                  (d) =>
+                    (!deviceCountryFilter ||
+                      d.countryCode === deviceCountryFilter) &&
+                    `${d.deviceId} ${d.user?.name || ""} ${d.user?.email || ""} ${countryLabel(d.countryCode)} ${d.city || ""} ${d.region || ""}`
+                      .toLowerCase()
+                      .includes(deviceSearch.toLowerCase()),
+                ).length}{" "}
+                results
+              </span>
+            </div>
             <div className="tableWrap">
               <table>
                 <thead>

@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import { Geist, Lora } from "next/font/google";
 import Script from "next/script";
-import { AdSenseScript } from "./components/AdSenseScript";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const lora = Lora({ variable: "--font-serif", subsets: ["latin"] });
 const siteUrl = "https://deenislam.app";
-const siteName = "DEEN ISLAM QURAN & HADITH - MUSLIM GUIDE & PATH";
-const siteDescription = [
-  "Deen Islam is a complete Islamic lifestyle app designed to help Muslims stay connected with Islam in their everyday lives. The app brings essential Islamic knowledge, worship tools, and daily guidance together in one simple, clean, modern, and user-friendly platform.",
-  "Users can read and listen to the Holy Quran, explore Hadith, Tafsir, Fiqh, Aqidah, Seerah, Islamic history, and Islamic books, check accurate daily prayer times, find the Qibla direction, use a digital Tasbih, and follow daily Islamic tasks and activities to build better habits.",
-  "Deen Islam also provides Daily Ayah, Hadith of the Day, prayer reminders, Hijri date information, Ramadan Sehri and Iftar times, Islamic events, and useful reminders for daily life.",
-  "With easy navigation and a beautiful modern design, Deen Islam makes Islamic learning and daily practice easier. It aims to become a trusted digital companion for Muslims who want to increase their knowledge, improve their worship, build good Islamic habits, and stay connected with their faith anytime and anywhere.",
-].join(" ");
+const siteName = "Deen Islam - Quran, Hadith, Prayer Times & Islamic App";
+const siteDescription =
+  "Explore the Quran, authentic Hadith, prayer times, Qibla, daily Duas, Tafsir, Islamic books and trusted Muslim guidance with Deen Islam.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,7 +36,10 @@ export const metadata: Metadata = {
     "Islamic history",
   ],
   referrer: "origin-when-cross-origin",
-  alternates: { canonical: "/", languages: { "en-US": "/", "bn-BD": "/" } },
+  alternates: { canonical: "/" },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   formatDetection: { email: false, address: false, telephone: false },
   appleWebApp: {
     capable: true,
@@ -126,6 +124,12 @@ export default function RootLayout({
         <link rel='icon' type='image/png' href='/deen-islam-app-icon.png' />
         <link rel='apple-touch-icon' href='/deen-islam-app-icon.png' />
         <meta name='google-adsense-account' content='ca-pub-8168876753473960' />
+        <Script
+          id='google-adsense'
+          src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8168876753473960'
+          strategy='afterInteractive'
+          crossOrigin='anonymous'
+        />
         <script
           type='application/ld+json'
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -139,7 +143,6 @@ export default function RootLayout({
         </Script>
       </head>
       <body className={`${geist.variable} ${lora.variable}`}>
-        <AdSenseScript />
         <noscript>
           <iframe
             src='https://www.googletagmanager.com/ns.html?id=GTM-MPD7JJJ3'

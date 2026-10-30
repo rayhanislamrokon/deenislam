@@ -48,12 +48,28 @@ const support = [
 
 export function SiteFooter({ navigate, act }: SiteFooterProps) {
   const [email, setEmail] = useState("");
-  const subscribe = (event: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+  const subscribe = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email.trim()))
       return act("Please enter a valid email address");
-    act("Thank you for subscribing to the Deen Islam newsletter!");
-    setEmail("");
+    setSubmitting(true);
+    try {
+      const api = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
+      const response = await fetch(api + "/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), source: "web" }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.message || "Unable to subscribe.");
+      act(body.message || "Thank you for subscribing to the Deen Islam newsletter!");
+      setEmail("");
+    } catch (error) {
+      act(error instanceof Error ? error.message : "Unable to subscribe right now.");
+    } finally {
+      setSubmitting(false);
+    }
   };
   return (
     <footer className='site-footer footer-live' role='contentinfo'>
@@ -136,11 +152,7 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
           {company.map(([Icon, label]) => (
             <button
               key={label}
-              onClick={() =>
-                label === "Community"
-                  ? navigate("Community")
-                  : act(`${label} opened`)
-              }
+              onClick={() => navigate(label)}
             >
               <i>
                 <Icon />
@@ -151,7 +163,7 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
         </FooterColumn>
         <FooterColumn title='Support'>
           {support.map(([Icon, label]) => (
-            <button key={label} onClick={() => act(`${label} opened`)}>
+            <button key={label} onClick={() => navigate(label)}>
               <i>
                 <Icon />
               </i>
@@ -165,28 +177,37 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
             <Mail />
             <span>info@deenislam.com</span>
           </a>
-          <a href='tel:+15551234567'>
+          <a href='tel:+8801403502779'>
             <Phone />
-            <span>+1 (555) 123-4567</span>
+            <span>+880 1403502779</span>
           </a>
-          <button onClick={() => act("Location: New York, NY, USA")}>
+          <a
+            href='https://www.google.com/maps/search/?api=1&query=Dhaka%2C%20Bangladesh'
+            target='_blank'
+            rel='noreferrer'
+          >
             <MapPin />
-            <span>New York, NY, USA</span>
-          </button>
-          <h2>Newsletter</h2>
-          <p>
-            Get the latest Islamic content, updates and resources straight to
-            your inbox.
-          </p>
-          <form onSubmit={subscribe}>
-            <input
-              type='email'
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder='Enter your email address'
-            />
-            <button type='submit'>Subscribe →</button>
-          </form>
+            <span>Dhaka, Bangladesh</span>
+          </a>
+          <div className='footer-newsletter'>
+            <h2>Newsletter</h2>
+            <p>
+              Get the latest Islamic content, updates and resources straight to
+              your inbox.
+            </p>
+            <form onSubmit={subscribe}>
+              <input
+                type='email'
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder='Enter your email address'
+                aria-label='Newsletter email address'
+              />
+              <button type='submit' disabled={submitting}>
+                {submitting ? "Subscribing..." : "Subscribe →"}
+              </button>
+            </form>
+          </div>
         </section>
       </div>
       <small className='footer-copyright'>

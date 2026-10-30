@@ -35,6 +35,7 @@ const { createContactSupportRouter } = require("./contact-support");
 const { createNotificationRouter } = require("./notification-admin");
 const { createPasswordResetRouter } = require("./password-reset");
 const { createAccountPasswordRouter } = require("./account-password");
+const { createNewsletterRouter } = require("./newsletter-admin");
 const {
   createContentSyncRouter,
   createContentRevisionMiddleware,
@@ -132,7 +133,8 @@ let users,
   pushTokens,
   appNotifications,
   notificationDeliveries,
-  billingTransactions;
+  billingTransactions,
+  newsletterSubscribers;
 let homeEvents;
 const requestDeviceId = (req) =>
   String(
@@ -1109,6 +1111,7 @@ app.use(
   ),
 );
 app.use(createHomeEventsRouter(() => homeEvents, jwtSecret));
+app.use(createNewsletterRouter(() => newsletterSubscribers, jwtSecret));
 app.use(createContentEngagementAdminRouter(() => analyticsEvents, jwtSecret));
 app.use(createDailyFeaturedContentRouter(() => appSettings, jwtSecret, { surahs: () => surahs, hadith: () => hadithContent }));
 app.use(createAboutContentRouter(() => appSettings, jwtSecret));
@@ -1824,6 +1827,8 @@ async function start() {
   notificationDeliveries = db.collection("notification_deliveries");
   billingTransactions = db.collection("billing_transactions");
   homeEvents = db.collection("home_events");
+  newsletterSubscribers = db.collection("newsletter_subscribers");
+  await newsletterSubscribers.createIndex({ email: 1 }, { unique: true });
   await users.createIndex({ email: 1 }, { unique: true });
   await users.createIndex({ googleSub: 1 }, { unique: true, sparse: true });
   await surahs.createIndex({ number: 1 }, { unique: true });
@@ -1952,6 +1957,7 @@ async function start() {
                   "hadith.manage",
                   "duas.manage",
                   "books.manage",
+                  "pdf_books.manage",
                   "lifestyle.manage",
                   "prophets.manage",
                   "content.publish",

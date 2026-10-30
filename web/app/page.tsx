@@ -180,6 +180,19 @@ const nav = [
   ["🔖", "Bookmarks"],
   ["⚙", "Settings"],
 ] as const;
+
+const hiddenWebSidebarItems = new Set<string>([
+  "Quran",
+  "Hadith",
+  "Islamic Books",
+  "Masala",
+  "Prayer Times",
+  "Islamic AI",
+  "Daily Prayer",
+  "Download",
+]);
+
+const webSidebarNav = nav.filter(([, label]) => !hiddenWebSidebarItems.has(label));
 const mobileNav = [
   { target: "Home", label: "Home", bn: "হোম" },
   { target: "Islamic Books", label: "Library", bn: "লাইব্রেরি" },
@@ -744,6 +757,25 @@ export default function Home() {
   const selectedLanguage =
     HOME_LANGUAGES.find((item) => item.code === language) ??
     HOME_LANGUAGES.find((item) => item.code === "en")!;
+  const normalizedCountryCode = /^[A-Z]{2}$/.test(countryCode)
+    ? countryCode
+    : "BD";
+  const countryFlag = String.fromCodePoint(
+    ...normalizedCountryCode
+      .split("")
+      .map((letter) => 127397 + letter.charCodeAt(0)),
+  );
+  const countryName = (() => {
+    try {
+      return (
+        new Intl.DisplayNames([language || "en"], { type: "region" }).of(
+          normalizedCountryCode,
+        ) || normalizedCountryCode
+      );
+    } catch {
+      return normalizedCountryCode;
+    }
+  })();
   const currentGregorianDate = now.getTime()
     ? new Intl.DateTimeFormat(language || "en", {
         weekday: "long",
@@ -760,14 +792,18 @@ export default function Home() {
       }).format(now)} AH`
     : "";
   useEffect(() => {
-    const sync = () => {
+    const sync = (updateSeo = true) => {
       const feature = featureFromPath(window.location.pathname);
       setActive(feature);
-      applyClientSeo(window.location.pathname);
+      // Dynamic routes already receive their title/meta tags from
+      // generateMetadata on the server. Mutating those tags while React is
+      // still hydrating the route head causes a server/client mismatch.
+      if (updateSeo) applyClientSeo(window.location.pathname);
     };
-    sync();
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    sync(false);
+    const handlePopState = () => sync(true);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
   const toggleTheme = () =>
     setDark((value) => {
@@ -873,7 +909,7 @@ export default function Home() {
           <small>MUSLIM GUIDE & PATH</small>
         </div>
         <nav>
-          {nav.map(([icon, label]) => (
+          {webSidebarNav.map(([icon, label]) => (
             <button
               key={label}
               className={active === label ? "active" : ""}
@@ -1138,6 +1174,16 @@ export default function Home() {
                   </section>
                 </>
               )}
+            </div>
+            <div
+              className='country-control'
+              title={countryName}
+              data-country-code={normalizedCountryCode}
+              aria-label={`Detected country: ${countryName}`}
+            >
+              <span aria-hidden='true'>{countryFlag}</span>
+              <b>{countryName}</b>
+              <small>{normalizedCountryCode}</small>
             </div>
             <button
               className='round theme-toggle'
@@ -1572,6 +1618,7 @@ export default function Home() {
             feature={active}
             language={language}
             onBack={goBack}
+            translate={t}
           />
         )}
         {active === "Home" && <SiteFooter navigate={navigate} act={act} />}
