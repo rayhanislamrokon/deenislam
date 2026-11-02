@@ -77,9 +77,9 @@ const ensureSharedCategories = async (collection) => {
       updateOne: {
         filter: { slug },
         update: {
-          $set: { icon, updatedAt: now },
           $setOnInsert: {
             slug,
+            icon,
             kind: "category",
             section: "Core Islamic Living",
             parentCategorySlug: "",
@@ -100,6 +100,7 @@ const ensureSharedCategories = async (collection) => {
             sources: [],
             translations: {},
             createdAt: now,
+            updatedAt: now,
           },
         },
         upsert: true,

@@ -56,27 +56,37 @@ const common = ["Deen Islam", "Islamic Knowledge", "Muslim Guide"];
 
 const pageSeo: Record<string, PageSeo> = {
   home: {
-    title: "Deen Islam - Quran, Hadith, Dua & Islamic Guide",
+    title: "Deen Islam | Quran, Hadith, Prayer Times & Islamic App",
     description:
-      "Explore the Holy Quran, authentic Hadith, daily Duas, prayer times, Qibla direction, Tafsir, Islamic books, Zakat and Islamic AI with Deen Islam.",
+      "Explore Deen Islam, your Islamic lifestyle platform for the Holy Quran, authentic Hadith, Tafsir, Duas, prayer times, Qibla, Islamic books and daily worship.",
     keywords: [
       "Deen Islam",
+      "Deen Islam App",
+      "Deen Islam Official Website",
+      "Deen Islam Quran",
+      "Deen Islam Hadith",
+      "Deen Islam Prayer Times",
+      "Deen Islam Islamic App",
+      "Deen Islam Bangla",
+      "দ্বীন ইসলাম",
+      "দীন ইসলাম",
+      "আল কুরআন",
+      "বাংলা কুরআন",
+      "সহিহ হাদিস",
+      "নামাজের সময়সূচি",
       "Al Quran Online",
       "Quran Bangla",
       "Authentic Hadith",
       "Islamic Books",
       "Daily Dua",
-      "Namaz Time",
       "Prayer Times",
       "Qibla Direction",
-      "Islamic AI",
       "Tafsir",
       "Zakat Calculator",
       "Islamic Calendar",
-      "Ramadan 2027",
-      "Islamic Knowledge",
     ],
   },
+
   quran: {
     title: "Al Quran Online - Read & Listen Quran | Deen Islam",
     description:

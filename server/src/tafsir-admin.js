@@ -491,32 +491,32 @@ async function seedTafsirData(collection) {
       await collection.dropIndex("surah_1_ayah_1_sourceId_1_language_1");
     } catch {}
 
-    // 1. Ensure all 20 canonical sources exist in MongoDB
+    // 1. Insert missing canonical sources only. Existing records are managed
+    // through the admin panel and must survive server restarts/deployments.
     for (const s of CANONICAL_SOURCES) {
       await collection.updateOne(
         { recordType: "source", sourceId: s.sourceId },
         {
-          $set: {
+          $setOnInsert: {
+            recordType: "source",
+            sourceId: s.sourceId,
             name: s.name,
             author_name: s.author_name,
             language_name: s.language_name,
             language: s.language,
             description: s.description,
             order: s.order,
-            updatedAt: now,
-          },
-          $setOnInsert: {
-            recordType: "source",
-            sourceId: s.sourceId,
             published: true,
             createdAt: now,
+            updatedAt: now,
           },
         },
         { upsert: true },
       );
     }
 
-    // 2. Seed initial sample commentaries
+    // 2. Insert missing sample commentaries only. Never overwrite text or
+    // metadata that an administrator has edited in MongoDB.
     for (const c of INITIAL_COMMENTARIES) {
       await collection.updateOne(
         {
@@ -526,7 +526,9 @@ async function seedTafsirData(collection) {
           ayahNumber: c.ayahNumber,
         },
         {
-          $set: {
+          $setOnInsert: {
+            recordType: "commentary",
+            sourceId: c.sourceId,
             sourceName: c.sourceName,
             authorName: c.authorName,
             language: c.language,
@@ -538,12 +540,8 @@ async function seedTafsirData(collection) {
             title: c.title,
             text: c.text,
             published: c.published,
-            updatedAt: now,
-          },
-          $setOnInsert: {
-            recordType: "commentary",
-            sourceId: c.sourceId,
             createdAt: now,
+            updatedAt: now,
           },
         },
         { upsert: true },
@@ -593,6 +591,74 @@ async function fetchQuranComSources() {
 
 function createTafsirRouter(getCollection, adminKey, jwtSecret) {
   const router = express.Router();
+
+  const commentarySegmentFilter = (doc) => ({
+    recordType: "commentary",
+    sourceId: String(doc.sourceId || ""),
+    surahNumber: Number(doc.surahNumber),
+    ayahNumber: Number(doc.ayahNumber),
+  });
+
+  const replaceCommentarySegment = async (doc, preferredId = null) => {
+    const collection = getCollection();
+    const segmentFilter = commentarySegmentFilter(doc);
+    let existing = null;
+
+    if (preferredId) {
+      existing = await collection.findOne({
+        _id: preferredId,
+        recordType: "commentary",
+      });
+    }
+
+    if (!existing) {
+      existing = await collection
+        .find(segmentFilter)
+        .sort({ updatedAt: -1, createdAt: -1 })
+        .limit(1)
+        .next();
+    }
+
+    const now = doc.updatedAt instanceof Date ? doc.updatedAt : new Date();
+    const previousSegmentFilter = existing
+      ? commentarySegmentFilter(existing)
+      : null;
+    const replacement = {
+      ...doc,
+      recordType: "commentary",
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+    };
+    delete replacement._id;
+
+    let id;
+    if (existing) {
+      await collection.replaceOne({ _id: existing._id }, replacement);
+      id = existing._id;
+    } else {
+      const result = await collection.insertOne(replacement);
+      id = result.insertedId;
+    }
+
+    await collection.deleteMany({
+      ...segmentFilter,
+      _id: { $ne: id },
+    });
+
+    if (
+      previousSegmentFilter &&
+      (previousSegmentFilter.sourceId !== segmentFilter.sourceId ||
+        previousSegmentFilter.surahNumber !== segmentFilter.surahNumber ||
+        previousSegmentFilter.ayahNumber !== segmentFilter.ayahNumber)
+    ) {
+      await collection.deleteMany({
+        ...previousSegmentFilter,
+        _id: { $ne: id },
+      });
+    }
+
+    return { id, replacement, updated: Boolean(existing) };
+  };
 
   const admin = (req, res, next) => {
     if (adminKey && req.get("x-admin-key") === adminKey) return next();
@@ -898,26 +964,12 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         updatedAt: new Date(),
       };
 
-      const existing = await getCollection().findOne({
-        recordType: "commentary",
-        sourceId: doc.sourceId,
-        surahNumber: doc.surahNumber,
-        ayahNumber: doc.ayahNumber,
-      });
-
-      if (existing) {
-        await getCollection().updateOne({ _id: existing._id }, { $set: doc });
-        return res.json({
-          message: `Tafsir commentary for Surah ${surahNumber}:${ayahNumber} updated.`,
-          data: { ...doc, id: String(existing._id) },
-        });
-      }
-
-      doc.createdAt = new Date();
-      const result = await getCollection().insertOne(doc);
-      res.status(201).json({
-        message: `Tafsir commentary for Surah ${surahNumber}:${ayahNumber} saved.`,
-        data: { ...doc, id: String(result.insertedId) },
+      const saved = await replaceCommentarySegment(doc);
+      res.status(saved.updated ? 200 : 201).json({
+        message: `Tafsir commentary for Surah ${surahNumber}:${ayahNumber} ${
+          saved.updated ? "updated" : "saved"
+        }.`,
+        data: { ...saved.replacement, id: String(saved.id) },
       });
     } catch (e) {
       console.error("Admin create tafsir error:", e);
@@ -974,11 +1026,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
           updatedAt: now,
         };
 
-        await getCollection().updateOne(
-          { recordType: "commentary", sourceId, surahNumber, ayahNumber },
-          { $set: doc, $setOnInsert: { createdAt: now } },
-          { upsert: true },
-        );
+        await replaceCommentarySegment(doc);
         count++;
       }
 
@@ -1001,37 +1049,86 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         return res.status(400).json({ message: "Invalid Tafsir ID." });
       const id = new ObjectId(req.params.id);
       const b = req.body || {};
-      const updateData = {
-        title: clean(b.title, 300),
-        pronunciation: clean(b.pronunciation, 2000),
-        text: clean(b.text, 50000),
-        sourceName: clean(b.sourceName, 200),
-        authorName: clean(b.authorName, 200),
-        language: lang(b.language || "bn"),
-        source: clean(b.source, 500),
-        published: b.published !== false,
-        updatedAt: new Date(),
-      };
-      if (
-        Number.isInteger(Number(b.surahNumber)) &&
-        Number(b.surahNumber) >= 1
-      ) {
-        updateData.surahNumber = Number(b.surahNumber);
-      }
-      if (Number.isInteger(Number(b.ayahNumber)) && Number(b.ayahNumber) >= 1) {
-        updateData.ayahNumber = Number(b.ayahNumber);
-      }
-      if (b.surahName) updateData.surahName = clean(b.surahName, 100);
-      if (b.sourceId) updateData.sourceId = clean(b.sourceId, 100);
-
-      const result = await getCollection().updateOne(
-        { _id: id },
-        { $set: updateData },
-      );
-      if (!result.matchedCount)
+      const current = await getCollection().findOne({
+        _id: id,
+        recordType: "commentary",
+      });
+      if (!current)
         return res.status(404).json({ message: "Tafsir record not found." });
 
-      res.json({ message: "Tafsir commentary updated successfully." });
+      const has = (key) => Object.prototype.hasOwnProperty.call(b, key);
+      const surahNumber = has("surahNumber")
+        ? Number(b.surahNumber)
+        : Number(current.surahNumber);
+      const ayahNumber = has("ayahNumber")
+        ? Number(b.ayahNumber)
+        : Number(current.ayahNumber);
+      const text = has("text")
+        ? clean(b.text, 50000)
+        : clean(current.text, 50000);
+
+      if (
+        !Number.isInteger(surahNumber) ||
+        surahNumber < 1 ||
+        surahNumber > 114
+      ) {
+        return res.status(400).json({
+          message: "Surah number must be between 1 and 114.",
+        });
+      }
+      if (!Number.isInteger(ayahNumber) || ayahNumber < 1) {
+        return res
+          .status(400)
+          .json({ message: "Ayah number must be at least 1." });
+      }
+      if (!text) {
+        return res
+          .status(400)
+          .json({ message: "Tafsir commentary text is required." });
+      }
+
+      const replacement = {
+        recordType: "commentary",
+        sourceId: has("sourceId")
+          ? clean(b.sourceId, 100) || "165"
+          : clean(current.sourceId, 100) || "165",
+        sourceName: has("sourceName")
+          ? clean(b.sourceName, 200)
+          : clean(current.sourceName, 200),
+        authorName: has("authorName")
+          ? clean(b.authorName, 200)
+          : clean(current.authorName, 200),
+        language: has("language")
+          ? lang(b.language || "bn")
+          : lang(current.language || "bn"),
+        surah: surahNumber,
+        ayah: ayahNumber,
+        surahNumber,
+        ayahNumber,
+        surahName: has("surahName")
+          ? clean(b.surahName, 100) || `Surah ${surahNumber}`
+          : clean(current.surahName, 100) || `Surah ${surahNumber}`,
+        title: has("title")
+          ? clean(b.title, 300)
+          : clean(current.title, 300),
+        pronunciation: has("pronunciation")
+          ? clean(b.pronunciation, 2000)
+          : clean(current.pronunciation, 2000),
+        text,
+        source: has("source")
+          ? clean(b.source, 500)
+          : clean(current.source, 500),
+        published: has("published")
+          ? b.published !== false
+          : current.published !== false,
+        updatedAt: new Date(),
+      };
+
+      const saved = await replaceCommentarySegment(replacement, id);
+      res.json({
+        message: "Tafsir commentary replaced successfully.",
+        data: { ...saved.replacement, id: String(saved.id) },
+      });
     } catch (e) {
       console.error("Admin update tafsir error:", e);
       res.status(500).json({ message: "Unable to update Tafsir commentary." });

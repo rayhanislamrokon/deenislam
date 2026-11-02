@@ -314,6 +314,7 @@ export function TafsirWorkspace({
         `${API}/api/tafsir/by_ayah/${surah.number}/${item.numberInSurah}?sourceId=${encodeURIComponent(
           String(source.id),
         )}&language=${encodeURIComponent(language)}`,
+        { cache: "no-store" },
       );
       if (backendRes.ok) {
         const body = await backendRes.json();
