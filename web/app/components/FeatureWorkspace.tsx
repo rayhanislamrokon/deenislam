@@ -1,8 +1,20 @@
-﻿"use client";
+"use client";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import PasswordInput from "./PasswordInput";
 import { HadithWorkspace } from "./HadithWorkspace";
 import { TafsirWorkspace } from "./TafsirWorkspace";
 import { IslamicHistoryWorkspace } from "./IslamicHistoryWorkspace";
+import { BlogWorkspace } from "./BlogWorkspace";
+import { MasalaWorkspace } from "./MasalaWorkspace";
+import { QiblaWorkspace } from "./QiblaWorkspace";
+import { NearbyMosquesWorkspace } from "./NearbyMosquesWorkspace";
+import { RamadanWorkspace } from "./RamadanWorkspace";
+import { IslamicAIWorkspace } from "./IslamicAIWorkspace";
+import { KnowledgeWorkspace } from "./KnowledgeWorkspace";
+import { FeaturesWorkspace } from "./FeaturesWorkspace";
+import { CommunityWorkspace } from "./CommunityWorkspace";
+import { ScholarsWorkspace } from "./ScholarsWorkspace";
+import { HelpCenterWorkspace } from "./HelpCenterWorkspace";
 import { DeenIcon } from "./DeenIcon";
 import { RewardedWebAd } from "./RewardedWebAd";
 
@@ -347,13 +359,37 @@ const knowledge: Record<string, string[]> = {
     "Hisnul Muslim",
     "Tafsir Ibn Kathir",
   ],
+  Community: [
+    "Global Muslim Ummah Support",
+    "Islamic Q&A Discussions",
+    "Daily Halal Lifestyle Sharing",
+    "Local Mosque Community Circles",
+    "Charity & Sadaqah Jariyah Projects",
+    "Ramadan & Eid Community Gatherings",
+  ],
+  Features: [
+    "Holy Quran with 195+ Language Translations",
+    "Authentic Hadith Collections & Sanad Grades",
+    "Accurate Prayer Times with Location-based Adhan",
+    "3D Qibla Compass pointing to Kaaba",
+    "Islamic AI Spiritual Reference Assistant",
+    "Digital Tasbih and Daily Worship Tracker",
+    "Comprehensive Tafsir & Classical Books",
+    "Offline Audio Downloads & Surah Sync",
+  ],
+  Scholars: [
+    "Imam Abu Hanifa (RA) - Fiqh Hanafi",
+    "Imam Malik ibn Anas (RA) - Fiqh Maliki",
+    "Imam Al-Shafi'i (RA) - Fiqh Shafi'i",
+    "Imam Ahmad ibn Hanbal (RA) - Fiqh Hanbali",
+    "Imam Al-Bukhari & Imam Muslim - Hadith Masters",
+    "Imam An-Nawawi - Classical Scholar of Sunnah",
+    "Ibn Kathir - Master of Quranic Tafsir",
+  ],
   Masala: [
-    "Morning Adhkar",
-    "Evening Adhkar",
-    "Before Sleeping",
-    "After Salah",
-    "Travel Dua",
-    "Dua for Forgiveness",
+    "Purification",
+    "Salah",
+    "Fasting",
   ],
   "Duas & Amol": [
     "Morning and Evening Amol",
@@ -410,6 +446,14 @@ const knowledge: Record<string, string[]> = {
     "Maghrib",
     "Isha",
     "Daily Salah Progress",
+  ],
+  Blogs: [
+    "The Importance of Daily Istighfar and Repentance",
+    "How to Build Focus and Khushu in Daily Salah",
+    "The Virtues of Reciting Surah Al-Kahf on Friday",
+    "Understanding the Wisdom Behind Tests and Hardships",
+    "Mindful Muslim Living in the Digital Age",
+    "The Etiquette of Making Dua and Times of Acceptance",
   ],
 };
 const hadiths = [
@@ -558,18 +602,40 @@ function Feature({
     );
   if (feature === "Hadith")
     return <HadithWorkspace query={query} language={language} />;
-  if (feature === "Masala") return <Duas query={query} language={language} />;
+  if (feature === "Blogs")
+    return (
+      <BlogWorkspace
+        query={query}
+        language={language}
+        onBack={onBack}
+        translate={translate}
+      />
+    );
+  if (feature === "Masala") return <MasalaWorkspace query={query} language={language} />;
   if (feature === "Duas & Amol")
     return <DuasAmol query={query} language={language} />;
   if (feature === "Daily Tasks" || feature === "Daily Prayer")
     return <DailyTasks />;
   if (feature === "Prayer Times") return <Prayer tracker={false} />;
-  if (feature === "Qibla Direction") return <Qibla />;
+  if (feature === "Qibla Direction") return <QiblaWorkspace language={language} onBack={onBack} />;
+  if (feature === "Nearby Mosques" || feature === "Mosques")
+    return <NearbyMosquesWorkspace language={language} onBack={onBack} query={query} />;
+  if (feature === "Ramadan" || feature === "ramadan")
+    return <RamadanWorkspace language={language} onBack={onBack} />;
   if (feature === "Tasbih") return <Tasbih />;
   if (feature === "Zakat") return <Zakat />;
   if (feature === "Prophets")
     return <Prophets language={language} onBack={onBack} />;
-  if (feature === "Islamic AI") return <AI language={language} />;
+  if (feature === "Islamic AI" || feature === "islamic-ai")
+    return <IslamicAIWorkspace language={language} onBack={onBack} />;
+  if (feature === "Knowledge" || feature === "knowledge")
+    return <KnowledgeWorkspace language={language} onBack={onBack} query={query} />;
+  if (feature === "Features" || feature === "features")
+    return <FeaturesWorkspace language={language} onBack={onBack} query={query} />;
+  if (feature === "Community" || feature === "community")
+    return <CommunityWorkspace language={language} onBack={onBack} query={query} />;
+  if (feature === "Scholars" || feature === "scholars")
+    return <ScholarsWorkspace language={language} onBack={onBack} query={query} />;
   if (feature === "Islamic Lifestyle")
     return <Lifestyle query={query} language={language} />;
   if (feature === "Downloads" || feature === "Bookmarks")
@@ -591,8 +657,8 @@ function Feature({
   if (feature === "Terms & Conditions")
     return <ManagedInfoPage endpoint='/api/terms-content' fallbackTitle='Terms & Conditions' fallbackSubtitle='Guidelines for using DeenIslam' />;
   if (feature === "Help Center")
-    return <ManagedInfoPage endpoint='/api/help-content' fallbackTitle='Help Center' fallbackSubtitle='Answers, guidance and support for DeenIslam' />;
-  if (["Help Center", "Contact", "Privacy Policy", "Terms & Conditions"].includes(feature))
+    return <HelpCenterWorkspace language={language} onBack={onBack} translate={translate} />;
+  if (feature === "Contact")
     return <SupportContent feature={feature} />;
   return <Knowledge title={feature} query={query} />;
 }
@@ -927,8 +993,20 @@ function NotificationsInbox({ onBack }: { onBack: () => void }) {
 
 type ManagedInfoContent = { title: string; subtitle: string; body: string };
 
-function ManagedInfoPage({ endpoint, fallbackTitle, fallbackSubtitle }: { endpoint: string; fallbackTitle: string; fallbackSubtitle: string }) {
-  const [content, setContent] = useState<ManagedInfoContent>({ title: fallbackTitle, subtitle: fallbackSubtitle, body: "" });
+function ManagedInfoPage({
+  endpoint,
+  fallbackTitle,
+  fallbackSubtitle,
+}: {
+  endpoint: string;
+  fallbackTitle: string;
+  fallbackSubtitle: string;
+}) {
+  const [content, setContent] = useState<ManagedInfoContent>({
+    title: fallbackTitle,
+    subtitle: fallbackSubtitle,
+    body: "",
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -936,12 +1014,23 @@ function ManagedInfoPage({ endpoint, fallbackTitle, fallbackSubtitle }: { endpoi
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`${API}${endpoint}?refresh=${Date.now()}`, { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
+      const response = await fetch(`${API}${endpoint}?refresh=${Date.now()}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+      });
       const contentType = response.headers.get("content-type") || "";
-      if (!contentType.includes("application/json")) throw new Error("Help content service is not available yet. Please restart the backend server.");
+      if (!contentType.includes("application/json"))
+        throw new Error(
+          "Service is temporarily unavailable. Please try again later.",
+        );
       const result = await response.json();
-      if (!response.ok || !result.data) throw new Error(result.message || "Unable to load content");
-      setContent({ title: result.data.title || fallbackTitle, subtitle: result.data.subtitle || fallbackSubtitle, body: result.data.body || "" });
+      if (!response.ok || !result.data)
+        throw new Error(result.message || "Unable to load content");
+      setContent({
+        title: result.data.title || fallbackTitle,
+        subtitle: result.data.subtitle || fallbackSubtitle,
+        body: result.data.body || "",
+      });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to load content");
     } finally {
@@ -949,14 +1038,57 @@ function ManagedInfoPage({ endpoint, fallbackTitle, fallbackSubtitle }: { endpoi
     }
   };
 
-  useEffect(() => { void load(); }, [endpoint]);
+  useEffect(() => {
+    void load();
+  }, [endpoint]);
 
-  return <div className='support-page legal-page managed-info-page'>
-    <section className='support-hero'><small>ADMIN MANAGED CONTENT</small><h1>{content.title}</h1><p>{content.subtitle}</p></section>
-    <article className='support-card'>
-      {loading ? <p className='managed-info-status'>Loading latest content…</p> : error ? <div className='managed-info-error'><p>{error}</p><button type='button' onClick={()=>void load()}>Try Again</button></div> : <div className='managed-rich-content' dangerouslySetInnerHTML={{ __html: content.body }} />}
-    </article>
-  </div>;
+  return (
+    <div className='managed-info-page'>
+      <section className='managed-hero'>
+        <span className='managed-hero-badge'>☾ DEEN ISLAM OFFICIAL</span>
+        <h1>{content.title}</h1>
+        <p>{content.subtitle}</p>
+        <div className='managed-hero-meta'>
+          <span>Verified Islamic Document</span>
+          <span>·</span>
+          <span>Last Updated: October 2026</span>
+        </div>
+      </section>
+
+      <div className='managed-content-wrapper'>
+        <article className='managed-rich-card'>
+          {loading ? (
+            <div className='managed-loading-state'>
+              <i className='managed-spinner' />
+              <p>Loading verified content…</p>
+            </div>
+          ) : error ? (
+            <div className='managed-error-state'>
+              <p>{error}</p>
+              <button type='button' onClick={() => void load()}>
+                Try Again
+              </button>
+            </div>
+          ) : (
+            <div
+              className='managed-rich-content deen-rich-content'
+              dangerouslySetInnerHTML={{ __html: content.body }}
+            />
+          )}
+        </article>
+
+        <section className='managed-contact-footer'>
+          <div>
+            <h3>Have questions regarding this document?</h3>
+            <p>Our legal and support team is available to assist you with any inquiries.</p>
+          </div>
+          <a href='mailto:info@deenislam.com' className='managed-email-btn'>
+            Contact Support →
+          </a>
+        </section>
+      </div>
+    </div>
+  );
 }
 
 function SupportContent({ feature }: { feature: string }) {
@@ -970,51 +1102,211 @@ function SupportContent({ feature }: { feature: string }) {
 
   const sendMessage = async (event: React.FormEvent) => {
     event.preventDefault();
-    setSending(true);setNotice("");setSent(false);
+    setSending(true);
+    setNotice("");
+    setSent(false);
     try {
-      const response = await fetch(`${API}/api/contact-support`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,email,subject,message,source:"Website",website:""})});
-      const contentType=response.headers.get("content-type")||"";
-      if(!contentType.includes("application/json"))throw new Error("Contact service is unavailable. Please try again later.");
-      const result=await response.json();
-      if(!response.ok)throw new Error(result.message||"Unable to send your message.");
-      setSent(true);setNotice(result.message||"Your message has been sent successfully.");setSubject("");setMessage("");
-    } catch(reason) {setNotice(reason instanceof Error?reason.message:"Unable to send your message.");}
-    finally {setSending(false);}
+      const response = await fetch(`${API}/api/contact-support`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          subject,
+          message,
+          source: "Website",
+          website: "",
+        }),
+      });
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json"))
+        throw new Error(
+          "Contact service is unavailable. Please try again later.",
+        );
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.message || "Unable to send your message.");
+      setSent(true);
+      setNotice(
+        result.message || "Your message has been sent successfully.",
+      );
+      setSubject("");
+      setMessage("");
+    } catch (reason) {
+      setNotice(
+        reason instanceof Error ? reason.message : "Unable to send your message.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
-  if (feature === "Help Center") {
-    return <div className='support-page'>
-      <section className='support-hero'><small>DEEN ISLAM SUPPORT</small><h1>How can we help?</h1><p>Find quick answers or contact our support team.</p></section>
-      <section className='support-card'><h2>Frequently Asked Questions</h2>
-        <details><summary>How do I change the Quran translation or reciter?</summary><p>Open Settings, then select Language or Quran Reciter and choose your preferred option.</p></details>
-        <details><summary>How are prayer times calculated?</summary><p>Prayer times use your selected location and calculation settings. Allow location access for the most relevant results.</p></details>
-        <details><summary>How do I save Quran verses or Islamic content?</summary><p>Use the bookmark button beside supported content, then open Bookmarks from the main menu.</p></details>
-        <details><summary>Can I use downloaded content offline?</summary><p>Content saved through Downloads remains available from the Downloads section when supported by your device.</p></details>
-      </section>
-      <section className='support-contact-strip'><div><h2>Still need help?</h2><p>Our support team is available by email.</p></div><a href='mailto:info@deenislam.com'>Email Support</a></section>
-    </div>;
-  }
-
   if (feature === "Contact") {
-    return <div className='support-page contact-page'>
-      <section className='support-hero contact-hero'><div><small>CONTACT DEEN ISLAM</small><h1>We would love to hear from you</h1><p>Send feedback, report an issue or ask for assistance.</p></div><span aria-hidden='true'>✉</span></section>
-      <div className='support-contact-grid'>
-        <section className='support-card contact-info'><div><small>GET IN TOUCH</small><h2>Contact information</h2><p>Our support team is ready to help with your questions, feedback and technical issues.</p></div><div className='contact-methods'><a href='mailto:info@deenislam.com'><i>✉</i><span><small>EMAIL US</small><b>info@deenislam.com</b></span></a></div><aside><b>Typical response time</b><span>We usually respond within 24–48 hours.</span></aside></section>
-        <form className='support-card support-form contact-form' onSubmit={sendMessage}><div><small>SUPPORT REQUEST</small><h2>Send a message</h2><p>Complete the form and your message will be delivered securely to our team.</p></div><div className='contact-form-row'><label>Name<input required minLength={2} placeholder='Your full name' value={name} onChange={event=>setName(event.target.value)} /></label><label>Email address<input required type='email' placeholder='you@example.com' value={email} onChange={event=>setEmail(event.target.value)} /></label></div><label>Subject<input required minLength={3} placeholder='How can we help?' value={subject} onChange={event=>setSubject(event.target.value)} /></label><label>Message<textarea required minLength={10} rows={5} placeholder='Describe your question or issue' value={message} onChange={event=>setMessage(event.target.value)} /></label>{notice&&<p className={`contact-notice ${sent?"success":"error"}`}>{notice}</p>}<button type='submit' disabled={sending}>{sending?"Sending…":"Send Message"}<span aria-hidden='true'>→</span></button></form>
+    return (
+      <div className='support-page contact-page'>
+        <section className='contact-hero'>
+          <span className='managed-hero-badge'>✉ GET IN TOUCH</span>
+          <h1>We would love to hear from you</h1>
+          <p>Send feedback, report an issue or ask for assistance. Our team is here for you.</p>
+        </section>
+        <div className='support-contact-grid'>
+          <section className='contact-info'>
+            <div>
+              <small>DIRECT SUPPORT</small>
+              <h2>Contact Information</h2>
+              <p>Our dedicated support team is ready to help with your questions, feedback and technical inquiries.</p>
+            </div>
+            <div className='contact-methods'>
+              <a href='mailto:info@deenislam.com'>
+                <span style={{ fontSize: "24px" }}>✉</span>
+                <span>
+                  <small style={{ color: "#7a9b8c", display: "block" }}>EMAIL US ANYTIME</small>
+                  <b>info@deenislam.com</b>
+                </span>
+              </a>
+            </div>
+            <aside style={{ padding: "16px", borderRadius: "12px", background: "#f1f8f4", border: "1px solid #d8ede1" }}>
+              <b style={{ color: "#06573c", display: "block", marginBottom: "4px" }}>⚡ Typical Response Time</b>
+              <span style={{ fontSize: "13px", color: "#4c6c5c" }}>We typically review and respond within 24–48 hours.</span>
+            </aside>
+          </section>
+
+          <form className='contact-form' onSubmit={sendMessage}>
+            <div>
+              <small style={{ color: "#9e7311", fontWeight: 800 }}>SUPPORT TICKET</small>
+              <h2 style={{ margin: "6px 0 10px", fontSize: "20px", color: "#06573c" }}>Send us a message</h2>
+              <p style={{ margin: 0, fontSize: "13.5px", color: "#557265" }}>
+                Complete the form below and your message will be delivered securely to our team.
+              </p>
+            </div>
+
+            <div className='contact-form-row'>
+              <label>
+                Your Name
+                <input
+                  required
+                  minLength={2}
+                  placeholder='e.g. Abdullah Rahman'
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </label>
+              <label>
+                Email Address
+                <input
+                  required
+                  type='email'
+                  placeholder='you@example.com'
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+            </div>
+
+            <label>
+              Subject
+              <input
+                required
+                minLength={3}
+                placeholder='How can we assist you?'
+                value={subject}
+                onChange={(event) => setSubject(event.target.value)}
+              />
+            </label>
+
+            <label>
+              Message
+              <textarea
+                required
+                minLength={10}
+                rows={5}
+                placeholder='Describe your question, issue or feedback in detail...'
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+              />
+            </label>
+
+            {notice && (
+              <p
+                style={{
+                  padding: "10px 14px",
+                  borderRadius: "10px",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  background: sent ? "#e4f4ea" : "#feebe8",
+                  color: sent ? "#08754f" : "#c53030",
+                }}
+              >
+                {notice}
+              </p>
+            )}
+
+            <button type='submit' disabled={sending}>
+              {sending ? "Sending message…" : "Send Message"}
+              <span aria-hidden='true'>→</span>
+            </button>
+          </form>
+        </div>
       </div>
-    </div>;
+    );
   }
 
-  return <div className='support-page legal-page'>
-    <section className='support-hero'><small>DEEN ISLAM LEGAL</small><h1>{feature}</h1><p>Last updated: October 17, 2026</p></section>
-    <article className='support-card'>
-      <h2>Acceptance of terms</h2><p>By using Deen Islam, you agree to these terms and applicable laws. If you do not agree, please discontinue use of the service.</p>
-      <h2>Service and Islamic content</h2><p>Deen Islam provides educational and worship-support resources. Content is not a substitute for advice from a qualified Islamic scholar, legal professional or medical professional.</p>
-      <h2>Acceptable use</h2><p>You may not misuse the service, attempt unauthorized access, disrupt its operation, scrape protected content or use it for unlawful or harmful activities.</p>
-      <h2>Accounts and availability</h2><p>You are responsible for your account security. Features may change, be interrupted or be withdrawn as the service is improved.</p>
-      <h2>Contact</h2><p>Questions about these terms can be sent to <a href='mailto:info@deenislam.com'>info@deenislam.com</a>.</p>
-    </article>
-  </div>;
+  return (
+    <div className='managed-info-page'>
+      <section className='managed-hero'>
+        <span className='managed-hero-badge'>☾ DEEN ISLAM OFFICIAL</span>
+        <h1>{feature}</h1>
+        <p>Official legal terms and service documentation for Deen Islam.</p>
+        <div className='managed-hero-meta'>
+          <span>Verified Islamic Document</span>
+          <span>·</span>
+          <span>Last Updated: October 2026</span>
+        </div>
+      </section>
+
+      <div className='managed-content-wrapper'>
+        <article className='managed-rich-card'>
+          <div className='managed-rich-content'>
+            <h2>Acceptance of Terms</h2>
+            <p>
+              By accessing and using Deen Islam, you agree to comply with and be bound by these terms, conditions, and applicable laws. If you do not agree with any part of these terms, please discontinue use of the service.
+            </p>
+
+            <h2>Service & Authentic Islamic Resources</h2>
+            <p>
+              Deen Islam provides educational, prayer-support, and authentic Islamic knowledge resources. While content is thoroughly referenced against verified classical sources, it is not a substitute for formal scholarly rulings from local Islamic councils.
+            </p>
+
+            <h2>Acceptable Use & User Conduct</h2>
+            <p>
+              You agree to use Deen Islam for lawful, spiritual, and educational purposes. You may not attempt unauthorized access, disrupt service operations, or scrape copyrighted assets.
+            </p>
+
+            <h2>Account Security & Privacy</h2>
+            <p>
+              You are responsible for safeguarding your credentials and personal settings. Deen Islam adheres to strict privacy standards to ensure your personal data remains confidential.
+            </p>
+
+            <h2>Contact Information</h2>
+            <p>
+              Questions regarding these terms can be directed to our team at{" "}
+              <a href='mailto:info@deenislam.com'>info@deenislam.com</a>.
+            </p>
+          </div>
+        </article>
+
+        <section className='managed-contact-footer'>
+          <div>
+            <h3>Have questions regarding this document?</h3>
+            <p>Our legal and support team is available to assist you with any inquiries.</p>
+          </div>
+          <a href='mailto:info@deenislam.com' className='managed-email-btn'>
+            Contact Support →
+          </a>
+        </section>
+      </div>
+    </div>
+  );
 }
 
 function IslamicBooks({
@@ -1124,7 +1416,7 @@ function IslamicBooks({
     const activePart = selectedPart ?? (parts.length === 1 ? 0 : null);
     if (activePart !== null) {
       const part = parts[activePart], activePage = part.pages[selectedPage], content = activePage?.content || "";
-      return <div className={`amol-reader sahaba-detail-reader${isPdfBook ? " pdf-book-reader" : ""}`}>
+      return <div className={`amol-reader sahaba-detail-reader islamic-book-reading${isPdfBook ? " pdf-book-reader" : ""}`}>
         <button className='section-back' onClick={() => {
           setSelectedPage(0);
           if (parts.length === 1) {
@@ -1140,20 +1432,20 @@ function IslamicBooks({
           {selectedPage === 0 && selected.description && !isPdfBook && (
             <div className='amol-reader-intro book-reader-description'>
               {/<[a-z][\s\S]*>/i.test(selected.description)
-                ? <div dangerouslySetInnerHTML={{ __html: selected.description }} />
+                ? <div className='deen-rich-content' dangerouslySetInnerHTML={{ __html: selected.description }} />
                 : <p>{selected.description}</p>}
             </div>
           )}
-          <div className='amol-reader-content'><section><span>PAGE {selectedPage + 1} OF {part.pages.length}</span>{activePage?.imageUrl ? <img className='pdf-source-page' src={activePage.imageUrl} alt={`${selected.title} — page ${selectedPage + 1}`} /> : /<[a-z][\s\S]*>/i.test(content) ? <div dangerouslySetInnerHTML={{ __html: content }} /> : content.split(/\n{2,}/).filter(Boolean).map((paragraph,index)=><p key={index}>{paragraph.replace(/^#{1,6}\s+/,"")}</p>)}{part.reference && <aside><b>Reference</b><p>{part.reference}</p></aside>}</section></div>
+          <div className='amol-reader-content'><section><span>PAGE {selectedPage + 1} OF {part.pages.length}</span>{activePage?.imageUrl ? <img className='pdf-source-page' src={activePage.imageUrl} alt={`${selected.title} — page ${selectedPage + 1}`} /> : /<[a-z][\s\S]*>/i.test(content) ? <div className='deen-rich-content' dangerouslySetInnerHTML={{ __html: content }} /> : content.split(/\n{2,}/).filter(Boolean).map((paragraph,index)=><p key={index}>{paragraph.replace(/^#{1,6}\s+/,"")}</p>)}{part.reference && <aside><b>Reference</b><p>{part.reference}</p></aside>}</section></div>
           <nav className='sahaba-page-nav'><button disabled={selectedPage===0} onClick={()=>setSelectedPage(value=>Math.max(0,value-1))}>← Previous page</button><span>{selectedPage+1} / {part.pages.length}</span><button disabled={selectedPage===part.pages.length-1} onClick={()=>setSelectedPage(value=>Math.min(part.pages.length-1,value+1))}>Next page →</button></nav>
         </article>
       </div>;
     }
-    return <div className='amol-reader amol-overview sahaba-detail-reader'>
+    return <div className='amol-reader amol-overview sahaba-detail-reader islamic-book-overview'>
       <button className='section-back' onClick={() => { setSelected(null); window.history.pushState({},"","/islamic-books"); }}>← All Books</button>
       <header className='amol-profile sahaba-detail-profile'>
         {selected.coverImageUrl ? <img src={selected.coverImageUrl} alt={selected.title} /> : <div className='book-detail-fallback'>◆</div>}
-        <h2>{selected.title}</h2><p>{selected.description || "Read this Islamic book part by part."}</p><small>{parts.length} {parts.length===1?"PART":"PARTS"}</small>
+        <div className='book-overview-copy'><span className='book-overview-label'>ISLAMIC BOOK LIBRARY</span><h2>{selected.title}</h2><b>{selected.author || 'DeenIslam Editorial'}</b><p>{descriptionText(selected.description) || "Read this Islamic book part by part."}</p><small>{parts.length} {parts.length===1?"PART":"PARTS"} · {parts.reduce((total, part) => total + part.pages.length, 0)} PAGES</small></div>
       </header>
       <div className='amol-parts'>{parts.map((part,index)=><button key={index} onClick={()=>{setSelectedPart(index);setSelectedPage(0)}}><span>PART {index+1} · {part.pages.length} {part.pages.length===1?"PAGE":"PAGES"}</span><h3>{part.title}</h3><p>{part.pages.map(page=>page.content).join(" ").replace(/<[^>]+>/g," ").replace(/[\*_>`-]/g,"").replace(/\s+/g," ").trim().slice(0,260) || selected.description}</p><footer>Open book part <b>›</b></footer></button>)}</div>
     </div>;
@@ -1396,7 +1688,7 @@ function SahabaLibrary({
                 <span>PART {selectedPart + 1} · PAGE {selectedPage + 1} OF {active.pages.length}</span>
                 {hasRichHtml(activeContent) ? (
                   <div
-                    className='admin-rich-content'
+                    className='admin-rich-content deen-rich-content'
                     dangerouslySetInnerHTML={{ __html: richContent }}
                   />
                 ) : (
@@ -1684,7 +1976,7 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
                 </div>
                 <b>{pageIndex + 1} / {Math.max(activePages.length, 1)}</b>
               </header>
-              <div dangerouslySetInnerHTML={{ __html: activePageHtml }} />
+              <div className='deen-rich-content' dangerouslySetInnerHTML={{ __html: activePageHtml }} />
               <footer>
                 <button disabled={pageIndex <= 0} onClick={() => setPageIndex((value) => Math.max(0, value - 1))}>← Previous page</button>
                 <button disabled={pageIndex >= activePages.length - 1} onClick={() => setPageIndex((value) => Math.min(activePages.length - 1, value + 1))}>Next page →</button>
@@ -2618,9 +2910,6 @@ function DuasAmol({ query, language }: { query: string; language: string }) {
   if (section === "duas")
     return (
       <div className='duas-amol-section'>
-        <button className='section-back' onClick={() => open("hub")}>
-          ← Duas & Amol
-        </button>
         <Duas query={query} language={language} />
       </div>
     );
@@ -2848,7 +3137,7 @@ function AmolLibrary({
               <section>
                 <span>PART {selectedPart + 1} OF {parts.length}</span>
                 {/<[a-z][\s\S]*>/i.test(activePage) ? (
-                  <div dangerouslySetInnerHTML={{ __html: activePage }} />
+                  <div className='deen-rich-content' dangerouslySetInnerHTML={{ __html: activePage }} />
                 ) : (
                   activePage
                     .split(/\n{2,}/)
@@ -2987,12 +3276,12 @@ function Duas({ query, language }: { query: string; language: string }) {
       <div className='dua-reader'>
         <button className='section-back' onClick={() => setSelected(null)}>← All Duas</button>
         <article className='dua-full-card'>
-          <small>DUA</small><h2>{selected.name}</h2>
+          <header className='dua-reader-title'><small>DAILY SUPPLICATION</small><h2>{selected.name}</h2><p>Read, reflect and remember Allah</p></header>
           <p className='dua-full-arabic' dir='rtl'>{selected.arabic}</p>
-          {selected.pronunciation && <em>{selected.pronunciation}</em>}
-          <hr /><span>MEANING</span><p className='dua-full-meaning'>{selected.meaning}</p>
+          {selected.pronunciation && <section className='dua-pronunciation'><small>PRONUNCIATION</small><em>{descriptionText(selected.pronunciation)}</em></section>}
+          <section className='dua-meaning-section'><small>MEANING</small><p className='dua-full-meaning'>{descriptionText(selected.meaning)}</p></section>
           {selected.source && <aside><small>AUTHENTIC SOURCE</small><b>{selected.source}</b></aside>}
-          <footer><button onClick={() => bookmark(selected.name, "Dua & Azkar")}>♡ Bookmark</button><button onClick={() => navigator.clipboard?.writeText(`${selected.arabic}\n${selected.pronunciation || ""}\n${selected.meaning}`)}>Copy</button></footer>
+          <footer><button onClick={() => bookmark(selected.name, "Dua & Azkar")}>♡ Bookmark</button><button onClick={() => navigator.clipboard?.writeText(`${selected.arabic}\n${descriptionText(selected.pronunciation || "")}\n${descriptionText(selected.meaning)}`)}>Copy Dua</button></footer>
         </article>
       </div>
     );
@@ -3002,6 +3291,8 @@ function Duas({ query, language }: { query: string; language: string }) {
       <div className='dua-category-hero'><i>🤲</i><div><small>DUA LIBRARY</small><h2>Find the right Dua</h2><p>Browse authentic supplications by category and stay connected with Allah.</p></div></div>
       <label className='amol-search'><b>⌕</b><input value={localQuery} onChange={(event) => setLocalQuery(event.target.value)} placeholder='Search categories...' /><button type='button' aria-label='Clear search' className={localQuery ? "show" : ""} onClick={() => setLocalQuery("")}>×</button></label>
       <div className='dua-category-title'><div><h3>Categories</h3><p>Choose a collection to continue</p></div><b>{categoryRows.length}</b></div>
+      <Status loading={loading} error={error} />
+      {!loading && !error && !categoryRows.length ? <div className='empty-state'><h2>No matching collections</h2><p>Try another search or check back for new content.</p></div> : null}
       <div className='dua-categories'>{categoryRows.map(([name, count], index) => <button key={name} onClick={() => {setSelectedCategory(name);setLocalQuery("")}}><i>{index % 3 === 0 ? "🤲" : index % 3 === 1 ? "✦" : "☾"}</i><div><h3>{name}</h3><b>{count} {count === 1 ? "Dua" : "Duas"}</b><p>Arabic, pronunciation and meaning</p></div><span>›</span></button>)}</div>
     </div>;
   }
@@ -3874,7 +4165,7 @@ function DailyTasks() {
                 <span dir='rtl'>{displayDetail.arabic}</span>
               ) : null}
               <div
-                className='daily-task-rich-copy'
+                className='daily-task-rich-copy deen-rich-content'
                 dangerouslySetInnerHTML={{
                   __html: normalizeDailyTaskContent(displayDetail.text, task.title),
                 }}
@@ -4096,40 +4387,8 @@ function DailyTasks() {
     </div>
   );
 }
-function Qibla() {
-  const [bearing, setBearing] = useState<number | null>(null),
-    [error, setError] = useState("");
-  useEffect(() => {
-    navigator.geolocation?.getCurrentPosition(
-      (p) => {
-        const lat = (p.coords.latitude * Math.PI) / 180,
-          lon = (p.coords.longitude * Math.PI) / 180,
-          kLat = (21.4225 * Math.PI) / 180,
-          kLon = (39.8262 * Math.PI) / 180,
-          y = Math.sin(kLon - lon) * Math.cos(kLat),
-          x =
-            Math.cos(lat) * Math.sin(kLat) -
-            Math.sin(lat) * Math.cos(kLat) * Math.cos(kLon - lon);
-        setBearing(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
-      },
-      () => setError("Allow location access to calculate Qibla."),
-    );
-  }, []);
-  return (
-    <div className='qibla'>
-      <div className='compass'>
-        <span style={{ transform: `rotate(${bearing || 0}deg)` }}>↑</span>
-        <b>KAABA</b>
-      </div>
-      <h2>
-        {bearing === null
-          ? "Calculating…"
-          : `${bearing.toFixed(1)}° from North`}
-      </h2>
-      <p>Face the arrow direction toward the Kaaba in Makkah.</p>
-      {error && <p className='error'>{error}</p>}
-    </div>
-  );
+function Qibla({ language = "en", onBack }: { language?: string; onBack?: () => void }) {
+  return <QiblaWorkspace language={language} onBack={onBack} />;
 }
 type WebTasbih = {
   id: string;
@@ -5947,9 +6206,8 @@ function Account({ language }: { language: string }) {
           </label>
           <label>
             Password
-            <input
+            <PasswordInput
               name='password'
-              type='password'
               autoComplete={
                 mode === "login" ? "current-password" : "new-password"
               }
@@ -6252,11 +6510,11 @@ function Account({ language }: { language: string }) {
           </header>
           <label>
             Current password
-            <input name='currentPassword' type='password' required />
+            <PasswordInput name='currentPassword' autoComplete='current-password' required />
           </label>
           <label>
             New password
-            <input name='newPassword' type='password' minLength={6} required />
+            <PasswordInput name='newPassword' autoComplete='new-password' minLength={6} required />
           </label>
           <button disabled={busy}>Change Password</button>
         </form>
@@ -6302,10 +6560,23 @@ function Account({ language }: { language: string }) {
         </section>
       )}
       {panel === "signOut" && (
-        <section className='profile-detail profile-choice-page'>
-          <header><h2>Sign Out</h2><button onClick={closeProfilePage}>×</button></header>
-          <p>Sign out of this browser. Your saved server data will remain available.</p>
-          <button className='profile-primary-action' onClick={() => void signOut()}>Sign out securely</button>
+        <section className='profile-detail profile-choice-page profile-signout-page'>
+          <div className='signout-accent' aria-hidden='true' />
+          <button className='signout-close' aria-label='Back to profile' onClick={closeProfilePage}>×</button>
+          <div className='signout-symbol' aria-hidden='true'>
+            <svg viewBox='0 0 24 24' width='34' height='34' fill='none' stroke='currentColor' strokeWidth='1.7' strokeLinecap='round' strokeLinejoin='round'><path d='M9 5H5v14h4M14 8l4 4-4 4M9 12h12' /></svg>
+          </div>
+          <span className='signout-eyebrow'>UNTIL NEXT TIME</span>
+          <h2>Ready to sign out?</h2>
+          <p>You’re signing out of Deen Islam on this browser.<br />Come back anytime to continue your journey.</p>
+          <div className='signout-data-note'>
+            <svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' strokeWidth='1.7' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z' /><path d='m8 12 3 3 5-6' /></svg>
+            <span><b>Your saved data stays safe</b><small>Your saved server data will be available when you sign in again.</small></span>
+          </div>
+          <div className='signout-actions'>
+            <button className='profile-primary-action' onClick={() => void signOut()}>Sign out securely <span aria-hidden='true'>→</span></button>
+            <button className='signout-stay' onClick={closeProfilePage}>Stay signed in</button>
+          </div>
         </section>
       )}
       {panel === "deleteAccount" && (
@@ -6330,7 +6601,7 @@ function Account({ language }: { language: string }) {
         title='PREMIUM'
         rows={[
           {
-            icon: "Premium",
+            icon: "Remove Ads",
             title: "Remove Ads",
             sub: "$9.99/month for an ad-free experience",
             go: () => void openPremium("removeAds"),
@@ -6348,7 +6619,7 @@ function Account({ language }: { language: string }) {
             go: openBilling,
           },
           {
-            icon: "Premium",
+            icon: "Watch Ads & Unlock Premium",
             title: "Watch Ads & Unlock Premium",
             sub: "20 verified ads = 10 AI credits",
             go: () => void openRewards(),
@@ -6382,13 +6653,13 @@ function Account({ language }: { language: string }) {
         title='SUPPORT & PRIVACY'
         rows={[
           {
-            icon: "Settings",
+            icon: "Privacy & Security",
             title: "Privacy & Security",
             sub: "Your data and account settings",
             go: () => openProfilePage("privacy"),
           },
           {
-            icon: "Help",
+            icon: "Help & Support",
             title: "Help & Support",
             sub: "FAQs and contact support",
             go: () => openProfilePage("support"),
@@ -6399,13 +6670,13 @@ function Account({ language }: { language: string }) {
         title='ACCOUNT CONTROL'
         rows={[
           {
-            icon: "Settings",
+            icon: "Password & Security",
             title: "Password & Security",
             sub: "Change or recover your password",
             go: () => openProfilePage("password"),
           },
           {
-            icon: "Profile",
+            icon: "Sign Out",
             title: "Sign Out",
             sub: "Sign out of your DeenIslam account",
             go: () => openProfilePage("sign-out"),
@@ -6515,7 +6786,7 @@ function ProfileGroup({
         {rows.map((row) => (
           <button key={row.title} onClick={row.go}>
             <i>
-              <span>{row.icon.slice(0, 1)}</span>
+              <DeenIcon name={row.icon} size={20} strokeWidth={2} />
             </i>
             <b>
               {row.title}
@@ -6639,7 +6910,7 @@ function ProphetArticle({ story }: { story: string }) {
       .replace(/(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '$1="#"');
     return (
       <div
-        className='prophet-article-copy'
+        className='prophet-article-copy deen-rich-content'
         dangerouslySetInnerHTML={{ __html: safeStory }}
       />
     );

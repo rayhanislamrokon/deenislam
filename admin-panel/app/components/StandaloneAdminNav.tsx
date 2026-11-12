@@ -15,10 +15,12 @@ const items=[
  {label:"Daily Prayer",href:"/daily-prayer",permission:"daily_prayer.manage"},
  {label:"Prophets",href:"/prophets",permission:"prophets.manage"},
  {label:"Sahaba",href:"/sahaba",permission:"sahaba.manage"},
+ {label:"Masala",href:"/masala",permission:"masala.manage"},
  {label:"Islamic History",href:"/islamic-history",permission:"islamic_history.manage"},
  {label:"Islamic Lifestyle",href:"/islamic-lifestyle",permission:"lifestyle.manage"},
  {label:"Push Notifications",href:"/notifications",permission:"notifications.manage"},
  {label:"Newsletter",href:"/newsletter",permission:"newsletter.manage"},
+ {label:"Blogs & Articles",href:"/blogs",permission:"blogs.manage"},
  {label:"Change Password",href:"/?view=security",permission:"settings.manage"},
 ];
 

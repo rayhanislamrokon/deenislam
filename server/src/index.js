@@ -1,3 +1,4 @@
+const { createContentApprovalRouter } = require("./content-approval");
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
@@ -36,6 +37,7 @@ const { createNotificationRouter } = require("./notification-admin");
 const { createPasswordResetRouter } = require("./password-reset");
 const { createAccountPasswordRouter } = require("./account-password");
 const { createNewsletterRouter } = require("./newsletter-admin");
+const { createBlogsRouter, seedBlogs } = require("./blog-admin");
 const {
   createContentSyncRouter,
   createContentRevisionMiddleware,
@@ -127,6 +129,7 @@ let users,
   uiTranslations,
   rewardAccounts,
   rewardedAdEvents,
+  contentRequests,
   deletionRequests,
   adminAuditLogs,
   dailyPrayerPlans,
@@ -136,6 +139,9 @@ let users,
   billingTransactions,
   newsletterSubscribers;
 let homeEvents;
+let blogsContent;
+let masalaContent;
+const { createMasalaRouter } = require("./masala-admin");
 const requestDeviceId = (req) =>
   String(
     req.body?.deviceId || req.query?.deviceId || req.get("x-device-id") || "",
@@ -1086,7 +1092,9 @@ app.put("/api/tasbih/progress", async (req, res) => {
   }
 });
 app.use(createContentSyncRouter(() => appSettings));
+app.use(createContentApprovalRouter(() => contentRequests, jwtSecret, port));
 app.use(createContentRevisionMiddleware(() => appSettings));
+app.use(createDeletionApprovalRouter(() => deletionRequests, () => users, jwtSecret, port));
 app.use(
   createAdminAuditRouter(
     () => adminAuditLogs,
@@ -1139,7 +1147,6 @@ app.use(
   }),
 );
 app.use(createAccountPasswordRouter(() => users, jwtSecret));
-app.use(createDeletionApprovalRouter(() => deletionRequests, () => users, jwtSecret, port));
 app.use(
   createAppAdminRouter(
     () => appSettings,
@@ -1197,6 +1204,10 @@ app.use(
 app.use(
   createDuaRouter(() => duaContent, process.env.ADMIN_API_KEY, jwtSecret),
 );
+app.use(
+  createBlogsRouter(() => blogsContent, process.env.ADMIN_API_KEY, jwtSecret),
+);
+app.use(createMasalaRouter(() => masalaContent, process.env.ADMIN_API_KEY, jwtSecret));
 app.use(
   createRewardsRouter(
     () => rewardAccounts,
@@ -1819,6 +1830,8 @@ async function start() {
   uiTranslations = db.collection("ui_translations");
   rewardAccounts = db.collection("reward_accounts");
   rewardedAdEvents = db.collection("rewarded_ad_events");
+  contentRequests = db.collection("content_change_requests");
+  await contentRequests.createIndex({status:1,createdAt:-1});
   deletionRequests = db.collection("deletion_requests");
   adminAuditLogs = db.collection("admin_audit_logs");
   dailyPrayerPlans = db.collection("daily_prayer_plans");
@@ -1828,6 +1841,11 @@ async function start() {
   billingTransactions = db.collection("billing_transactions");
   homeEvents = db.collection("home_events");
   newsletterSubscribers = db.collection("newsletter_subscribers");
+  blogsContent = db.collection("blogs");
+  masalaContent = db.collection("masala");
+  await blogsContent.createIndex({ slug: 1 }, { unique: true });
+  await blogsContent.createIndex({ published: 1, category: 1, order: 1 });
+  await seedBlogs(blogsContent);
   await newsletterSubscribers.createIndex({ email: 1 }, { unique: true });
   await users.createIndex({ email: 1 }, { unique: true });
   await users.createIndex({ googleSub: 1 }, { unique: true, sparse: true });

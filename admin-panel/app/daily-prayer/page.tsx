@@ -654,7 +654,11 @@ export default function DailyPrayerControl() {
               </article>
             ))}
           </div>
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+                {saving ? "Saving..." : "Save Plan"}
+              </button></div>
+</form>
         <section className="panel library">
           <div className="panelHead">
             <div>

@@ -448,7 +448,11 @@ export default function HadithAdmin() {
           >
             New card
           </button>
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={bookSaving || coverUploading}>
+              {bookSaving ? "Saving..." : "Save Book Card"}
+            </button></div>
+</form>
         <div className="bookPreview">
           <small>LIVE CARD PREVIEW</small>
           <article>
@@ -722,7 +726,11 @@ export default function HadithAdmin() {
           >
             Clear form
           </button>
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+              {saving ? "Saving..." : "Save Hadith"}
+            </button></div>
+</form>
         <section className="library">
           <div className="libraryHead">
             <div>

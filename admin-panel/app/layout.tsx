@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "../../shared/rich-content.css";
 import AdminHeaderTools from "./components/AdminHeaderTools";
 import AdminPermissionGuard from "./components/AdminPermissionGuard";
 

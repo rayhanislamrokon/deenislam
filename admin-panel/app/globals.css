@@ -1180,3 +1180,666 @@ aside nav button[hidden]{display:none!important}
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   MODERN ENTERPRISE REDESIGN FOR DEVICE IDS DASHBOARD
+   ========================================================================== */
+
+#devices {
+  border: 1px solid #dce8e0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 20px 50px rgba(18, 72, 48, 0.07);
+  overflow: hidden;
+}
+
+/* 1. Hero Header Banner */
+.devicesHeroBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 30px;
+  background: linear-gradient(135deg, #054830 0%, #076b43 55%, #0a8453 100%);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.devicesHeroBanner::after {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(233, 196, 106, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.devicesHeroInfo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.devicesHeroIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(8px);
+}
+
+.devicesHeroInfo h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.devicesHeroInfo p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #d8f3e5;
+  line-height: 1.4;
+}
+
+/* Filter Toolbar */
+.devicesFilterToolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 10px 14px;
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+}
+
+.devicesFilterItem {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.devicesFilterItem label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fed988;
+}
+
+.devicesFilterItem select {
+  height: 38px;
+  min-width: 170px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.95);
+  color: #054830;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.devicesFilterItem select:focus {
+  border-color: #fed988;
+  box-shadow: 0 0 0 2px rgba(254, 217, 136, 0.3);
+}
+
+.devicesSearchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.devicesSearchWrap input {
+  height: 38px;
+  width: 220px;
+  padding: 0 34px 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.95);
+  color: #054830;
+  font-size: 13px;
+  outline: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.devicesSearchWrap input:focus {
+  border-color: #fed988;
+  box-shadow: 0 0 0 2px rgba(254, 217, 136, 0.3);
+  width: 260px;
+  transition: width 0.2s ease;
+}
+
+.clearSearchBtn {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: 0;
+  color: #777;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.devicesResetBtn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.devicesResetBtn:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* 2. Unified 8-KPI Grid */
+.devicesKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 24px 30px;
+  background: #f7faf8;
+  border-bottom: 1px solid #e5eee8;
+}
+
+.devicesKpiCard {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 20px;
+  border: 1px solid #e5eee8;
+  box-shadow: 0 4px 14px rgba(18, 72, 48, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.devicesKpiCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #087d50;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.devicesKpiCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(18, 72, 48, 0.08);
+  border-color: #c9ded3;
+}
+
+.devicesKpiCard:hover::before {
+  opacity: 1;
+}
+
+.devicesKpiCard.emerald::before { background: #087d50; }
+.devicesKpiCard.indigo::before  { background: #4f46e5; }
+.devicesKpiCard.teal::before    { background: #0d9488; }
+.devicesKpiCard.blue::before    { background: #2563eb; }
+.devicesKpiCard.cyan::before    { background: #0891b2; }
+.devicesKpiCard.green::before   { background: #16a34a; }
+.devicesKpiCard.amber::before   { background: #d97706; }
+.devicesKpiCard.purple::before  { background: #9333ea; }
+
+.kpiTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.kpiTop small {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #557264;
+}
+
+.kpiIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+.emerald .kpiIcon { background: #e6f5ed; color: #087d50; }
+.indigo .kpiIcon  { background: #eef2ff; color: #4f46e5; }
+.teal .kpiIcon    { background: #ccfbf1; color: #0d9488; }
+.blue .kpiIcon    { background: #eff6ff; color: #2563eb; }
+.cyan .kpiIcon    { background: #ecfeff; color: #0891b2; }
+.green .kpiIcon   { background: #f0fdf4; color: #16a34a; }
+.amber .kpiIcon   { background: #fffbeb; color: #d97706; }
+.purple .kpiIcon  { background: #faf5ff; color: #9333ea; }
+
+.kpiValue {
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 750;
+  color: #102a20;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.kpiDesc {
+  font-size: 12px;
+  color: #698377;
+  line-height: 1.4;
+}
+
+/* 3. Geographical Distribution Grid */
+.countrySummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 16px 30px 24px;
+}
+
+.countryCard {
+  background: #ffffff;
+  border: 1px solid #e1ebe5;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.countryCard:hover {
+  border-color: #087d50;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(18, 72, 48, 0.08);
+}
+
+.countryCard.active {
+  background: #f0f8f4;
+  border-color: #087d50;
+  box-shadow: 0 0 0 2px rgba(8, 125, 80, 0.2);
+}
+
+.countryCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.countryCardBadgeGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.countryIsoPill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e7f4ed;
+  color: #065e3c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  font-family: monospace;
+}
+
+.countryNameTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #102a20;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.countryCardCount {
+  font-size: 18px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+  color: #087d50;
+}
+
+.countryProgressTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 4px;
+  background: #eaf1ed;
+  overflow: hidden;
+}
+
+.countryProgressFill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #0d9488, #087d50);
+  transition: width 0.4s ease;
+}
+
+.countryCardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #698377;
+}
+
+.sectionHeadBadges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.countBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #e8f5ee;
+  color: #087d50;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.clearFilterBtn {
+  background: transparent;
+  border: 1px solid #c9ded3;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: #087d50;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clearFilterBtn:hover {
+  background: #e8f5ee;
+}
+
+/* 4. Device Registry Table */
+#devices .tableWrap {
+  margin: 0 30px 30px;
+  border: 1px solid #e1ebe5;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+}
+
+#devices table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+#devices table thead tr {
+  background: #f7faf8;
+  border-bottom: 1px solid #e1ebe5;
+}
+
+#devices table th {
+  padding: 14px 18px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #557264;
+}
+
+#devices table tbody tr {
+  border-bottom: 1px solid #edf4f0;
+  transition: background 0.15s ease;
+}
+
+#devices table tbody tr:hover {
+  background: #fbfdfc;
+}
+
+#devices table td {
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: #24382f;
+  vertical-align: middle;
+}
+
+.deviceIdCell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deviceIdCell code {
+  font-family: monospace;
+  font-size: 12.5px;
+  background: #f2f7f4;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #dde9e2;
+  color: #0f3d2b;
+}
+
+.copyDeviceBtn {
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid #cce2d6;
+  background: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.copyDeviceBtn:hover {
+  background: #e8f5ee;
+  border-color: #087d50;
+}
+
+.loginStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.loginStatusPill.active {
+  background: #e6f9ee;
+  color: #077942;
+  border: 1px solid #bceece;
+}
+
+.loginStatusPill.inactive {
+  background: #f3f5f4;
+  color: #687971;
+  border: 1px solid #e0e5e2;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.deviceLocationGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.deviceCountryBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deviceIsoPill {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #e7f4ed;
+  color: #065e3c;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: monospace;
+}
+
+.deviceCountryName {
+  font-weight: 600;
+  color: #102a20;
+}
+
+.deviceCityDetail {
+  font-size: 12px;
+  color: #698377;
+}
+
+.deviceCoordsDetail {
+  font-size: 11px;
+  font-family: monospace;
+  color: #8fa59c;
+}
+
+.platformTag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.platformTag.android {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.platformTag.ios {
+  background: #faf5ff;
+  color: #7e22ce;
+  border-color: #e9d5ff;
+}
+
+.versionTag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 11.5px;
+  font-family: monospace;
+}
+
+.openCountBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #f0f8f4;
+  color: #087d50;
+  font-size: 12px;
+  font-weight: 750;
+  font-family: monospace;
+}
+
+.timeText {
+  font-size: 12px;
+  color: #557264;
+  white-space: nowrap;
+}
+
+.mutedGuest {
+  color: #8fa59c;
+  font-style: italic;
+  font-size: 12px;
+}
+
+/* 5. Responsive Breakpoints */
+@media (max-width: 1280px) {
+  .devicesKpiGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .countrySummaryGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .devicesHeroBanner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .devicesFilterToolbar {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .devicesSearchWrap input {
+    width: 100%;
+  }
+  .devicesSearchWrap input:focus {
+    width: 100%;
+  }
+  .countrySummaryGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .devicesKpiGrid {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .countrySummaryGrid {
+    grid-template-columns: 1fr;
+    padding: 12px 16px;
+  }
+  #devices .tableWrap {
+    margin: 0 10px 20px;
+  }
+}
+.bookFormActions.bookFormBottomActions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:20px;border-top:1px solid #dce7df}
+@media(max-width:600px){.bookFormActions.bookFormBottomActions{justify-content:stretch}.bookFormActions.bookFormBottomActions button{flex:1;min-width:90px}}
+/* A consistent final action area for content editors. */
+.adminBottomSaveActions{grid-column:1 / -1;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid #d8e7dd}
+.adminBottomSaveActions>button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:136px;width:auto!important;padding:11px 20px!important;border:0!important;border-radius:10px!important;background:#087a4d!important;color:white!important;font-size:13px!important;font-weight:700!important;cursor:pointer}
+.adminBottomSaveActions>button:disabled{opacity:.55;cursor:wait}.adminBottomSaveActions>button:focus-visible{outline:3px solid #a4d5b7;outline-offset:3px}
+@media(max-width:600px){.adminBottomSaveActions>button{width:100%!important}}

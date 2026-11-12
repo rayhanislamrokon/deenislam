@@ -615,7 +615,9 @@ export default function LifestyleContentPage() {
               </div>
             </div>
           )}
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save"}</button></div>
+</form>
         <section className="panel list">
           <div className="panelHead">
             <div>

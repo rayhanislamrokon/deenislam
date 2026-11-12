@@ -46,14 +46,14 @@ export async function deleteManagedImage(
   if (!response.ok) throw new Error(body.message || "Unable to delete image from AWS S3.");
 }
 
-export async function uploadImageToS3(apiBase: string, token: string, file: File) {
+export async function uploadImageToS3(apiBase: string, token: string, file: File, uploadPath = '/api/admin/books/cover-upload') {
   if (!file || (file.type && !file.type.startsWith("image/")))
     throw new Error("Choose a valid image file.");
   if (file.size > 10 * 1024 * 1024)
     throw new Error("Image must be 10 MB or smaller.");
   const root = apiBase.replace(/\/$/, "");
   const contentType = file.type || "application/octet-stream";
-  const prepared = await fetch(`${root}/api/admin/books/cover-upload`, {
+  const prepared = await fetch(`${root}${uploadPath}`, {
     method: "POST",
     headers: {"Content-Type": "application/json", Authorization: `Bearer ${token}`},
     body: JSON.stringify({fileName: file.name, contentType}),

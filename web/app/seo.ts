@@ -29,6 +29,7 @@ export const INDEXABLE_SLUGS = new Set([
   "islamic-calendar",
   "knowledge",
   "community",
+  "blogs",
   "tafsir",
   "zakat",
   "islamic-lifestyle",
@@ -38,6 +39,8 @@ export const INDEXABLE_SLUGS = new Set([
   "tasbih",
   "duas-and-amol",
   "about-us",
+  "features",
+  "scholars",
   "help-center",
   "contact",
   "privacy-policy",
@@ -252,6 +255,19 @@ const pageSeo: Record<string, PageSeo> = {
       ...common,
     ],
   },
+  blogs: {
+    title: "Islamic Blogs & Articles | Deen Islam",
+    description:
+      "Read insightful Islamic blogs, authentic reminders, and beneficial articles on faith, worship, character, and daily life with Deen Islam.",
+    keywords: [
+      "Islamic Blogs",
+      "Deen Islam Blog",
+      "Islamic Articles",
+      "Islamic Reminders",
+      "Muslim Lifestyle Blogs",
+      ...common,
+    ],
+  },
   downloads: {
     title: "Islamic Downloads | Deen Islam",
     description:
@@ -387,6 +403,18 @@ const pageSeo: Record<string, PageSeo> = {
     description:
       "Learn about Deen Islam, our Islamic learning platform, purpose and commitment to useful Quran, Hadith and Muslim lifestyle resources.",
     keywords: ["About Deen Islam", "Islamic Platform", ...common],
+  },
+  features: {
+    title: "Deen Islam Features | Quran, Hadith, Prayer & Islamic Tools",
+    description:
+      "Explore all powerful features of Deen Islam, including Holy Quran in 195+ languages, authentic Hadiths, accurate prayer times, 3D Qibla and Islamic AI.",
+    keywords: ["Deen Islam Features", "Islamic App Features", ...common],
+  },
+  scholars: {
+    title: "Islamic Scholars & Heritage | Deen Islam",
+    description:
+      "Learn about the great classical scholars of Islam, the four Imams of Fiqh, master Hadith collectors and their timeless contributions.",
+    keywords: ["Islamic Scholars", "Classical Scholars", "Imams of Fiqh", ...common],
   },
   "help-center": {
     title: "Deen Islam Help Center",

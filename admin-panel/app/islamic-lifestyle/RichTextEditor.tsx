@@ -930,7 +930,7 @@ export default function RichTextEditor({
               <span>♡</span>
             </div>
             <div
-              className="sharedAppPreview richPreviewContent"
+              className="sharedAppPreview richPreviewContent deen-rich-content"
               dangerouslySetInnerHTML={{ __html: previewHtml }}
             />
           </div>
@@ -953,7 +953,7 @@ export default function RichTextEditor({
               <span>Islamic knowledge and guidance</span>
             </div>
             <div
-              className="sharedWebPreview richPreviewContent"
+              className="sharedWebPreview richPreviewContent deen-rich-content"
               dangerouslySetInnerHTML={{ __html: previewHtml }}
             />
           </div>
@@ -966,7 +966,7 @@ export default function RichTextEditor({
         .tiptapShell {
           border: 1px solid #c8d9cd;
           border-radius: 12px;
-          overflow: hidden;
+          overflow: clip;
           background: #fff;
           box-shadow: 0 2px 10px rgba(23, 61, 46, 0.06);
         }
@@ -1025,6 +1025,10 @@ export default function RichTextEditor({
           font-size: 10px;
         }
         .richToolbar {
+          position: sticky;
+          top: 0;
+          z-index: 20;
+          box-shadow: 0 5px 12px rgba(23, 61, 46, 0.16);
           display: flex;
           flex-wrap: wrap;
           gap: 7px;
@@ -1200,7 +1204,7 @@ export default function RichTextEditor({
           width: 100%;
           max-width: 100%;
           min-width: 0;
-          overflow: hidden;
+          overflow: clip;
         }
         .tiptapShell.largeText .richToolbar {
           max-width: 100%;
@@ -1669,128 +1673,6 @@ export default function RichTextEditor({
           color: #60766a;
           font-size: 10px;
           text-align: center;
-        }
-        .richPreviewContent {
-          outline: none;
-          color: #263f34;
-          font:
-            16px/1.75 Arial,
-            sans-serif;
-          overflow-wrap: anywhere;
-        }
-        .richPreviewContent p {
-          margin: 8px 0 13px;
-        }
-        .richPreviewContent h1,
-        .richPreviewContent h2,
-        .richPreviewContent h3,
-        .richPreviewContent h4 {
-          color: inherit;
-          line-height: 1.3;
-          margin: 22px 0 10px;
-        }
-        .richPreviewContent h1 {
-          font-size: 32px;
-        }
-        .richPreviewContent h2 {
-          font-size: 27px;
-        }
-        .richPreviewContent h3 {
-          font-size: 21px;
-        }
-        .richPreviewContent h4 {
-          font-size: 17px;
-        }
-        .richPreviewContent strong {
-          font-weight: 800;
-          color: #173d2e;
-        }
-        .richPreviewContent em {
-          font-style: italic;
-        }
-        .richPreviewContent ul,
-        .richPreviewContent ol {
-          display: block !important;
-          padding-left: 30px;
-          margin: 12px 0;
-        }
-        .richPreviewContent ul {
-          list-style: disc outside !important;
-        }
-        .richPreviewContent ol {
-          list-style: decimal outside !important;
-        }
-        .richPreviewContent li {
-          display: list-item !important;
-          margin: 6px 0;
-          padding-left: 4px;
-        }
-        .richPreviewContent li::marker {
-          color: #087a4d;
-          font-weight: 800;
-        }
-        .richPreviewContent blockquote {
-          margin: 18px 0;
-          padding: 16px 19px;
-          border: 1px solid #ead99b;
-          border-left: 5px solid #d0ad45;
-          border-radius: 13px;
-          background: #fff8df;
-          color: #5c5132;
-        }
-        .richPreviewContent blockquote[data-tone="green"] {
-          border-color: #bfe5ce;
-          border-left-color: #27a36a;
-          background: #eaf8ef;
-          color: #28533d;
-        }
-        .richPreviewContent blockquote[data-tone="blue"] {
-          border-color: #c5dcf1;
-          border-left-color: #4285c5;
-          background: #edf6ff;
-          color: #294b68;
-        }
-        .richPreviewContent blockquote[data-tone="rose"],
-        .richPreviewContent blockquote[data-tone="red"] {
-          border-color: #f0cbd1;
-          border-left-color: #ce6b78;
-          background: #fff0f2;
-          color: #684047;
-        }
-        .richPreviewContent span[data-selection-style] {
-          color: inherit;
-          font-weight: 800;
-          line-height: 1.3;
-        }
-        .richPreviewContent span[data-selection-style="heading1"] {
-          font-size: 2em;
-        }
-        .richPreviewContent span[data-selection-style="heading2"] {
-          font-size: 1.65em;
-        }
-        .richPreviewContent span[data-selection-style="heading3"] {
-          font-size: 1.35em;
-        }
-        .richPreviewContent span[data-selection-style="heading4"] {
-          font-size: 1.12em;
-        }
-        .richPreviewContent span[data-inline-quote] {
-          padding: 2px 5px;
-          border-radius: 5px;
-          background: #fff8df;
-          color: #5c5132;
-        }
-        .richPreviewContent a {
-          color: #087a4d;
-          text-decoration: underline;
-          font-weight: 700;
-        }
-        .richPreviewContent img {
-          display: block;
-          max-width: 100%;
-          height: auto;
-          margin: 18px auto;
-          border-radius: 14px;
         }
         .sharedAppPreview.richPreviewContent {
           font-size: 17px;

@@ -175,7 +175,15 @@ const nav = [
   ["☽", "Ramadan"],
   ["▦", "Islamic Calendar"],
   ["♡", "Knowledge"],
+  ["👥", "About Us"],
+  ["✨", "Features"],
+  ["🎓", "Scholars"],
   ["♧", "Community"],
+  ["📰", "Blogs"],
+  ["❓", "Help Center"],
+  ["✉", "Contact"],
+  ["🛡", "Privacy Policy"],
+  ["📜", "Terms & Conditions"],
   ["⇩", "Downloads"],
   ["🔖", "Bookmarks"],
   ["⚙", "Settings"],
@@ -275,6 +283,8 @@ const extraRoutes = [
   "Notifications",
   "Billing History",
   "About Us",
+  "Features",
+  "Scholars",
   "Help Center",
   "Contact",
   "Privacy Policy",
@@ -338,7 +348,15 @@ const bnCopy: Record<string, string> = {
   Ramadan: "রমজান",
   "Islamic Calendar": "ইসলামিক ক্যালেন্ডার",
   Knowledge: "জ্ঞান",
+  "About Us": "আমাদের সম্পর্কে",
+  Features: "ফিচারসমূহ",
+  Scholars: "ইসলামিক আলেমগণ",
   Community: "কমিউনিটি",
+  Blogs: "ব্লগ",
+  "Help Center": "হেল্প সেন্টার",
+  Contact: "যোগাযোগ",
+  "Privacy Policy": "গোপনীয়তা নীতি",
+  "Terms & Conditions": "শর্তাবলী",
   Downloads: "ডাউনলোড",
   Bookmarks: "বুকমার্ক",
   Settings: "সেটিংস",
@@ -1207,8 +1225,12 @@ export default function Home() {
               >
                 <i>{account ? account.name.slice(0, 2).toUpperCase() : "GU"}</i>
                 <span>
-                  <small className='profile-salam'>Assalamu Alaikum</small>
-                  <strong>{account?.name || "Guest User"}</strong>
+                  <small className='profile-salam'>
+                    {language === "bn" ? "আসসালামু আলাইকুম" : "Assalamu Alaikum"}
+                  </small>
+                  <strong>
+                    {account?.name || (language === "bn" ? "গেস্ট ইউজার" : "Guest User")}
+                  </strong>
                 </span>
                 <b>{profileOpen ? "⌃" : "⌄"}</b>
               </button>
@@ -1621,7 +1643,7 @@ export default function Home() {
             translate={t}
           />
         )}
-        {active === "Home" && <SiteFooter navigate={navigate} act={act} />}
+        <SiteFooter navigate={navigate} act={act} />
       </section>
       <nav className='mobile' aria-label='Mobile navigation'>
         {mobileNav.map((item) => (

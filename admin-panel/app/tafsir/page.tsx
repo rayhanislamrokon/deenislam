@@ -961,7 +961,9 @@ export default function TafsirManager() {
               </button>
             </article>
           )}
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save & publish"}</button></div>
+</form>
 
         {/* Right Column: Saved Commentaries */}
         <section className="panel">

@@ -410,7 +410,7 @@ export function TafsirWorkspace({
             <p className='error'>{error}</p>
           ) : (
             /<(?:h[1-4]|p|ul|ol|li|blockquote|strong|em)\b/i.test(richText) ? (
-              <div className='tafsir-managed-rich' dangerouslySetInnerHTML={{ __html: safeRichTafsir(richText) }} />
+              <div className='tafsir-managed-rich deen-rich-content' dangerouslySetInnerHTML={{ __html: safeRichTafsir(richText) }} />
             ) : <div className='tafsir-commentary-body'>
               {commentaryParts(text).map((part, index) =>
                 part.number ? (

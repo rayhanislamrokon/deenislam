@@ -336,7 +336,11 @@ export default function AmolAdmin() {
               Cancel editing
             </button>
           )}
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+              {saving ? "Saving..." : "Save Amol"}
+            </button></div>
+</form>
         <section className="panel library">
           <div className="libraryHead">
             <div>

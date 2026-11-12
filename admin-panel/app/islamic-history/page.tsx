@@ -314,7 +314,11 @@ export default function IslamicHistoryManager() {
             />{" "}
             Published in App and Web
           </label>
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+              {saving ? "Saving..." : "Save & publish"}
+            </button></div>
+</form>
         <section className="panel">
           <div className="head">
             <h2>Saved periods</h2>

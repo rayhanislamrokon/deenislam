@@ -3,8 +3,22 @@ import AdminLanguagePicker, {
   ADMIN_LANGUAGES,
 } from "./components/AdminLanguagePicker";
 import { FormEvent, useEffect, useState } from "react";
+import PasswordInput from "./components/PasswordInput";
 import { createPortal } from "react-dom";
 import BookPageBuilder from "./books/BookPageBuilder";
+const bookDescriptionSummary = (value: string) => {
+  const text = String(value || '')
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<\/(p|div|h[1-6]|li|blockquote)>|<br\s*\/?\s*>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ');
+  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (entity, code: string) => {
+    const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+    if (code[0] !== '#') return named[code.toLowerCase()] || entity;
+    const number = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+    return number > 0 && number <= 0x10ffff ? String.fromCodePoint(number) : entity;
+  }).replace(/\s+/g, ' ').trim();
+};
+import MasalaAdmin from "./masala/page";
 import RichTextEditor, { commitRichTextUploads } from "./islamic-lifestyle/RichTextEditor";
 import BookPdfUploader from "./books/BookPdfUploader";
 import { deleteManagedImage, uploadImageToS3 } from "./lib/imageUpload";
@@ -46,22 +60,57 @@ const emptyAnalytics = {
   daily: [] as any[],
   totals: { installs: 0, opens: 0, adImpressions: 0, adClicks: 0 },
 };
+const COUNTRY_MAP: Record<string, string> = {
+  US: "United States",
+  BD: "Bangladesh",
+  PL: "Poland",
+  IN: "India",
+  MY: "Malaysia",
+  GB: "United Kingdom",
+  NL: "Netherlands",
+  IE: "Ireland",
+  DE: "Germany",
+  CN: "China",
+  KR: "South Korea",
+  PT: "Portugal",
+  EG: "Egypt",
+  TW: "Taiwan",
+  SA: "Saudi Arabia",
+  AE: "United Arab Emirates",
+  QA: "Qatar",
+  KW: "Kuwait",
+  OM: "Oman",
+  CA: "Canada",
+  AU: "Australia",
+  PK: "Pakistan",
+  FR: "France",
+  IT: "Italy",
+  ES: "Spain",
+  TR: "Turkey",
+  ID: "Indonesia",
+  SG: "Singapore",
+  JP: "Japan",
+  RU: "Russia",
+  BR: "Brazil",
+  MX: "Mexico",
+  ZA: "South Africa",
+};
+
+const getCountryInfo = (code: string) => {
+  if (!code) return { code: "??", name: "Unknown" };
+  const upper = code.toUpperCase();
+  if (COUNTRY_MAP[upper]) return { code: upper, name: COUNTRY_MAP[upper] };
+  try {
+    const name = new (Intl as any).DisplayNames(["en"], { type: "region" }).of(upper);
+    if (name) return { code: upper, name };
+  } catch {}
+  return { code: upper, name: upper };
+};
+
 const countryLabel = (code: string) => {
   if (!code) return "Unknown";
-  try {
-    const name = new (Intl as any).DisplayNames(["en"], { type: "region" }).of(
-      code,
-    );
-    const flag = String.fromCodePoint(
-      ...code
-        .toUpperCase()
-        .split("")
-        .map((char) => 127397 + char.charCodeAt(0)),
-    );
-    return `${flag} ${name || code}`;
-  } catch {
-    return code;
-  }
+  const { code: c, name } = getCountryInfo(code);
+  return `${name} (${c})`;
 };
 const countryBreakdown = (items: any[]) =>
   Object.entries(
@@ -297,6 +346,7 @@ export default function Home() {
       | "users"
       | "team"
       | "access-control"
+      | "content-requests"
       | "deletion-requests"
       | "user-deletion-requests"
       | "activity-log"
@@ -326,6 +376,8 @@ export default function Home() {
       | "help-content"
       | "notifications"
       | "newsletter"
+      | "blogs"
+      | "masala"
       | "amol"
       | "security"
       | "premium"
@@ -335,6 +387,7 @@ export default function Home() {
     [userAction, setUserAction] = useState(""),
     [deviceSearch, setDeviceSearch] = useState(""),
     [deviceCountryFilter, setDeviceCountryFilter] = useState(""),
+    [copiedDeviceId, setCopiedDeviceId] = useState(""),
     [recovery, setRecovery] = useState<"login" | "request" | "otp" | "reset">(
       "login",
     ),
@@ -364,7 +417,9 @@ export default function Home() {
   }, [otpSeconds]);
   useEffect(() => {
     if (!token) return;
-    const slug = new URLSearchParams(window.location.search).get("editBook");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "masala") setView("masala");
+    const slug = params.get("editBook");
     if (!slug) return;
     setView("books");
     void editBook({ slug });
@@ -1435,8 +1490,7 @@ export default function Home() {
               </label>
               <label>
                 Password
-                <input
-                  type="password"
+                <PasswordInput
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -1547,8 +1601,7 @@ export default function Home() {
             <form onSubmit={resetPassword}>
               <label>
                 New password
-                <input
-                  type="password"
+                <PasswordInput
                   minLength={8}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
@@ -1655,6 +1708,7 @@ export default function Home() {
             <NavIcon name="security" />
             <span>Access Control</span>
           </button>
+          {adminRole === "super_admin" && <button className={view === "content-requests" ? "active" : ""} onClick={() => setView("content-requests")}><NavIcon name="security" /><span>Add & Edit Requests</span></button>}
           <button
             className={view === "deletion-requests" ? "active" : ""}
             onClick={() => setView("deletion-requests")}
@@ -1881,6 +1935,17 @@ export default function Home() {
             <span>Newsletter</span>
           </button>
           <button
+            data-permission="blogs.manage"
+            className={view === "blogs" ? "active" : ""}
+            onClick={() => setView("blogs")}
+          >
+            <NavIcon name="library" />
+            <span>Blogs &amp; Articles</span>
+          </button>
+          <button data-permission="masala.manage" className={view === "masala" ? "active" : ""} onClick={() => setView("masala")}>
+            <NavIcon name="library" /><span>Masala</span>
+          </button>
+          <button
             className={view === "security" ? "active" : ""}
             onClick={() => {
               setView("security");
@@ -1906,13 +1971,13 @@ export default function Home() {
         </button>
       </aside>
       <main className="dashboard">
-        <header>
+        <header style={view === "masala" ? { background: "linear-gradient(135deg, #064b32, #088154)", color: "#fff", padding: "27px 32px", borderRadius: 22, marginBottom: 20 } : undefined}>
           <div>
-            <p className="eyebrow">OVERVIEW</p>
+            <p className="eyebrow" style={view === "masala" ? { color: "#e9cc7a" } : undefined}>OVERVIEW</p>
             <h1>Dashboard</h1>
-            <p>Manage your app, content and availability.</p>
+            <p style={view === "masala" ? { color: "#dfeee5" } : undefined}>Manage your app, content and availability.</p>
           </div>
-          <div className="adminState">
+          <div className="adminState" style={view === "masala" ? { color: "#173d2e" } : undefined}>
             <i>●</i>
             <span>
               <b>{email}</b>
@@ -2011,6 +2076,7 @@ export default function Home() {
             />
           </section>
         )}
+        {view === "content-requests" && <section style={{height:"calc(100vh - 125px)",overflow:"hidden",borderRadius:18}}><iframe title="Add and Edit Requests" src="/content-requests" style={{width:"100%",height:"100%",border:0}} /></section>}
         {view === "deletion-requests" && (
           <section
             style={{
@@ -2250,130 +2316,6 @@ export default function Home() {
           </section>
         )}
         {view === "overview" && <PermissionAwareOverview />}
-        {view === "devices" &&
-          deviceOverviewTarget &&
-          createPortal(
-            <section className="webTrafficSummary">
-              <article>
-                <span className="webTrafficIcon">↗</span>
-                <div>
-                  <small>WEB VISITS</small>
-                  <strong>
-                    {devices
-                      .filter(
-                        (d) =>
-                          (!deviceCountryFilter ||
-                            d.countryCode === deviceCountryFilter) &&
-                          String(d.platform || "").toLowerCase() === "web",
-                      )
-                      .reduce(
-                        (total, d) => total + Number(d.openCount || 0),
-                        0,
-                      )}
-                  </strong>
-                  <p>
-                    Recorded website sessions
-                    {deviceCountryFilter
-                      ? ` · ${countryLabel(deviceCountryFilter)}`
-                      : ""}
-                  </p>
-                </div>
-              </article>
-              <article>
-                <span className="webTrafficIcon visitors">◎</span>
-                <div>
-                  <small>WEB VISITORS</small>
-                  <strong>
-                    {
-                      devices.filter(
-                        (d) =>
-                          (!deviceCountryFilter ||
-                            d.countryCode === deviceCountryFilter) &&
-                          String(d.platform || "").toLowerCase() === "web",
-                      ).length
-                    }
-                  </strong>
-                  <p>
-                    Unique website devices
-                    {deviceCountryFilter
-                      ? ` · ${countryLabel(deviceCountryFilter)}`
-                      : ""}
-                  </p>
-                </div>
-              </article>
-              <article>
-                <span className="webTrafficIcon appInstall">⇩</span>
-                <div>
-                  <small>APP INSTALLS</small>
-                  <strong>
-                    {
-                      devices.filter(
-                        (d) =>
-                          (!deviceCountryFilter ||
-                            d.countryCode === deviceCountryFilter) &&
-                          String(d.platform || "").toLowerCase() !== "web",
-                      ).length
-                    }
-                  </strong>
-                  <p>
-                    Registered app installations
-                    {deviceCountryFilter
-                      ? ` · ${countryLabel(deviceCountryFilter)}`
-                      : ""}
-                  </p>
-                </div>
-              </article>
-              <article>
-                <span className="webTrafficIcon appVisitor">◉</span>
-                <div>
-                  <small>APP VISITORS</small>
-                  <strong>
-                    {
-                      devices.filter(
-                        (d) =>
-                          (!deviceCountryFilter ||
-                            d.countryCode === deviceCountryFilter) &&
-                          String(d.platform || "").toLowerCase() !== "web" &&
-                          Number(d.openCount || 0) > 0,
-                      ).length
-                    }
-                  </strong>
-                  <p>
-                    Unique active app devices
-                    {deviceCountryFilter
-                      ? ` · ${countryLabel(deviceCountryFilter)}`
-                      : ""}
-                  </p>
-                </div>
-              </article>
-              <article>
-                <span className="webTrafficIcon appVisit">↻</span>
-                <div>
-                  <small>APP VISITS</small>
-                  <strong>
-                    {devices
-                      .filter(
-                        (d) =>
-                          (!deviceCountryFilter ||
-                            d.countryCode === deviceCountryFilter) &&
-                          String(d.platform || "").toLowerCase() !== "web",
-                      )
-                      .reduce(
-                        (total, d) => total + Number(d.openCount || 0),
-                        0,
-                      )}
-                  </strong>
-                  <p>
-                    Recorded app opens
-                    {deviceCountryFilter
-                      ? ` · ${countryLabel(deviceCountryFilter)}`
-                      : ""}
-                  </p>
-                </div>
-              </article>
-            </section>,
-            deviceOverviewTarget,
-          )}
         {view === "duas" && (
           <section
             style={{
@@ -2506,6 +2448,26 @@ export default function Home() {
             <iframe
               title="Newsletter Subscribers"
               src="/newsletter?embedded=1"
+              style={{ width: "100%", height: "100%", border: 0 }}
+            />
+          </section>
+        )}
+        {view === "masala" && (
+          <MasalaAdmin inline />
+        )}
+        {view === "blogs" && (
+          <section
+            style={{
+              height: "calc(100vh - 125px)",
+              overflow: "hidden",
+              borderRadius: 18,
+              background: "#fff",
+              boxShadow: "0 8px 28px rgba(20,60,43,.08)",
+            }}
+          >
+            <iframe
+              title="Blogs & Articles Manager"
+              src="/blogs?embedded=1"
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -3420,237 +3382,445 @@ export default function Home() {
         )}
         {view === "devices" && (
           <section className="usersPanel" id="devices">
-            <div className="usersHead">
-              <div>
-                <h2>Device IDs</h2>
-                <p>
-                  Every app installation, including users who have not logged in
-                </p>
+            {/* 1. Hero Header Banner */}
+            <div className="devicesHeroBanner">
+              <div className="devicesHeroInfo">
+                <div className="devicesHeroIcon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                    <path d="M12 18h.01" />
+                  </svg>
+                </div>
+                <div>
+                  <h2>Device IDs & Installation Registry</h2>
+                  <p>Comprehensive analytics of all active app & web installations worldwide</p>
+                </div>
               </div>
-              <div className="userFilterControls">
-                <label>
-                  <span>Country</span>
+
+              <div className="devicesFilterToolbar">
+                <div className="devicesFilterItem">
+                  <label htmlFor="countryFilterSelect">Filter by Country</label>
                   <select
+                    id="countryFilterSelect"
                     aria-label="Filter devices by country"
                     value={deviceCountryFilter}
                     onChange={(e) => setDeviceCountryFilter(e.target.value)}
                     disabled={!countryBreakdown(devices).length}
                   >
-                    <option value="">All detected countries</option>
-                    {countryBreakdown(devices).map((row) => (
-                      <option key={row.countryCode} value={row.countryCode}>
-                        {countryLabel(row.countryCode)} — {row.count}
-                      </option>
-                    ))}
+                    <option value="">All detected countries ({countryBreakdown(devices).length})</option>
+                    {countryBreakdown(devices).map((row) => {
+                      const info = getCountryInfo(row.countryCode);
+                      return (
+                        <option key={row.countryCode} value={row.countryCode}>
+                          {info.name} ({info.code}) — {row.count}
+                        </option>
+                      );
+                    })}
                   </select>
-                </label>
-                <label className="userSearchField">
-                  <span>Find a device</span>
-                  <input
-                    aria-label="Search devices"
-                    placeholder="Device ID, user or country"
-                    value={deviceSearch}
-                    onChange={(e) => setDeviceSearch(e.target.value)}
-                  />
-                </label>
+                </div>
+
+                <div className="devicesFilterItem search">
+                  <label htmlFor="deviceSearchInput">Search Registry</label>
+                  <div className="devicesSearchWrap">
+                    <svg className="searchIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input
+                      id="deviceSearchInput"
+                      aria-label="Search devices"
+                      placeholder="Device ID, user, city, country..."
+                      value={deviceSearch}
+                      onChange={(e) => setDeviceSearch(e.target.value)}
+                    />
+                    {deviceSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setDeviceSearch("")}
+                        className="clearSearchBtn"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 {(deviceCountryFilter || deviceSearch) && (
                   <button
                     type="button"
-                    className="clearUserFilters"
+                    className="devicesResetBtn"
                     onClick={() => {
                       setDeviceCountryFilter("");
                       setDeviceSearch("");
                     }}
                   >
-                    Clear filters
+                    Reset Filters
                   </button>
                 )}
               </div>
             </div>
-            <div className="userOverview">
-              <div>
-                <small>TOTAL INSTALLATIONS</small>
-                <b>{devices.length}</b>
-                <span>Registered devices</span>
+
+            {/* 2. Unified 8 KPI Metrics Cards Grid */}
+            <div className="devicesKpiGrid">
+              {/* 1. Total Installations */}
+              <div className="devicesKpiCard emerald">
+                <div className="kpiTop">
+                  <small>TOTAL INSTALLATIONS</small>
+                  <span className="kpiIcon">📱</span>
+                </div>
+                <b className="kpiValue">{devices.length}</b>
+                <span className="kpiDesc">Registered app & web devices</span>
               </div>
-              <div>
-                <small>DETECTED COUNTRIES</small>
-                <b>{countryBreakdown(devices).length}</b>
-                <span>Installation locations</span>
+
+              {/* 2. Detected Countries */}
+              <div className="devicesKpiCard indigo">
+                <div className="kpiTop">
+                  <small>DETECTED COUNTRIES</small>
+                  <span className="kpiIcon">🌐</span>
+                </div>
+                <b className="kpiValue">{countryBreakdown(devices).length}</b>
+                <span className="kpiDesc">Global installation locations</span>
               </div>
-              <div>
-                <small>CURRENT VIEW</small>
-                <b>
+
+              {/* 3. Current Filter View */}
+              <div className="devicesKpiCard teal">
+                <div className="kpiTop">
+                  <small>CURRENT VIEW</small>
+                  <span className="kpiIcon">🎯</span>
+                </div>
+                <b className="kpiValue">
                   {deviceCountryFilter
-                    ? countryBreakdown(devices).find(
-                        (row) => row.countryCode === deviceCountryFilter,
-                      )?.count || 0
+                    ? countryBreakdown(devices).find((row) => row.countryCode === deviceCountryFilter)?.count || 0
                     : devices.length}
                 </b>
-                <span>
+                <span className="kpiDesc">
                   {deviceCountryFilter
-                    ? countryLabel(deviceCountryFilter)
-                    : "All devices"}
+                    ? getCountryInfo(deviceCountryFilter).name
+                    : "All devices across world"}
                 </span>
               </div>
+
+              {/* 4. Web Visits */}
+              <div className="devicesKpiCard blue">
+                <div className="kpiTop">
+                  <small>WEB VISITS</small>
+                  <span className="kpiIcon">↗</span>
+                </div>
+                <b className="kpiValue">
+                  {devices
+                    .filter(
+                      (d) =>
+                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        String(d.platform || "").toLowerCase() === "web",
+                    )
+                    .reduce((total, d) => total + Number(d.openCount || 0), 0)}
+                </b>
+                <span className="kpiDesc">Recorded website sessions</span>
+              </div>
+
+              {/* 5. Web Visitors */}
+              <div className="devicesKpiCard cyan">
+                <div className="kpiTop">
+                  <small>WEB VISITORS</small>
+                  <span className="kpiIcon">👥</span>
+                </div>
+                <b className="kpiValue">
+                  {
+                    devices.filter(
+                      (d) =>
+                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        String(d.platform || "").toLowerCase() === "web",
+                    ).length
+                  }
+                </b>
+                <span className="kpiDesc">Unique website devices</span>
+              </div>
+
+              {/* 6. App Installs */}
+              <div className="devicesKpiCard green">
+                <div className="kpiTop">
+                  <small>APP INSTALLS</small>
+                  <span className="kpiIcon">⬇</span>
+                </div>
+                <b className="kpiValue">
+                  {
+                    devices.filter(
+                      (d) =>
+                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        String(d.platform || "").toLowerCase() !== "web",
+                    ).length
+                  }
+                </b>
+                <span className="kpiDesc">Registered app installations</span>
+              </div>
+
+              {/* 7. App Visitors */}
+              <div className="devicesKpiCard amber">
+                <div className="kpiTop">
+                  <small>APP VISITORS</small>
+                  <span className="kpiIcon">⭐</span>
+                </div>
+                <b className="kpiValue">
+                  {
+                    devices.filter(
+                      (d) =>
+                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        String(d.platform || "").toLowerCase() !== "web" &&
+                        Number(d.openCount || 0) > 0,
+                    ).length
+                  }
+                </b>
+                <span className="kpiDesc">Unique active app devices</span>
+              </div>
+
+              {/* 8. App Visits */}
+              <div className="devicesKpiCard purple">
+                <div className="kpiTop">
+                  <small>APP VISITS</small>
+                  <span className="kpiIcon">🔄</span>
+                </div>
+                <b className="kpiValue">
+                  {devices
+                    .filter(
+                      (d) =>
+                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        String(d.platform || "").toLowerCase() !== "web",
+                    )
+                    .reduce((total, d) => total + Number(d.openCount || 0), 0)}
+                </b>
+                <span className="kpiDesc">Recorded app opens</span>
+              </div>
             </div>
+
+            {/* 3. Geographical Distribution */}
             <div className="deviceSectionHead">
               <div>
                 <small>INSTALLATION LOCATIONS</small>
-                <h3>Devices by country</h3>
-                <p>Select a country to filter the device registry.</p>
+                <h3>Devices by Country</h3>
+                <p>Select any country card to filter the device registry below.</p>
               </div>
-              <span>{countryBreakdown(devices).length} countries</span>
-            </div>
-            {countryBreakdown(devices).length ? (
-              <div className="countrySummary">
-                {countryBreakdown(devices).map((row) => (
+              <div className="sectionHeadBadges">
+                <span className="countBadge">{countryBreakdown(devices).length} countries</span>
+                {deviceCountryFilter && (
                   <button
                     type="button"
-                    key={row.countryCode}
-                    className={
-                      deviceCountryFilter === row.countryCode ? "active" : ""
-                    }
-                    onClick={() =>
-                      setDeviceCountryFilter(
-                        deviceCountryFilter === row.countryCode
-                          ? ""
-                          : row.countryCode,
-                      )
-                    }
+                    onClick={() => setDeviceCountryFilter("")}
+                    className="clearFilterBtn"
                   >
-                    <span>{countryLabel(row.countryCode)}</span>
-                    <b>{row.count}</b>
-                    <small>{row.count === 1 ? "device" : "devices"}</small>
+                    Clear Filter
                   </button>
-                ))}
+                )}
+              </div>
+            </div>
+
+            {countryBreakdown(devices).length ? (
+              <div className="countrySummaryGrid">
+                {countryBreakdown(devices).map((row) => {
+                  const info = getCountryInfo(row.countryCode);
+                  const total = devices.length;
+                  const percent = total > 0 ? (row.count / total) * 100 : 0;
+                  const isActive = deviceCountryFilter === row.countryCode;
+
+                  return (
+                    <button
+                      type="button"
+                      key={row.countryCode}
+                      className={`countryCard ${isActive ? "active" : ""}`}
+                      onClick={() =>
+                        setDeviceCountryFilter(
+                          deviceCountryFilter === row.countryCode ? "" : row.countryCode,
+                        )
+                      }
+                    >
+                      <div className="countryCardTop">
+                        <div className="countryCardBadgeGroup">
+                          <span className="countryIsoPill">{info.code}</span>
+                          <span className="countryNameTitle">{info.name}</span>
+                        </div>
+                        <b className="countryCardCount">{row.count}</b>
+                      </div>
+                      <div className="countryProgressTrack">
+                        <div
+                          className="countryProgressFill"
+                          style={{ width: `${Math.max(percent, 2)}%` }}
+                        />
+                      </div>
+                      <div className="countryCardBottom">
+                        <span>{percent.toFixed(1)}% of total</span>
+                        <small>{row.count === 1 ? "1 device" : `${row.count} devices`}</small>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             ) : (
               <div className="countryEmpty">
                 <span>◎</span>
                 <div>
                   <b>No device country data yet</b>
-                  <p>
-                    Country will appear after installations open the updated
-                    app.
-                  </p>
+                  <p>Country will appear after installations open the updated app.</p>
                 </div>
               </div>
             )}
+
+            {/* 4. Device Registry Table */}
             <div className="deviceSectionHead deviceRegistryHead">
               <div>
                 <small>DEVICE REGISTRY</small>
-                <h3>Installation details</h3>
-                <p>Login, location, platform and activity for every device.</p>
+                <h3>Installation Details & Activity</h3>
+                <p>Login status, platform, geolocation, and app activity for every device.</p>
               </div>
-              <span>
-                {devices.filter(
-                  (d) =>
-                    (!deviceCountryFilter ||
-                      d.countryCode === deviceCountryFilter) &&
-                    `${d.deviceId} ${d.user?.name || ""} ${d.user?.email || ""} ${countryLabel(d.countryCode)} ${d.city || ""} ${d.region || ""}`
-                      .toLowerCase()
-                      .includes(deviceSearch.toLowerCase()),
-                ).length}{" "}
-                results
-              </span>
+              <div className="sectionHeadBadges">
+                <span className="countBadge">
+                  {
+                    devices.filter(
+                      (d) =>
+                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        `${d.deviceId} ${d.user?.name || ""} ${d.user?.email || ""} ${countryLabel(d.countryCode)} ${d.city || ""} ${d.region || ""}`
+                          .toLowerCase()
+                          .includes(deviceSearch.toLowerCase()),
+                    ).length
+                  }{" "}
+                  results
+                </span>
+              </div>
             </div>
+
             <div className="tableWrap">
               <table>
                 <thead>
                   <tr>
                     <th>Device ID</th>
-                    <th>Login status</th>
+                    <th>Login Status</th>
                     <th>User</th>
-                    <th>Country</th>
+                    <th>Country & City</th>
                     <th>Platform</th>
-                    <th>App version</th>
-                    <th>App opens</th>
-                    <th>First seen</th>
-                    <th>Last seen</th>
+                    <th>App Version</th>
+                    <th>App Opens</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
                   </tr>
                 </thead>
                 <tbody>
                   {devices
                     .filter(
                       (d) =>
-                        (!deviceCountryFilter ||
-                          d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
                         `${d.deviceId} ${d.user?.name || ""} ${d.user?.email || ""} ${countryLabel(d.countryCode)} ${d.city || ""} ${d.region || ""}`
                           .toLowerCase()
                           .includes(deviceSearch.toLowerCase()),
                     )
-                    .map((d) => (
-                      <tr key={d.id}>
-                        <td>
-                          <code className="deviceId fullDeviceId">
-                            {d.deviceId}
-                          </code>
-                        </td>
-                        <td>
-                          <span
-                            className={d.user ? "statusSigned" : "statusGuest"}
-                          >
-                            {d.user ? "Logged in" : "Not logged in"}
-                          </span>
-                        </td>
-                        <td>
-                          {d.user ? (
-                            <div className="deviceUser">
-                              <b>{d.user.name || "No name"}</b>
-                              <small>{d.user.email}</small>
+                    .map((d) => {
+                      const cInfo = getCountryInfo(d.countryCode);
+                      const isWeb = String(d.platform || "").toLowerCase() === "web";
+                      const isAndroid = String(d.platform || "").toLowerCase().includes("android");
+                      const isCopied = copiedDeviceId === d.deviceId;
+
+                      return (
+                        <tr key={d.id}>
+                          <td>
+                            <div className="deviceIdCell">
+                              <code className="deviceId fullDeviceId">
+                                {d.deviceId}
+                              </code>
+                              <button
+                                type="button"
+                                className="copyDeviceBtn"
+                                title="Copy Device ID"
+                                onClick={() => {
+                                  if (navigator.clipboard?.writeText) {
+                                    navigator.clipboard.writeText(d.deviceId);
+                                    setCopiedDeviceId(d.deviceId);
+                                    setTimeout(() => setCopiedDeviceId(""), 1800);
+                                  }
+                                }}
+                              >
+                                {isCopied ? "✓" : "📋"}
+                              </button>
                             </div>
-                          ) : (
-                            <span className="muted">
-                              Anonymous installation
+                          </td>
+                          <td>
+                            <span
+                              className={`loginStatusPill ${d.user ? "loggedIn" : "guest"}`}
+                            >
+                              <span className="statusDot" />
+                              {d.user ? "Logged in" : "Guest"}
                             </span>
-                          )}
-                        </td>
-                        <td>
-                          <span
-                            className={
-                              d.countryCode
-                                ? "countryBadge"
-                                : "countryBadge unknown"
-                            }
-                          >
-                            {countryLabel(d.countryCode)}
-                          </span>
-                          {(d.city || d.region) && (
-                            <small className="rowDetail">
-                              {[d.city, d.region].filter(Boolean).join(", ")}
-                            </small>
-                          )}
-                          {d.latitude != null && d.longitude != null && (
-                            <small className="rowDetail">
-                              {Number(d.latitude).toFixed(4)},{" "}
-                              {Number(d.longitude).toFixed(4)}
-                            </small>
-                          )}
-                          {d.lastLocationAt && (
-                            <small className="rowDetail">
-                              Updated{" "}
-                              {new Date(d.lastLocationAt).toLocaleString()}
-                            </small>
-                          )}
-                        </td>
-                        <td>
-                          <span className="method">{d.platform}</span>
-                        </td>
-                        <td>{d.appVersion || "—"}</td>
-                        <td>{d.openCount}</td>
-                        <td>
-                          {d.firstSeenAt
-                            ? new Date(d.firstSeenAt).toLocaleString()
-                            : "Unknown"}
-                        </td>
-                        <td>
-                          {d.lastSeenAt
-                            ? new Date(d.lastSeenAt).toLocaleString()
-                            : "Unknown"}
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td>
+                            {d.user ? (
+                              <div className="deviceUser">
+                                <b>{d.user.name || "User"}</b>
+                                <small>{d.user.email}</small>
+                              </div>
+                            ) : (
+                              <span className="mutedGuest">
+                                Anonymous Installation
+                              </span>
+                            )}
+                          </td>
+                          <td>
+                            <div className="deviceLocationGroup">
+                              <div className="deviceCountryBadge">
+                                <span className="deviceIsoPill">{cInfo.code}</span>
+                                <span className="deviceCountryName">{cInfo.name}</span>
+                              </div>
+                              {(d.city || d.region) && (
+                                <small className="deviceCityDetail">
+                                  {[d.city, d.region].filter(Boolean).join(", ")}
+                                </small>
+                              )}
+                              {d.latitude != null && d.longitude != null && (
+                                <small className="deviceCoordsDetail">
+                                  {Number(d.latitude).toFixed(3)}°, {Number(d.longitude).toFixed(3)}°
+                                </small>
+                              )}
+                            </div>
+                          </td>
+                          <td>
+                            <span
+                              className={`platformTag ${
+                                isWeb ? "web" : isAndroid ? "android" : "ios"
+                              }`}
+                            >
+                              {isWeb ? "🌐 Web" : isAndroid ? "🤖 Android" : "🍎 iOS"}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="versionTag">{d.appVersion || "Web App"}</span>
+                          </td>
+                          <td>
+                            <b className="openCountBadge">{d.openCount || 0}</b>
+                          </td>
+                          <td>
+                            <span className="timeText">
+                              {d.firstSeenAt
+                                ? new Date(d.firstSeenAt).toLocaleDateString(undefined, {
+                                    month: "short",
+                                    day: "numeric",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : "—"}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="timeText">
+                              {d.lastSeenAt
+                                ? new Date(d.lastSeenAt).toLocaleDateString(undefined, {
+                                    month: "short",
+                                    day: "numeric",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : "—"}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                 </tbody>
               </table>
               {devices.length === 0 && (
@@ -3672,8 +3842,7 @@ export default function Home() {
             <form onSubmit={changeAdminPassword}>
               <label>
                 Current password
-                <input
-                  type="password"
+                <PasswordInput
                   autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
@@ -3682,8 +3851,7 @@ export default function Home() {
               </label>
               <label>
                 New password
-                <input
-                  type="password"
+                <PasswordInput
                   autoComplete="new-password"
                   minLength={8}
                   value={changePassword}
@@ -3693,8 +3861,7 @@ export default function Home() {
               </label>
               <label>
                 Confirm new password
-                <input
-                  type="password"
+                <PasswordInput
                   autoComplete="new-password"
                   minLength={8}
                   value={confirmPassword}
@@ -4004,6 +4171,11 @@ export default function Home() {
                   />{" "}
                   Publish in mobile app
                 </label>
+              </div>
+              <div className="bookFormActions bookFormBottomActions">
+                <button type="button" onClick={() => setBookPreviewOpen(true)}>Preview</button>
+                <button type="button" className="clearFormButton" disabled={loading || pdfLoading || coverLoading} onClick={clearBookForm}>Clear form</button>
+                <button type="submit" disabled={loading || pdfLoading || coverLoading}>{loading ? "Saving..." : "Save Book"}</button>
               </div>
             </form>
             <section className="usersPanel bookListPanel">
@@ -4358,7 +4530,7 @@ export default function Home() {
                               <b>{book.title}</b>
                               <strong>{book.category || "Books"}</strong>
                               {book.description ? (
-                                <p>{book.description}</p>
+                                <p>{bookDescriptionSummary(book.description)}</p>
                               ) : null}
                               <p>
                                 {book.author || "Unknown author"} ·{" "}

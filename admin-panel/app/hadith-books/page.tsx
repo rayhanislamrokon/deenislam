@@ -422,7 +422,11 @@ export default function HadithBooksPage() {
               </button>
             )}
           </div>
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving || uploading}>
+              {saving ? "Saving..." : "Save Book Card"}
+            </button></div>
+</form>
         <section className="panel preview">
           <small>LIVE CARD PREVIEW</small>
           <article>

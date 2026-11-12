@@ -474,7 +474,11 @@ export default function SahabaAdmin() {
               Cancel editing
             </button>
           )}
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving || uploading}>
+              {saving ? "Saving..." : "Save Biography"}
+            </button></div>
+</form>
         <section className="panel library">
           <div className="libraryHead">
             <div>

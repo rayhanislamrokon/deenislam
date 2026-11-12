@@ -138,7 +138,12 @@ function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
         }
         const response = await fetch("http://127.0.0.1:" + port + item.path, {
             method: "DELETE",
-            headers: { "x-deletion-approval": internalSecret },
+            headers: {
+              "x-deletion-approval": internalSecret,
+              "Content-Type": "application/json",
+              Authorization: req.get("authorization"),
+            },
+            body: JSON.stringify(item.requestBody || {}),
           }),
           body = await response
             .json()
@@ -180,7 +185,7 @@ function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
     if (req.get("x-deletion-approval") === internalSecret) return next();
     const user = actor(req);
     if (!user) return next();
-    if (["super_admin", "admin"].includes(user.adminRole)) return next();
+    if (user.adminRole === "super_admin") return next();
     try {
       const existing = await getRequests().findOne({
         path: req.originalUrl,
@@ -199,6 +204,7 @@ function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
           requestedBy: user.email || user.sub || "Moderator",
           requestedByRole: user.adminRole || "moderator",
           reason: String(req.body?.reason || "").slice(0, 500),
+          requestBody: req.body || {},
           status: "pending",
           createdAt: now,
         };

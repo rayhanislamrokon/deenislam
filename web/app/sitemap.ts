@@ -1,39 +1,19 @@
 import type { MetadataRoute } from "next";
-
-const routes = [
-  "",
-  "/quran",
-  "/hadith",
-  "/islamic-books",
-  "/prayer-times",
-  "/qibla-direction",
-  "/islamic-ai",
-  "/daily-prayer",
-  "/masala",
-  "/nearby-mosques",
-  "/ramadan",
-  "/islamic-calendar",
-  "/knowledge",
-  "/community",
-  "/tafsir",
-  "/zakat",
-  "/islamic-lifestyle",
-  "/prophets",
-  "/sahaba",
-  "/islamic-history",
-  "/tasbih",
-  "/duas-and-amol",
-  "/about-us",
-  "/help-center",
-  "/contact",
-  "/privacy-policy",
-  "/terms-and-conditions",
-];
+import { INDEXABLE_SLUGS, SITE_URL } from "./seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.map((route, index) => ({
-    url: `https://deenislam.app${route}`,
-    changeFrequency: index === 0 ? "daily" : "weekly",
-    priority: index === 0 ? 1 : 0.8,
-  }));
+  const slugs = Array.from(INDEXABLE_SLUGS);
+
+  return slugs.map((slug) => {
+    const isHome = slug === "home";
+    const route = isHome ? "" : `/${slug}`;
+    const isHighPriority = isHome || slug === "quran" || slug === "hadith" || slug === "blogs";
+
+    return {
+      url: `${SITE_URL}${route}`,
+      lastModified: new Date(),
+      changeFrequency: isHome || slug === "blogs" ? "daily" : "weekly",
+      priority: isHome ? 1.0 : isHighPriority ? 0.9 : 0.8,
+    };
+  });
 }

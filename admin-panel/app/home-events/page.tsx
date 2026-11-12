@@ -288,7 +288,11 @@ export default function HomeEventsAdmin() {
               Cancel editing
             </button>
           )}
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving || uploading}>
+              {saving ? "Saving..." : form.id ? "Update Card" : "Add Card"}
+            </button></div>
+</form>
         <section className="panel library">
           <div className="head">
             <div>

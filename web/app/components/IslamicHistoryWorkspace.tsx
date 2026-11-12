@@ -420,7 +420,7 @@ export function IslamicHistoryWorkspace({
         <article>
           <h2>Historical context</h2>
           <div
-            className='history-content'
+            className='history-content deen-rich-content'
             dangerouslySetInnerHTML={{
               __html: pages[selectedPage] || selected.summary,
             }}

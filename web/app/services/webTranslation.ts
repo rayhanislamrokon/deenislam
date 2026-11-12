@@ -74,8 +74,8 @@ async function loadBundledTranslationPack(
   try {
     // The native app is the canonical source for all 195 language packs.
     // Load it lazily so it does not increase the initial page payload.
-    const module = await import("../data/uiTranslations.json");
-    const packs = (module.default ?? module) as BundledTranslationPacks;
+    const translationModule = await import("../data/uiTranslations.json");
+    const packs = (translationModule.default ?? translationModule) as BundledTranslationPacks;
     return packs[language] ?? packs[language.split("-")[0]] ?? {};
   } catch {
     return {};

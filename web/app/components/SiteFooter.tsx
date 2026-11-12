@@ -12,7 +12,6 @@ import {
   LibraryBig,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   Settings,
   ShieldCheck,
@@ -72,7 +71,7 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
     }
   };
   return (
-    <footer className='site-footer footer-live' role='contentinfo'>
+    <footer className='site-footer footer-live footer-responsive' role='contentinfo'>
       <img
         className='site-footer-original'
         src='/images/deen-islam-footer-background.png?v=blank-clear'
@@ -86,55 +85,33 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
             <strong>Deen Islam</strong>
           </button>
           <p>
-            <strong>Deen Islam</strong> is a complete Islamic lifestyle app
-            designed to help Muslims stay connected with Islam in their everyday
-            lives. The app brings essential Islamic knowledge, worship tools,
-            and daily guidance together in one simple, clean, modern, and
+            <strong>Deen Islam</strong> is a complete Islamic lifestyle app designed to help Muslims
+            stay connected with Islam in their everyday lives. The app brings essential Islamic
+            knowledge, worship tools, and daily guidance together in one simple, clean, modern, and
             user-friendly platform.
           </p>
           <p>
-            Users can read and listen to the <strong>Holy Quran</strong>,
-            explore{" "}
-            <strong>
-              Hadith, Tafsir, Fiqh, Aqidah, Seerah, Islamic history, and Islamic
-              books
-            </strong>
-            , check accurate daily prayer times, find the{" "}
-            <strong>Qibla direction</strong>, use a digital{" "}
-            <strong>Tasbih</strong>, and follow daily Islamic tasks and
-            activities to build better habits.
+            Users can read and listen to the <strong>Holy Quran</strong>, explore <strong>Hadith, Tafsir, Fiqh, Aqidah, Seerah, Islamic history, and Islamic books</strong>, check accurate daily prayer times, find the <strong>Qibla direction</strong>, use a digital <strong>Tasbih</strong>, and follow daily Islamic tasks and activities to build better habits.
           </p>
           <p>
-            Deen Islam also provides{" "}
-            <strong>
-              Daily Ayah, Hadith of the Day, prayer reminders, Hijri date
-              information, Ramadan Sehri and Iftar times, Islamic events, and
-              useful reminders
-            </strong>{" "}
-            for daily life.
+            Deen Islam also provides <strong>Daily Ayah, Hadith of the Day</strong>, prayer reminders,
+            Hijri date information, Ramadan Sehri and Iftar times, Islamic events, and useful reminders for daily life.
           </p>
           <p>
-            With easy navigation and a beautiful modern design, Deen Islam makes
-            Islamic learning and daily practice easier. It aims to become a
-            trusted digital companion for Muslims who want to increase their
-            knowledge, improve their worship, build good Islamic habits, and
-            stay connected with their faith anytime and anywhere.
+            With easy navigation and a beautiful modern design, Deen Islam makes Islamic learning and daily practice easier. It aims to become a trusted digital companion for Muslims who want to increase their knowledge, improve their worship, build good Islamic habits, and stay connected with their faith anytime and anywhere.
           </p>
-          <nav className='footer-socials'>
+          <nav className='footer-socials' aria-label='Follow Deen Islam'>
             <a href='https://facebook.com' target='_blank' rel='noreferrer' aria-label='Facebook'>
-              f
+              <svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M14 22v-9h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5A24 24 0 0 0 15 1c-3 0-5 1.8-5 5v3H7v4h3v9h4Z' /></svg>
             </a>
             <a href='https://instagram.com' target='_blank' rel='noreferrer' aria-label='Instagram'>
-              ◎
+              <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' aria-hidden='true'><rect x='3' y='3' width='18' height='18' rx='5' /><circle cx='12' cy='12' r='4' /><circle cx='17.5' cy='6.5' r='1' fill='currentColor' stroke='none' /></svg>
             </a>
             <a href='https://youtube.com' target='_blank' rel='noreferrer' aria-label='YouTube'>
-              ▶
+              <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' aria-hidden='true'><rect x='2' y='5' width='20' height='14' rx='4' /><path d='m10 9 6 3-6 3Z' fill='currentColor' stroke='none' /></svg>
             </a>
             <a href='https://x.com' target='_blank' rel='noreferrer' aria-label='X'>
-              X
-            </a>
-            <a href='https://whatsapp.com' target='_blank' rel='noreferrer' aria-label='WhatsApp'>
-              <MessageCircle />
+              <svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l8.2-9.4L.8 2h6.5l4.5 6.8L18.9 2ZM17.8 20h1.7L6.3 4H4.5l13.3 16Z' /></svg>
             </a>
           </nav>
         </section>
@@ -207,6 +184,10 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
                 {submitting ? "Subscribing..." : "Subscribe →"}
               </button>
             </form>
+          </div>
+          <div className='footer-support-hours'>
+            <span>⚡ <strong>24/7 Global Support:</strong> info@deenislam.com</span>
+            <span>📖 <strong>Authentic &amp; Verified:</strong> Al-Quran &amp; Sahih Hadith</span>
           </div>
         </section>
       </div>

@@ -338,7 +338,13 @@ export default function NotificationsAdmin() {
               </p>
             </div>
           </div>
-        </form>
+        <div className="adminBottomSaveActions"><button type="submit" disabled={sending || uploading}>
+              {sending
+                ? "Sending..."
+                : devices
+                  ? "Send notification"
+                  : "Publish in app"}
+            </button></div></form>
         <section className="history">
           <div className="head">
             <div>

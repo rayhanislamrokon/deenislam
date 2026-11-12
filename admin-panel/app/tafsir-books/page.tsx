@@ -289,7 +289,15 @@ export default function TafsirBooksPage() {
               Cancel editing
             </button>
           )}
-        </form>
+        
+<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+              {saving
+                ? "Saving..."
+                : form.id || form._id
+                  ? "Update Book"
+                  : "Add Book"}
+            </button></div>
+</form>
         <section className="panel">
           <div className="libraryHead">
             <div>

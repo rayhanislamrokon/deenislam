@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Lora } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "../../shared/rich-content.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const lora = Lora({ variable: "--font-serif", subsets: ["latin"] });

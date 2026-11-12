@@ -1,0 +1,134 @@
+        .deen-rich-content {
+          outline: none;
+          color: #263f34;
+          font:
+            16px/1.75 Arial,
+            sans-serif;
+          overflow-wrap: anywhere;
+        }
+        .deen-rich-content p {
+          margin: 8px 0 13px;
+        }
+        .deen-rich-content h1,
+        .deen-rich-content h2,
+        .deen-rich-content h3,
+        .deen-rich-content h4 {
+          color: inherit;
+          line-height: 1.3;
+          margin: 22px 0 10px;
+        }
+        .deen-rich-content h1 {
+          font-size: 32px; font-weight: 700;
+        }
+        .deen-rich-content h2 {
+          font-size: 27px; font-weight: 700;
+        }
+        .deen-rich-content h3 {
+          font-size: 21px; font-weight: 700;
+        }
+        .deen-rich-content h4 {
+          font-size: 17px; font-weight: 700;
+        }
+        .deen-rich-content strong {
+          font-weight: 800;
+          color: #173d2e;
+        }
+        .deen-rich-content em {
+          font-style: italic;
+        }
+        .deen-rich-content ul,
+        .deen-rich-content ol {
+          display: block !important;
+          padding-left: 30px;
+          margin: 12px 0;
+        }
+        .deen-rich-content ul {
+          list-style: disc outside !important;
+        }
+        .deen-rich-content ol {
+          list-style: decimal outside !important;
+        }
+        .deen-rich-content li {
+          display: list-item !important;
+          margin: 6px 0;
+          padding-left: 4px;
+        }
+        .deen-rich-content li::marker {
+          color: #087a4d;
+          font-weight: 800;
+        }
+        .deen-rich-content blockquote {
+          margin: 18px 0;
+          padding: 16px 19px;
+          border: 1px solid #ead99b;
+          border-left: 5px solid #d0ad45;
+          border-radius: 13px;
+          background: #fff8df;
+          color: #5c5132;
+        }
+        .deen-rich-content blockquote[data-tone="green"] {
+          border-color: #bfe5ce;
+          border-left-color: #27a36a;
+          background: #eaf8ef;
+          color: #28533d;
+        }
+        .deen-rich-content blockquote[data-tone="blue"] {
+          border-color: #c5dcf1;
+          border-left-color: #4285c5;
+          background: #edf6ff;
+          color: #294b68;
+        }
+        .deen-rich-content blockquote[data-tone="rose"],
+        .deen-rich-content blockquote[data-tone="red"] {
+          border-color: #f0cbd1;
+          border-left-color: #ce6b78;
+          background: #fff0f2;
+          color: #684047;
+        }
+        .deen-rich-content span[data-selection-style] {
+          color: inherit;
+          font-weight: 800;
+          line-height: 1.3;
+        }
+        .deen-rich-content span[data-selection-style="heading1"] {
+          font-size: 2em;
+        }
+        .deen-rich-content span[data-selection-style="heading2"] {
+          font-size: 1.65em;
+        }
+        .deen-rich-content span[data-selection-style="heading3"] {
+          font-size: 1.35em;
+        }
+        .deen-rich-content span[data-selection-style="heading4"] {
+          font-size: 1.12em;
+        }
+        .deen-rich-content span[data-inline-quote] {
+          padding: 2px 5px;
+          border-radius: 5px;
+          background: #fff8df;
+          color: #5c5132;
+        }
+        .deen-rich-content a {
+          color: #087a4d;
+          text-decoration: underline;
+          font-weight: 700;
+        }
+        .deen-rich-content img {
+          display: block;
+          max-width: 100%;
+          height: auto;
+          margin: 18px auto;
+          border-radius: 14px;
+        }
+/* Higher specificity protects saved formatting from page-level typography. */
+.deen-rich-content.deen-rich-content { font-family:Arial,sans-serif; font-size:16px; line-height:1.75; color:#263f34; }
+.deen-rich-content.deen-rich-content h1,
+.deen-rich-content.deen-rich-content h2,
+.deen-rich-content.deen-rich-content h3,
+.deen-rich-content.deen-rich-content h4 { font-family:Arial,sans-serif; font-weight:700; color:inherit; line-height:1.3; margin:22px 0 10px; }
+.deen-rich-content.deen-rich-content h1 { font-size:32px; }
+.deen-rich-content.deen-rich-content h2 { font-size:27px; }
+.deen-rich-content.deen-rich-content h3 { font-size:21px; }
+.deen-rich-content.deen-rich-content h4 { font-size:17px; }
+.deen-rich-content.deen-rich-content p { margin:8px 0 13px; }
+.deen-rich-content.deen-rich-content li { margin:6px 0; }
