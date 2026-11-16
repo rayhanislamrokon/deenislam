@@ -503,10 +503,16 @@ export default function BlogsAdminPage() {
       const res = await fetch(url, {
         method,
         headers: authHeaders(),
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, _pendingRequestId: (form as any)._pendingRequestId, _pendingRevision: (form as any)._pendingRevision }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to save blog post.");
+      if (data.data?.status === 'pending') {
+        setForm(prev => ({ ...prev, ...data.data.draft }));
+        setMessage(data.message);
+        await load();
+        return;
+      }
 
       setMessage(
         language === "en"

@@ -2,6 +2,9 @@
   "name": "deen-islam-platform",
   "private": true,
   "scripts": {
+    "desktop": "npm --prefix desktop start",
+    "desktop:dist": "npm --prefix desktop run dist",
+    "check:desktop": "npm --prefix desktop run check",
     "start": "npm --prefix app start",
     "app": "npm --prefix app start",
     "app:android": "npm --prefix app run android",

@@ -7,24 +7,45 @@ import PasswordInput from "./components/PasswordInput";
 import { createPortal } from "react-dom";
 import BookPageBuilder from "./books/BookPageBuilder";
 const bookDescriptionSummary = (value: string) => {
-  const text = String(value || '')
-    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, '')
-    .replace(/<\/(p|div|h[1-6]|li|blockquote)>|<br\s*\/?\s*>/gi, ' ')
-    .replace(/<[^>]*>/g, ' ');
-  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (entity, code: string) => {
-    const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-    if (code[0] !== '#') return named[code.toLowerCase()] || entity;
-    const number = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
-    return number > 0 && number <= 0x10ffff ? String.fromCodePoint(number) : entity;
-  }).replace(/\s+/g, ' ').trim();
+  const text = String(value || "")
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<\/(p|div|h[1-6]|li|blockquote)>|<br\s*\/?\s*>/gi, " ")
+    .replace(/<[^>]*>/g, " ");
+  return text
+    .replace(
+      /&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,
+      (entity, code: string) => {
+        const named: Record<string, string> = {
+          amp: "&",
+          lt: "<",
+          gt: ">",
+          quot: '"',
+          apos: "'",
+          nbsp: " ",
+        };
+        if (code[0] !== "#") return named[code.toLowerCase()] || entity;
+        const number =
+          code[1].toLowerCase() === "x"
+            ? parseInt(code.slice(2), 16)
+            : Number(code.slice(1));
+        return number > 0 && number <= 0x10ffff
+          ? String.fromCodePoint(number)
+          : entity;
+      },
+    )
+    .replace(/\s+/g, " ")
+    .trim();
 };
 import MasalaAdmin from "./masala/page";
-import RichTextEditor, { commitRichTextUploads } from "./islamic-lifestyle/RichTextEditor";
+import RichTextEditor, {
+  commitRichTextUploads,
+} from "./islamic-lifestyle/RichTextEditor";
 import BookPdfUploader from "./books/BookPdfUploader";
 import { deleteManagedImage, uploadImageToS3 } from "./lib/imageUpload";
 import VisitorAnalyticsSummary from "./components/VisitorAnalyticsSummary";
 import ContentEngagementSummary from "./components/ContentEngagementSummary";
 import PermissionAwareOverview from "./components/PermissionAwareOverview";
+import { hasPermission, tokenPermissions } from "./lib/adminPermissions";
 const baseSettings = {
   appName: "DeenIslam",
   announcement: "",
@@ -101,7 +122,9 @@ const getCountryInfo = (code: string) => {
   const upper = code.toUpperCase();
   if (COUNTRY_MAP[upper]) return { code: upper, name: COUNTRY_MAP[upper] };
   try {
-    const name = new (Intl as any).DisplayNames(["en"], { type: "region" }).of(upper);
+    const name = new (Intl as any).DisplayNames(["en"], { type: "region" }).of(
+      upper,
+    );
     if (name) return { code: upper, name };
   } catch {}
   return { code: upper, name: upper };
@@ -126,95 +149,95 @@ function NavIcon({ name }: { name: string }) {
   const paths: Record<string, any> = {
     overview: (
       <>
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
+        <rect x='3' y='3' width='7' height='7' rx='1' />
+        <rect x='14' y='3' width='7' height='7' rx='1' />
+        <rect x='3' y='14' width='7' height='7' rx='1' />
+        <rect x='14' y='14' width='7' height='7' rx='1' />
       </>
     ),
     users: (
       <>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        <path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' />
+        <circle cx='9' cy='7' r='4' />
+        <path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' />
       </>
     ),
     team: (
       <>
-        <path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z" />
-        <path d="M9 12l2 2 4-4" />
+        <path d='M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z' />
+        <path d='M9 12l2 2 4-4' />
       </>
     ),
     device: (
       <>
-        <rect x="5" y="2" width="14" height="20" rx="2" />
-        <path d="M9 18h6" />
+        <rect x='5' y='2' width='14' height='20' rx='2' />
+        <path d='M9 18h6' />
       </>
     ),
     ads: (
       <>
-        <path d="m3 11 18-5v12L3 14v-3Z" />
-        <path d="M11.6 16.1 13 21H7l-1.4-6" />
+        <path d='m3 11 18-5v12L3 14v-3Z' />
+        <path d='M11.6 16.1 13 21H7l-1.4-6' />
       </>
     ),
     books: (
       <>
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+        <path d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20' />
+        <path d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z' />
       </>
     ),
     library: (
       <>
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5Z" />
-        <path d="M8 6h8M8 10h6" />
+        <path d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20' />
+        <path d='M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5Z' />
+        <path d='M8 6h8M8 10h6' />
       </>
     ),
     lifestyle: (
       <>
-        <path d="M12 22c4-3 7-7 7-12a7 7 0 0 0-14 0c0 5 3 9 7 12Z" />
-        <path d="M8.5 10.5 11 13l4.5-5" />
+        <path d='M12 22c4-3 7-7 7-12a7 7 0 0 0-14 0c0 5 3 9 7 12Z' />
+        <path d='M8.5 10.5 11 13l4.5-5' />
       </>
     ),
     prophets: (
       <>
-        <path d="M12 3a6 6 0 0 0-6 6c0 5-2 7-2 7h16s-2-2-2-7a6 6 0 0 0-6-6Z" />
-        <path d="M10 20h4" />
+        <path d='M12 3a6 6 0 0 0-6 6c0 5-2 7-2 7h16s-2-2-2-7a6 6 0 0 0-6-6Z' />
+        <path d='M10 20h4' />
       </>
     ),
     quran: (
       <>
-        <path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H11v18H6.5A3.5 3.5 0 0 0 3 23V5.5ZM21 5.5A3.5 3.5 0 0 0 17.5 2H13v18h4.5a3.5 3.5 0 0 1 3.5 3V5.5Z" />
+        <path d='M3 5.5A3.5 3.5 0 0 1 6.5 2H11v18H6.5A3.5 3.5 0 0 0 3 23V5.5ZM21 5.5A3.5 3.5 0 0 0 17.5 2H13v18h4.5a3.5 3.5 0 0 1 3.5 3V5.5Z' />
       </>
     ),
     hadith: (
       <>
-        <path d="M6 2h12v20H6z" />
-        <path d="M9 6h6M9 10h6M9 14h4" />
+        <path d='M6 2h12v20H6z' />
+        <path d='M9 6h6M9 10h6M9 14h4' />
       </>
     ),
     duas: (
       <>
-        <path d="M7 11V5a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v8c0 5-3 9-8 9s-8-4-8-9v-2a2 2 0 0 1 4 0Z" />
+        <path d='M7 11V5a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v8c0 5-3 9-8 9s-8-4-8-9v-2a2 2 0 0 1 4 0Z' />
       </>
     ),
     security: (
       <>
-        <rect x="3" y="11" width="18" height="10" rx="2" />
-        <path d="M7 11V7a5 5 0 0 1 10 0v4M12 15v2" />
+        <rect x='3' y='11' width='18' height='10' rx='2' />
+        <path d='M7 11V7a5 5 0 0 1 10 0v4M12 15v2' />
       </>
     ),
   };
   return (
     <svg
-      className="navIcon"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      className='navIcon'
+      viewBox='0 0 24 24'
+      aria-hidden='true'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='1.8'
+      strokeLinecap='round'
+      strokeLinejoin='round'
     >
       {paths[name]}
     </svg>
@@ -224,10 +247,14 @@ function AnalyticsBars({
   data,
   first,
   second,
+  firstColor = "#059669",
+  secondColor = "#6366f1",
 }: {
   data: any[];
   first: string;
   second?: string;
+  firstColor?: string;
+  secondColor?: string;
 }) {
   const max = Math.max(
     1,
@@ -237,35 +264,55 @@ function AnalyticsBars({
     ]),
   );
   return (
-    <div className="analyticsScroll">
+    <div className='analyticsScroll'>
       <div
-        className="analyticsBars"
-        style={{ minWidth: Math.max(560, data.length * 18) }}
-        role="img"
+        className='analyticsBars'
+        style={{ minWidth: Math.max(560, data.length * 22) }}
+        role='img'
         aria-label={`${first}${second ? ` and ${second}` : ""} for the last ${data.length} days`}
       >
-        {data.map((item) => (
-          <div
-            className="barDay"
-            key={item.date}
-            title={`${item.date}: ${first} ${item[first] || 0}${second ? `, ${second} ${item[second] || 0}` : ""}`}
-          >
-            <div className="barPair">
-              <i
-                style={{
-                  height: `${Math.max(2, (Number(item[first] || 0) / max) * 100)}%`,
-                }}
-              />
-              <i
-                className="secondBar"
-                style={{
-                  height: `${Math.max(2, (Number(item[second || first] || 0) / max) * 100)}%`,
-                }}
-              />
+        {data.map((item) => {
+          const val1 = Number(item[first] || 0);
+          const val2 = second ? Number(item[second] || 0) : 0;
+          const h1 = Math.max(3, (val1 / max) * 100);
+          const h2 = Math.max(3, (val2 / max) * 100);
+
+          return (
+            <div
+              className='barDay group'
+              key={item.date}
+            >
+              {/* Tooltip on hover */}
+              <div className='barTooltip opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none'>
+                <span className='font-bold'>{item.date}</span>
+                <span>{first}: {val1}</span>
+                {second && <span>{second}: {val2}</span>}
+              </div>
+
+              <div className='barPair'>
+                <i
+                  className='barPillPrimary'
+                  style={{
+                    height: `${h1}%`,
+                    backgroundColor: firstColor,
+                  }}
+                />
+                {second && (
+                  <i
+                    className='barPillSecondary'
+                    style={{
+                      height: `${h2}%`,
+                      backgroundColor: secondColor,
+                    }}
+                  />
+                )}
+              </div>
+              <small className='group-hover:text-gray-900 group-hover:font-bold transition-colors'>
+                {item.date.slice(5)}
+              </small>
             </div>
-            <small>{item.date.slice(5)}</small>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -452,7 +499,20 @@ export default function Home() {
         : null,
     );
   }, [view]);
+  const canOverview = hasPermission(tokenPermissions(token), "dashboard.view");
+  useEffect(() => {
+    const refresh = () => setToken(sessionStorage.getItem("deenislam_admin_token") || "");
+    window.addEventListener("deenislam-admin-session", refresh);
+    return () => window.removeEventListener("deenislam-admin-session", refresh);
+  }, []);
   async function openSession(sessionToken: string) {
+    const sessionResponse = await fetch(api.replace(/\/$/, "") + "/api/admin/session", {
+      headers: { Authorization: "Bearer " + sessionToken }, cache: "no-store",
+    });
+    const sessionBody = await sessionResponse.json();
+    if (!sessionResponse.ok) throw Error(sessionBody.message);
+    sessionToken = sessionBody.data.token;
+    sessionStorage.setItem("deenislam_admin_token", sessionToken);
     try {
       const payload = JSON.parse(
         atob(sessionToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
@@ -470,14 +530,16 @@ export default function Home() {
         headers: { Authorization: "Bearer " + sessionToken },
       }),
       j = await r.json();
-    if (!r.ok) throw Error(j.message);
+    if (!r.ok && r.status !== 403) throw Error(j.message);
     setToken(sessionToken);
+    if (r.ok) {
     setStats(j.data.stats);
     setData({
       ...baseSettings,
       ...j.data.settings,
       features: { ...baseSettings.features, ...j.data.settings.features },
     });
+    }
     const [
       usersResponse,
       devicesResponse,
@@ -768,6 +830,7 @@ export default function Home() {
         ),
         j = await r.json();
       if (!r.ok) throw Error(j.message);
+      if (j.data?.status === 'pending') { setMessage(j.message); return; }
       setMembers((items) =>
         items.map((item) =>
           item.id === user.id
@@ -871,6 +934,7 @@ export default function Home() {
         ),
         j = await r.json();
       if (!r.ok) throw Error(j.message);
+      if (j.data?.status === 'pending') { setMessage(j.message); return; }
       setMembers((items) =>
         items.map((item) =>
           item.id === user.id ? { ...item, ...j.data } : item,
@@ -919,7 +983,12 @@ export default function Home() {
     );
   }
   async function removePdf() {
-    if (!window.confirm("Remove this PDF? Its extracted page data and uploaded page images will be permanently removed.")) return;
+    if (
+      !window.confirm(
+        "Remove this PDF? Its extracted page data and uploaded page images will be permanently removed.",
+      )
+    )
+      return;
     setPdfLoading(true);
     setBookMessage("Removing PDF data and uploaded page images...");
     try {
@@ -1058,7 +1127,7 @@ export default function Home() {
               extraction: {
                 ...bookForm.extraction,
                 copyright: bookForm.copyright || "",
-              pendingMedia: false,
+                pendingMedia: false,
               },
             }),
           },
@@ -1066,6 +1135,18 @@ export default function Home() {
         j = await r.json();
       if (!r.ok) throw Error(j.message);
       commitRichTextUploads();
+      if (j.data?.status === 'pending') {
+        const draft = j.data.draft;
+        if (draft) {
+          setBookForm((current: any) => ({ ...current, ...draft }));
+          setLibrary((items) => {
+            const found = items.some(item => item.slug === draft.slug || item._pendingRequestId === j.data.requestId);
+            return found ? items.map(item => item.slug === draft.slug || item._pendingRequestId === j.data.requestId ? { ...item, ...draft } : item) : [draft, ...items];
+          });
+        }
+        setBookMessage(j.message);
+        return;
+      }
       setLibrary((items) =>
         bookForm.slug
           ? items.map((item) => (item.slug === bookForm.slug ? j.data : item))
@@ -1077,25 +1158,7 @@ export default function Home() {
           books: current.books + 1,
           published: current.published + (j.data.published ? 1 : 0),
         }));
-      setBookForm({
-        slug: "",
-        title: "",
-        author: "",
-        category: "Books",
-        language: "English",
-        languageCode: "en",
-        description: "",
-        copyright: "",
-        license: "Public domain",
-        sourceUrl: "",
-        coverImageUrl: "",
-        coverImageKey: "",
-        content: "",
-        pages: [],
-        extraction: {},
-        publicDomain: true,
-        published: true,
-      });
+      setBookForm((current: any) => ({ ...current, ...j.data }));
       setBookMessage(j.message);
     } catch (e: any) {
       setBookMessage(e.message || "Unable to add book");
@@ -1249,7 +1312,7 @@ export default function Home() {
           : "books",
       );
       setPreviewPage(0);
-      setBookMessage("Editing " + j.data.title);
+      setBookMessage(j.data._pendingRequestId ? "Editing your latest pending draft. Save again to update the same approval request." : "Editing " + j.data.title);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e: any) {
       setBookMessage(e.message || "Unable to load book");
@@ -1347,17 +1410,17 @@ export default function Home() {
           : book.category !== "PDF Books" && !book.extraction?.sourceFile),
     ),
     visibleLibrary = bookLibraryItems.filter(
-    (book: any) =>
-      (!bookLibraryLanguage || book.languageCode === bookLibraryLanguage) &&
-      (!bookLibraryStatus ||
-        (bookLibraryStatus === "published"
-          ? book.published !== false
-          : book.published === false)) &&
-      (!bookLibrarySearch ||
-        `${book.title} ${book.author || ""} ${book.category || ""} ${book.language || ""}`
-          .toLowerCase()
-          .includes(bookLibrarySearch.toLowerCase())),
-  );
+      (book: any) =>
+        (!bookLibraryLanguage || book.languageCode === bookLibraryLanguage) &&
+        (!bookLibraryStatus ||
+          (bookLibraryStatus === "published"
+            ? book.published !== false
+            : book.published === false)) &&
+        (!bookLibrarySearch ||
+          `${book.title} ${book.author || ""} ${book.category || ""} ${book.language || ""}`
+            .toLowerCase()
+            .includes(bookLibrarySearch.toLowerCase())),
+    );
   const bookTextLength = bookForm.content.trim().length,
     bookMessageIsError =
       /unable|failed|error|required|not found|could not|at least|select (?:a|one)|cannot/i.test(
@@ -1370,11 +1433,11 @@ export default function Home() {
         ? 100
         : bookTextLength
           ? Math.min(90, 35 + Math.round((bookTextLength / 20) * 55))
-        : bookForm.title
-          ? 35
-          : bookForm.coverImageUrl
-            ? 20
-            : 0),
+          : bookForm.title
+            ? 35
+            : bookForm.coverImageUrl
+              ? 20
+              : 0),
     previewParts = bookForm.pages?.length
       ? bookForm.pages
       : [
@@ -1428,14 +1491,14 @@ export default function Home() {
         body: JSON.stringify(data),
       }),
       j = await r.json();
-    setMessage(r.ok ? "All changes saved" : j.message);
+    setMessage(r.ok ? (j.data?.status === 'pending' ? j.message : "All changes saved") : j.message);
     setLoading(false);
   }
   if (restoring)
     return (
-      <main className="loginPage">
-        <section className="loginCard">
-          <div className="loginBrand">
+      <main className='loginPage'>
+        <section className='loginCard'>
+          <div className='loginBrand'>
             <i>DI</i>
             <div>
               <b>DeenIslam</b>
@@ -1447,16 +1510,16 @@ export default function Home() {
     );
   if (!connected)
     return (
-      <main className="loginPage">
-        <section className="loginCard">
-          <div className="loginBrand">
+      <main className='loginPage'>
+        <section className='loginCard'>
+          <div className='loginBrand'>
             <i>DI</i>
             <div>
               <b>DeenIslam</b>
               <small>Admin Console</small>
             </div>
           </div>
-          <div className="loginCopy">
+          <div className='loginCopy'>
             <span>SECURE ACCESS</span>
             <h1>
               {recovery === "login"
@@ -1482,7 +1545,7 @@ export default function Home() {
               <label>
                 Email address
                 <input
-                  type="email"
+                  type='email'
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -1496,13 +1559,13 @@ export default function Home() {
                   required
                 />
               </label>
-              {message && <p className="error">{message}</p>}
+              {message && <p className='error'>{message}</p>}
               <button disabled={loading}>
                 {loading ? "Signing in..." : "Open dashboard"}
               </button>
               <button
-                type="button"
-                className="textButton"
+                type='button'
+                className='textButton'
                 onClick={() => {
                   setMessage("");
                   setRecovery("request");
@@ -1516,19 +1579,19 @@ export default function Home() {
               <label>
                 Admin email
                 <input
-                  type="email"
+                  type='email'
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </label>
-              {message && <p className="error">{message}</p>}
+              {message && <p className='error'>{message}</p>}
               <button disabled={loading}>
                 {loading ? "Sending..." : "Send reset code"}
               </button>
               <button
-                type="button"
-                className="textButton"
+                type='button'
+                className='textButton'
                 onClick={() => {
                   setMessage("");
                   setRecovery("login");
@@ -1542,8 +1605,8 @@ export default function Home() {
               <label>
                 6-digit verification code
                 <input
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
+                  inputMode='numeric'
+                  autoComplete='one-time-code'
                   value={code}
                   onChange={(e) =>
                     setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
@@ -1568,15 +1631,15 @@ export default function Home() {
               >
                 Expires in 00:{String(otpSeconds).padStart(2, "0")}
               </p>
-              {message && <p className="error">{message}</p>}
+              {message && <p className='error'>{message}</p>}
               <button
                 disabled={loading || code.length !== 6 || otpSeconds <= 0}
               >
                 {loading ? "Verifying..." : "Verify OTP"}
               </button>
               <button
-                type="button"
-                className="textButton"
+                type='button'
+                className='textButton'
                 disabled={loading || otpSeconds > 0}
                 onClick={() =>
                   void requestReset({ preventDefault: () => {} } as FormEvent)
@@ -1587,8 +1650,8 @@ export default function Home() {
                   : "Resend OTP"}
               </button>
               <button
-                type="button"
-                className="textButton"
+                type='button'
+                className='textButton'
                 onClick={() => {
                   setMessage("");
                   setRecovery("request");
@@ -1608,13 +1671,13 @@ export default function Home() {
                   required
                 />
               </label>
-              {message && <p className="error">{message}</p>}
+              {message && <p className='error'>{message}</p>}
               <button disabled={loading}>
                 {loading ? "Changing..." : "Change password"}
               </button>
               <button
-                type="button"
-                className="textButton"
+                type='button'
+                className='textButton'
                 onClick={() => {
                   setMessage("");
                   setRecovery("login");
@@ -1624,117 +1687,125 @@ export default function Home() {
               </button>
             </form>
           )}
-          <small className="privacy">Reset codes expire after 1 minute.</small>
+          <small className='privacy'>Reset codes expire after 1 minute.</small>
         </section>
       </main>
     );
   return (
-    <div className="shell">
+    <div className='shell'>
       <button
-        type="button"
-        className="mobileNavToggle"
-        aria-label="Open admin navigation"
+        type='button'
+        className='mobileNavToggle'
+        aria-label='Open admin navigation'
         aria-expanded={mobileNavOpen}
         onClick={() => setMobileNavOpen(true)}
       >
-        <span aria-hidden="true">☰</span>
+        <span aria-hidden='true'>☰</span>
         <b>Menu</b>
       </button>
       <button
-        type="button"
+        type='button'
         className={
           mobileNavOpen ? "mobileNavBackdrop open" : "mobileNavBackdrop"
         }
-        aria-label="Close admin navigation"
+        aria-label='Close admin navigation'
         onClick={() => setMobileNavOpen(false)}
       />
       <aside className={mobileNavOpen ? "mobileNavOpen" : ""}>
-        <div className="brand">
+        <div className='brand'>
           <i>DI</i>
           <div>
             <b>DeenIslam</b>
             <small>Admin Console</small>
           </div>
           <button
-            type="button"
-            className="mobileNavClose"
-            aria-label="Close admin navigation"
+            type='button'
+            className='mobileNavClose'
+            aria-label='Close admin navigation'
             onClick={() => setMobileNavOpen(false)}
           >
             ×
           </button>
         </div>
-        <p className="menuLabel">WORKSPACE</p>
+        <p className='menuLabel'>WORKSPACE</p>
         <nav onClick={() => setMobileNavOpen(false)}>
           <button
             className={view === "overview" ? "active" : ""}
             onClick={() => setView("overview")}
           >
-            <NavIcon name="overview" />
+            <NavIcon name='overview' />
             <span>Overview</span>
           </button>
           <button
             className={view === "users" ? "active" : ""}
             onClick={() => setView("users")}
           >
-            <NavIcon name="users" />
+            <NavIcon name='users' />
             <span>Users</span>
           </button>
           <button
             className={view === "premium" ? "active" : ""}
             onClick={() => setView("premium")}
           >
-            <NavIcon name="security" />
+            <NavIcon name='security' />
             <span>Grant Premium</span>
           </button>
           <button
             className={view === "premium-packages" ? "active" : ""}
             onClick={() => setView("premium-packages")}
           >
-            <NavIcon name="books" />
+            <NavIcon name='books' />
             <span>Premium Packages</span>
           </button>
           <button
             className={view === "team" ? "active" : ""}
             onClick={() => setView("team")}
           >
-            <NavIcon name="team" />
+            <NavIcon name='team' />
             <span>Add Team Member</span>
           </button>
           <button
             className={view === "access-control" ? "active" : ""}
             onClick={() => setView("access-control")}
           >
-            <NavIcon name="security" />
+            <NavIcon name='security' />
             <span>Access Control</span>
           </button>
-          {adminRole === "super_admin" && <button className={view === "content-requests" ? "active" : ""} onClick={() => setView("content-requests")}><NavIcon name="security" /><span>Add & Edit Requests</span></button>}
+          {adminRole === "super_admin" && (
+            <button
+              className={view === "content-requests" ? "active" : ""}
+              onClick={() => setView("content-requests")}
+            >
+              <NavIcon name='security' />
+              <span>Add & Edit Requests</span>
+            </button>
+          )}
           <button
             className={view === "deletion-requests" ? "active" : ""}
             onClick={() => setView("deletion-requests")}
           >
-            <NavIcon name="security" />
+            <NavIcon name='security' />
             <span>Content Deletion Requests</span>
           </button>
           <button
             className={view === "user-deletion-requests" ? "active" : ""}
             onClick={() => setView("user-deletion-requests")}
           >
-            <NavIcon name="users" />
+            <NavIcon name='users' />
             <span>User Deletion Requests</span>
           </button>
           <button
             className={view === "activity-log" ? "active" : ""}
             onClick={() => setView("activity-log")}
           >
-            <NavIcon name="ads" />
+            <NavIcon name='ads' />
             <span>Admin Activity Log</span>
           </button>
           <button
             className={view === "devices" ? "active" : ""}
             onClick={() => setView("devices")}
           >
-            <NavIcon name="device" />
+            <NavIcon name='device' />
             <span>Device IDs</span>
           </button>
           <button
@@ -1744,130 +1815,130 @@ export default function Home() {
               void loadAdHistory();
             }}
           >
-            <NavIcon name="ads" />
+            <NavIcon name='ads' />
             <span>Ad History</span>
           </button>
           <button
             className={view === "ad-rewards" ? "active" : ""}
             onClick={() => setView("ad-rewards")}
           >
-            <NavIcon name="ads" />
+            <NavIcon name='ads' />
             <span>Ad Rewards Analytics</span>
           </button>
           <button
             className={view === "ad-revenue" ? "active" : ""}
             onClick={() => setView("ad-revenue")}
           >
-            <NavIcon name="ads" />
+            <NavIcon name='ads' />
             <span>Ad Revenue</span>
           </button>
           <button
             className={view === "billing-history" ? "active" : ""}
             onClick={() => setView("billing-history")}
           >
-            <NavIcon name="books" />
+            <NavIcon name='books' />
             <span>Billing History</span>
           </button>
           <button
             className={view === "books" ? "active" : ""}
             onClick={() => setView("books")}
           >
-            <NavIcon name="books" />
+            <NavIcon name='books' />
             <span>Books Manager</span>
           </button>
           <button
             className={view === "book-library" ? "active" : ""}
             onClick={() => setView("book-library")}
           >
-            <NavIcon name="library" />
+            <NavIcon name='library' />
             <span>PDF Books Manager</span>
           </button>
           <button
             className={view === "lifestyle" ? "active" : ""}
             onClick={() => setView("lifestyle")}
           >
-            <NavIcon name="lifestyle" />
+            <NavIcon name='lifestyle' />
             <span>Lifestyle Categories</span>
           </button>
           <button
             className={view === "prophets" ? "active" : ""}
             onClick={() => setView("prophets")}
           >
-            <NavIcon name="prophets" />
+            <NavIcon name='prophets' />
             <span>Prophets Content</span>
           </button>
           <button
             className={view === "islamic-history" ? "active" : ""}
             onClick={() => setView("islamic-history")}
           >
-            <NavIcon name="library" />
+            <NavIcon name='library' />
             <span>Islamic History</span>
           </button>
           <button
             className={view === "sahaba" ? "active" : ""}
             onClick={() => setView("sahaba")}
           >
-            <NavIcon name="users" />
+            <NavIcon name='users' />
             <span>Sahaba Content</span>
           </button>
           <button
             className={view === "quran" ? "active" : ""}
             onClick={() => setView("quran")}
           >
-            <NavIcon name="quran" />
+            <NavIcon name='quran' />
             <span>Quran Content</span>
           </button>
           <button
             className={view === "tafsir" ? "active" : ""}
             onClick={() => setView("tafsir")}
           >
-            <NavIcon name="quran" />
+            <NavIcon name='quran' />
             <span>Tafsir Content</span>
           </button>
           <button
             className={view === "tafsir-books" ? "active" : ""}
             onClick={() => setView("tafsir-books")}
           >
-            <NavIcon name="books" />
+            <NavIcon name='books' />
             <span>Tafsir Books</span>
           </button>
           <button
             className={view === "hadith" ? "active" : ""}
             onClick={() => setView("hadith")}
           >
-            <NavIcon name="hadith" />
+            <NavIcon name='hadith' />
             <span>Hadith Content</span>
           </button>
           <button
             className={view === "hadith-books" ? "active" : ""}
             onClick={() => setView("hadith-books")}
           >
-            <NavIcon name="books" />
+            <NavIcon name='books' />
             <span>Hadith Books</span>
           </button>
           <button
-            data-home-events-nav="true"
-            data-permission="notifications.manage"
+            data-home-events-nav='true'
+            data-permission='notifications.manage'
             className={view === "home-events" ? "active" : ""}
             onClick={() => setView("home-events")}
           >
-            <NavIcon name="ads" />
+            <NavIcon name='ads' />
             <span>Home Event Slider</span>
           </button>
           <button
-            data-daily-featured-nav="true"
-            data-permission="notifications.manage"
+            data-daily-featured-nav='true'
+            data-permission='notifications.manage'
             className={view === "daily-featured-content" ? "active" : ""}
             onClick={() => setView("daily-featured-content")}
           >
-            <NavIcon name="quran" />
+            <NavIcon name='quran' />
             <span>Daily Ayah &amp; Hadith</span>
           </button>
           <button
             className={view === "duas" ? "active" : ""}
             onClick={() => setView("duas")}
           >
-            <NavIcon name="duas" />
+            <NavIcon name='duas' />
             <span>Duas Content</span>
           </button>
           <button
@@ -1877,73 +1948,78 @@ export default function Home() {
               setBookForm((current: any) => ({ ...current, category: "Amol" }));
             }}
           >
-            <NavIcon name="lifestyle" />
+            <NavIcon name='lifestyle' />
             <span>Amol Content</span>
           </button>
           <button
             className={view === "daily-prayer" ? "active" : ""}
             onClick={() => setView("daily-prayer")}
           >
-            <NavIcon name="duas" />
+            <NavIcon name='duas' />
             <span>Daily Prayer Control</span>
           </button>
           <button
             className={view === "about-content" ? "active" : ""}
             onClick={() => setView("about-content")}
           >
-            <NavIcon name="library" />
+            <NavIcon name='library' />
             <span>About Page</span>
           </button>
           <button
             className={view === "privacy-content" ? "active" : ""}
             onClick={() => setView("privacy-content")}
           >
-            <NavIcon name="security" />
+            <NavIcon name='security' />
             <span>Privacy Policy</span>
           </button>
           <button
             data-terms-content-nav
-            data-permission="privacy.manage"
+            data-permission='privacy.manage'
             className={view === "terms-content" ? "active" : ""}
             onClick={() => setView("terms-content")}
           >
-            <NavIcon name="security" />
+            <NavIcon name='security' />
             <span>Terms &amp; Conditions</span>
           </button>
           <button
             data-help-content-nav
-            data-permission="privacy.manage"
+            data-permission='privacy.manage'
             className={view === "help-content" ? "active" : ""}
             onClick={() => setView("help-content")}
           >
-            <NavIcon name="library" />
+            <NavIcon name='library' />
             <span>Help Center</span>
           </button>
           <button
             className={view === "notifications" ? "active" : ""}
             onClick={() => setView("notifications")}
           >
-            <NavIcon name="ads" />
+            <NavIcon name='ads' />
             <span>Push Notifications</span>
           </button>
           <button
-            data-permission="newsletter.manage"
+            data-permission='newsletter.manage'
             className={view === "newsletter" ? "active" : ""}
             onClick={() => setView("newsletter")}
           >
-            <NavIcon name="ads" />
+            <NavIcon name='ads' />
             <span>Newsletter</span>
           </button>
           <button
-            data-permission="blogs.manage"
+            data-permission='blogs.manage'
             className={view === "blogs" ? "active" : ""}
             onClick={() => setView("blogs")}
           >
-            <NavIcon name="library" />
+            <NavIcon name='library' />
             <span>Blogs &amp; Articles</span>
           </button>
-          <button data-permission="masala.manage" className={view === "masala" ? "active" : ""} onClick={() => setView("masala")}>
-            <NavIcon name="library" /><span>Masala</span>
+          <button
+            data-permission='masala.manage'
+            className={view === "masala" ? "active" : ""}
+            onClick={() => setView("masala")}
+          >
+            <NavIcon name='library' />
+            <span>Masala</span>
           </button>
           <button
             className={view === "security" ? "active" : ""}
@@ -1952,12 +2028,12 @@ export default function Home() {
               setChangeMessage("");
             }}
           >
-            <NavIcon name="security" />
+            <NavIcon name='security' />
             <span>Change Password</span>
           </button>
         </nav>
         <button
-          className="logout"
+          className='logout'
           onClick={() => {
             sessionStorage.removeItem("deenislam_admin_token");
             sessionStorage.removeItem("deenislam_admin_email");
@@ -1970,27 +2046,89 @@ export default function Home() {
           ↪ Sign out
         </button>
       </aside>
-      <main className="dashboard">
-        <header style={view === "masala" ? { background: "linear-gradient(135deg, #064b32, #088154)", color: "#fff", padding: "27px 32px", borderRadius: 22, marginBottom: 20 } : undefined}>
-          <div>
-            <p className="eyebrow" style={view === "masala" ? { color: "#e9cc7a" } : undefined}>OVERVIEW</p>
-            <h1>Dashboard</h1>
-            <p style={view === "masala" ? { color: "#dfeee5" } : undefined}>Manage your app, content and availability.</p>
-          </div>
-          <div className="adminState" style={view === "masala" ? { color: "#173d2e" } : undefined}>
-            <i>●</i>
-            <span>
-              <b>{email}</b>
-              <small>
-                {adminRole === "super_admin"
-                  ? "Super Admin"
-                  : adminRole === "moderator"
-                    ? "Moderator"
-                    : "Administrator"}
-              </small>
-            </span>
-          </div>
-        </header>
+      <main className='dashboard'>
+        {view === "overview" ? (
+          <header className='overviewExecutiveHero'>
+            <div className='overviewHeroContent'>
+              <div className='overviewHeroBadge'>
+                <span className='overviewStar'>★</span>
+                <span>DEEN ISLAM EXECUTIVE CONSOLE</span>
+                <span className='overviewLivePill'>Live System</span>
+              </div>
+              <h1 className='overviewHeroTitle'>
+                Executive Overview &amp; Analytics
+              </h1>
+              <p className='overviewHeroSubtitle'>
+                Real-time audience monitoring, app installations, reader
+                engagement, and platform control.
+              </p>
+            </div>
+            <div className='overviewHeroAdminPill'>
+              <div className='overviewAdminAvatar'>
+                <span>{(email || "AD").slice(0, 2).toUpperCase()}</span>
+                <i className='overviewStatusDot' />
+              </div>
+              <div className='overviewAdminInfo'>
+                <b>{email || "admin@deenislam.app"}</b>
+                <div className='overviewRoleRow'>
+                  <span className='overviewRoleBadge'>
+                    {adminRole === "super_admin"
+                      ? "Super Admin"
+                      : adminRole === "moderator"
+                        ? "Moderator"
+                        : "Administrator"}
+                  </span>
+                  <small className='overviewSynced'>
+                    ● All services synced
+                  </small>
+                </div>
+              </div>
+            </div>
+          </header>
+        ) : (
+          <header
+            style={
+              view === "masala"
+                ? {
+                    background: "linear-gradient(135deg, #064b32, #088154)",
+                    color: "#fff",
+                    padding: "27px 32px",
+                    borderRadius: 22,
+                    marginBottom: 20,
+                  }
+                : undefined
+            }
+          >
+            <div>
+              <p
+                className='eyebrow'
+                style={view === "masala" ? { color: "#e9cc7a" } : undefined}
+              >
+                OVERVIEW
+              </p>
+              <h1>Dashboard</h1>
+              <p style={view === "masala" ? { color: "#dfeee5" } : undefined}>
+                Manage your app, content and availability.
+              </p>
+            </div>
+            <div
+              className='adminState'
+              style={view === "masala" ? { color: "#173d2e" } : undefined}
+            >
+              <i>●</i>
+              <span>
+                <b>{email}</b>
+                <small>
+                  {adminRole === "super_admin"
+                    ? "Super Admin"
+                    : adminRole === "moderator"
+                      ? "Moderator"
+                      : "Administrator"}
+                </small>
+              </span>
+            </div>
+          </header>
+        )}
         {view === "access-control" && (
           <section
             style={{
@@ -2002,8 +2140,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Access Control"
-              src="/access-control"
+              title='Access Control'
+              src='/access-control'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2019,8 +2157,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Admin Activity Log"
-              src="/activity-log"
+              title='Admin Activity Log'
+              src='/activity-log'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2036,8 +2174,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Ad Rewards Analytics"
-              src="/ad-rewards"
+              title='Ad Rewards Analytics'
+              src='/ad-rewards'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2053,8 +2191,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Ad Revenue"
-              src="/ad-revenue"
+              title='Ad Revenue'
+              src='/ad-revenue'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2070,13 +2208,27 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Billing History"
-              src="/billing-history"
+              title='Billing History'
+              src='/billing-history'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
         )}
-        {view === "content-requests" && <section style={{height:"calc(100vh - 125px)",overflow:"hidden",borderRadius:18}}><iframe title="Add and Edit Requests" src="/content-requests" style={{width:"100%",height:"100%",border:0}} /></section>}
+        {view === "content-requests" && (
+          <section
+            style={{
+              height: "calc(100vh - 125px)",
+              overflow: "hidden",
+              borderRadius: 18,
+            }}
+          >
+            <iframe
+              title='Add and Edit Requests'
+              src='/content-requests'
+              style={{ width: "100%", height: "100%", border: 0 }}
+            />
+          </section>
+        )}
         {view === "deletion-requests" && (
           <section
             style={{
@@ -2088,8 +2240,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Deletion Requests"
-              src="/deletion-requests"
+              title='Deletion Requests'
+              src='/deletion-requests'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2105,8 +2257,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="User Deletion Requests"
-              src="/user-deletion-requests"
+              title='User Deletion Requests'
+              src='/user-deletion-requests'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2122,8 +2274,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Team and Permissions"
-              src="/team"
+              title='Team and Permissions'
+              src='/team'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2139,8 +2291,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Islamic Lifestyle Content Manager"
-              src="/islamic-lifestyle"
+              title='Islamic Lifestyle Content Manager'
+              src='/islamic-lifestyle'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2156,8 +2308,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Prophets Content Manager"
-              src="/prophets"
+              title='Prophets Content Manager'
+              src='/prophets'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2173,8 +2325,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Islamic History Manager"
-              src="/islamic-history"
+              title='Islamic History Manager'
+              src='/islamic-history'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2190,8 +2342,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Sahaba Content Manager"
-              src="/sahaba"
+              title='Sahaba Content Manager'
+              src='/sahaba'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2207,8 +2359,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Quran Content Manager"
-              src="/quran"
+              title='Quran Content Manager'
+              src='/quran'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2224,8 +2376,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Tafsir Content Manager"
-              src="/tafsir"
+              title='Tafsir Content Manager'
+              src='/tafsir'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2241,8 +2393,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Tafsir Books Manager"
-              src="/tafsir-books"
+              title='Tafsir Books Manager'
+              src='/tafsir-books'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2258,8 +2410,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Hadith Content Manager"
-              src="/hadith"
+              title='Hadith Content Manager'
+              src='/hadith'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2275,8 +2427,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Hadith Books Manager"
-              src="/hadith-books"
+              title='Hadith Books Manager'
+              src='/hadith-books'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2292,8 +2444,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Home Event Slider Manager"
-              src="/home-events"
+              title='Home Event Slider Manager'
+              src='/home-events'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2309,8 +2461,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Daily Ayah and Hadith Manager"
-              src="/daily-featured-content"
+              title='Daily Ayah and Hadith Manager'
+              src='/daily-featured-content'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2327,8 +2479,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Duas Content Manager"
-              src="/duas"
+              title='Duas Content Manager'
+              src='/duas'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2344,8 +2496,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Daily Prayer Content Manager"
-              src="/daily-prayer"
+              title='Daily Prayer Content Manager'
+              src='/daily-prayer'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2361,8 +2513,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="About Page Content Manager"
-              src="/about-content"
+              title='About Page Content Manager'
+              src='/about-content'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2378,8 +2530,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Privacy Policy Content Manager"
-              src="/privacy-content"
+              title='Privacy Policy Content Manager'
+              src='/privacy-content'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2395,8 +2547,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Terms & Conditions Content Manager"
-              src="/terms-content"
+              title='Terms & Conditions Content Manager'
+              src='/terms-content'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2412,8 +2564,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Help Center Content Manager"
-              src="/help-content"
+              title='Help Center Content Manager'
+              src='/help-content'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2429,8 +2581,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Push Notifications Manager"
-              src="/notifications"
+              title='Push Notifications Manager'
+              src='/notifications'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2446,15 +2598,13 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Newsletter Subscribers"
-              src="/newsletter?embedded=1"
+              title='Newsletter Subscribers'
+              src='/newsletter?embedded=1'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
         )}
-        {view === "masala" && (
-          <MasalaAdmin inline />
-        )}
+        {view === "masala" && <MasalaAdmin inline />}
         {view === "blogs" && (
           <section
             style={{
@@ -2466,8 +2616,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Blogs & Articles Manager"
-              src="/blogs?embedded=1"
+              title='Blogs & Articles Manager'
+              src='/blogs?embedded=1'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2483,8 +2633,8 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Amol Content Manager"
-              src="/amol"
+              title='Amol Content Manager'
+              src='/amol'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
@@ -2500,34 +2650,34 @@ export default function Home() {
             }}
           >
             <iframe
-              title="Premium Package Manager"
-              src="/premium-packages"
+              title='Premium Package Manager'
+              src='/premium-packages'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
         )}
         {view === "premium" && (
-          <section className="usersPanel">
-            <div className="usersHead">
+          <section className='usersPanel'>
+            <div className='usersHead'>
               <div>
-                <span className="eyebrow">COMPLIMENTARY ACCESS</span>
+                <span className='eyebrow'>COMPLIMENTARY ACCESS</span>
                 <h2>Grant Premium</h2>
                 <p>
                   Give selected users free Premium access without payment, or
                   revoke it instantly.
                 </p>
               </div>
-              <label className="userSearchField">
+              <label className='userSearchField'>
                 <span>Find a user</span>
                 <input
-                  aria-label="Search users for Premium"
-                  placeholder="Search name or email"
+                  aria-label='Search users for Premium'
+                  placeholder='Search name or email'
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                 />
               </label>
             </div>
-            <div className="userOverview">
+            <div className='userOverview'>
               <div>
                 <small>REGISTERED USERS</small>
                 <b>{members.length}</b>
@@ -2585,7 +2735,7 @@ export default function Home() {
                     <div
                       style={{ display: "flex", alignItems: "center", gap: 12 }}
                     >
-                      <span className="avatar">
+                      <span className='avatar'>
                         {(u.name || u.email || "?").charAt(0).toUpperCase()}
                       </span>
                       <div style={{ minWidth: 0, flex: 1 }}>
@@ -2629,7 +2779,7 @@ export default function Home() {
                       </p>
                     )}
                     <button
-                      type="button"
+                      type='button'
                       className={u.premiumActive ? "unbanButton" : ""}
                       disabled={userAction === u.id}
                       onClick={() => void updateComplimentaryPremium(u)}
@@ -2645,184 +2795,350 @@ export default function Home() {
                 ))}
             </div>
             {members.length === 0 && (
-              <p className="empty">No registered users yet.</p>
+              <p className='empty'>No registered users yet.</p>
             )}
           </section>
         )}
-        {view === "overview" && (
-          <>
-            <section className="stats" id="overview">
-              {[
-                ["Total users", stats.users, "All registered users"],
-                ["Joined today", stats.joinedToday, "New users today"],
-                [
-                  "Total installs",
-                  analytics.totals.installs,
-                  "Unique app installations",
-                ],
-                ["App opens", analytics.totals.opens, "Recorded app activity"],
-              ].map(([a, b, c]) => (
-                <article key={a}>
-                  <div>
-                    <small>{a}</small>
-                    <strong>{b}</strong>
-                    <p>{c}</p>
+        {view === "overview" && canOverview && (
+          <div className='overviewSecondaryAnalytics mt-8 pt-6 border-t border-gray-200/80'>
+            {/* 1. 4 KPI STATS CARDS (Microsoft Clarity Grid) */}
+            <div className='flex items-center justify-between mb-3.5'>
+              <div>
+                <span className='text-[10px] font-black tracking-wider text-emerald-800 uppercase'>Platform Reach &amp; Activity</span>
+                <h3 className='text-lg font-extrabold text-gray-900'>App Installations &amp; User Engagement</h3>
+              </div>
+              <span className='text-xs font-semibold text-gray-500 hidden sm:inline-block'>Real-time aggregated telemetry</span>
+            </div>
+
+            <section className='clarityKpiGrid mb-5' id='overview'>
+              {/* Card 1: Total Users */}
+              <div className='clarityKpiCard group'>
+                <div className='clarityKpiHead'>
+                  <div className='clarityKpiLabel'>
+                    <span className='p-1 rounded-lg bg-indigo-50 text-indigo-600 mr-1.5 text-xs'>👥</span>
+                    <span>Total users</span>
                   </div>
-                  <span>↗</span>
-                </article>
-              ))}
+                  <span className='text-xs font-bold text-gray-400 group-hover:text-indigo-600 transition'>↗</span>
+                </div>
+                <div className='clarityKpiValue text-indigo-950'>{stats.users.toLocaleString()}</div>
+                <div className='clarityKpiSub'>All registered users</div>
+              </div>
+
+              {/* Card 2: Joined Today */}
+              <div className='clarityKpiCard group'>
+                <div className='clarityKpiHead'>
+                  <div className='clarityKpiLabel'>
+                    <span className='p-1 rounded-lg bg-emerald-50 text-emerald-600 mr-1.5 text-xs'>✨</span>
+                    <span>Joined today</span>
+                  </div>
+                  <span className='text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800'>+Today</span>
+                </div>
+                <div className='clarityKpiValue text-emerald-950'>{stats.joinedToday.toLocaleString()}</div>
+                <div className='clarityKpiSub'>New registrations today</div>
+              </div>
+
+              {/* Card 3: Total Installs */}
+              <div className='clarityKpiCard group'>
+                <div className='clarityKpiHead'>
+                  <div className='clarityKpiLabel'>
+                    <span className='p-1 rounded-lg bg-sky-50 text-sky-600 mr-1.5 text-xs'>📲</span>
+                    <span>Total installs</span>
+                  </div>
+                  <span className='text-xs font-bold text-gray-400 group-hover:text-sky-600 transition'>↗</span>
+                </div>
+                <div className='clarityKpiValue text-sky-950'>{analytics.totals.installs.toLocaleString()}</div>
+                <div className='clarityKpiSub'>Unique app installations</div>
+              </div>
+
+              {/* Card 4: App Opens */}
+              <div className='clarityKpiCard group'>
+                <div className='clarityKpiHead'>
+                  <div className='clarityKpiLabel'>
+                    <span className='p-1 rounded-lg bg-purple-50 text-purple-600 mr-1.5 text-xs'>⚡</span>
+                    <span>App opens</span>
+                  </div>
+                  <span className='livePulseDot' />
+                </div>
+                <div className='clarityKpiValue text-purple-950'>{analytics.totals.opens.toLocaleString()}</div>
+                <div className='clarityKpiSub'>Recorded app activity</div>
+              </div>
             </section>
+
+            {/* 2. DATE RANGE FILTER TOOLBAR */}
             <form
-              className="analyticsFilter"
+              className='clarityToolbar mb-5'
               onSubmit={(e) => {
                 e.preventDefault();
                 void loadAnalyticsRange();
               }}
             >
-              <div className="filterTitle">
-                <b>Analytics date range</b>
-                <small>
+              <div className='flex items-center gap-2'>
+                <span className='text-xs font-bold text-gray-800 flex items-center gap-1.5'>
+                  <span>📅</span>
+                  <span>Analytics date range:</span>
+                </span>
+                <span className='text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200'>
                   {analytics.range
                     ? `${analytics.range.days} days selected`
                     : "Choose any period"}
-                </small>
+                </span>
               </div>
-              <label>
-                From
-                <input
-                  type="date"
-                  value={analyticsFrom}
-                  max={analyticsTo}
-                  onChange={(e) => setAnalyticsFrom(e.target.value)}
-                  required
-                />
-              </label>
-              <label>
-                To
-                <input
-                  type="date"
-                  value={analyticsTo}
-                  min={analyticsFrom}
-                  max={dateValue()}
-                  onChange={(e) => setAnalyticsTo(e.target.value)}
-                  required
-                />
-              </label>
-              <div className="presetButtons">
-                <button type="button" onClick={() => analyticsPreset(7)}>
-                  7D
-                </button>
-                <button type="button" onClick={() => analyticsPreset(30)}>
-                  30D
-                </button>
-                <button type="button" onClick={() => analyticsPreset(90)}>
-                  90D
-                </button>
+
+              <div className='clarityFilterControls'>
+                <div className='flex items-center gap-2 flex-wrap'>
+                  <label className='flex items-center gap-1 text-[11px] font-semibold text-gray-600'>
+                    <span>From</span>
+                    <input
+                      type='date'
+                      className='h-8 px-2.5 rounded-lg border border-gray-300 text-xs bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20'
+                      value={analyticsFrom}
+                      max={analyticsTo}
+                      onChange={(e) => setAnalyticsFrom(e.target.value)}
+                      required
+                    />
+                  </label>
+                  <label className='flex items-center gap-1 text-[11px] font-semibold text-gray-600'>
+                    <span>To</span>
+                    <input
+                      type='date'
+                      className='h-8 px-2.5 rounded-lg border border-gray-300 text-xs bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20'
+                      value={analyticsTo}
+                      min={analyticsFrom}
+                      max={dateValue()}
+                      onChange={(e) => setAnalyticsTo(e.target.value)}
+                      required
+                    />
+                  </label>
+                </div>
+
+                <div className='clarityDatePills'>
+                  <button type='button' onClick={() => analyticsPreset(7)}>
+                    7D
+                  </button>
+                  <button type='button' onClick={() => analyticsPreset(30)}>
+                    30D
+                  </button>
+                  <button type='button' onClick={() => analyticsPreset(90)}>
+                    90D
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => void loadAnalyticsRange("", "", true)}
+                  >
+                    All Time
+                  </button>
+                </div>
+
                 <button
-                  type="button"
-                  onClick={() => void loadAnalyticsRange("", "", true)}
+                  type='submit'
+                  className='inline-flex items-center gap-1.5 px-4 h-8 rounded-lg bg-[#06513f] text-white text-xs font-bold hover:bg-emerald-800 shadow-sm transition'
+                  disabled={analyticsLoading}
                 >
-                  All Time
+                  {analyticsLoading ? (
+                    <>
+                      <span className='animate-spin text-xs'>⏳</span>
+                      <span>Loading...</span>
+                    </>
+                  ) : (
+                    <span>Apply Filter</span>
+                  )}
                 </button>
               </div>
-              <button className="applyFilter" disabled={analyticsLoading}>
-                {analyticsLoading ? "Loading..." : "Apply Filter"}
-              </button>
             </form>
-            <section className="analyticsGrid">
-              <article className="analyticsCard">
-                <div className="chartHead">
-                  <div>
-                    <span>ACQUISITION</span>
-                    <h3>New installs & joined users</h3>
+
+            {/* 3. 4 ANALYTICS CHART CARDS (Microsoft Clarity Style) */}
+            <section className='grid grid-cols-1 lg:grid-cols-2 gap-5'>
+              {/* Card 1: Acquisition */}
+              <article className='clarityCard'>
+                <div className='clarityCardHeaderSimple'>
+                  <div className='clarityCardTitleGroup'>
+                    <span className='clarityCardGrip'>:::</span>
+                    <div>
+                      <span className='block text-[10px] font-black tracking-wider text-emerald-800 uppercase'>ACQUISITION</span>
+                      <b className='text-sm text-gray-900'>New installs &amp; joined users</b>
+                    </div>
                   </div>
-                  <div className="chartLegend">
-                    <i /> Installs <i className="legendTwo" /> Joined
+                  <div className='clarityCardHeaderActions'>
+                    <div className='flex items-center gap-3 text-xs font-semibold text-gray-600'>
+                      <span className='flex items-center gap-1.5'>
+                        <span className='w-2.5 h-2.5 rounded-full bg-[#059669]' />
+                        <span>Installs</span>
+                      </span>
+                      <span className='flex items-center gap-1.5'>
+                        <span className='w-2.5 h-2.5 rounded-full bg-[#6366f1]' />
+                        <span>Joined</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <AnalyticsBars
-                  data={analytics.daily}
-                  first="installs"
-                  second="joins"
-                />
+                <div className='clarityCardBody'>
+                  <AnalyticsBars
+                    data={analytics.daily}
+                    first='installs'
+                    second='joins'
+                    firstColor='#059669'
+                    secondColor='#6366f1'
+                  />
+                </div>
               </article>
-              <article className="analyticsCard">
-                <div className="chartHead">
-                  <div>
-                    <span>ENGAGEMENT</span>
-                    <h3>App opens & signed-in activity</h3>
+
+              {/* Card 2: Engagement */}
+              <article className='clarityCard'>
+                <div className='clarityCardHeaderSimple'>
+                  <div className='clarityCardTitleGroup'>
+                    <span className='clarityCardGrip'>:::</span>
+                    <div>
+                      <span className='block text-[10px] font-black tracking-wider text-sky-800 uppercase'>ENGAGEMENT</span>
+                      <b className='text-sm text-gray-900'>App opens &amp; signed-in activity</b>
+                    </div>
                   </div>
-                  <div className="chartLegend">
-                    <i /> Opens <i className="legendTwo" /> Active users
+                  <div className='clarityCardHeaderActions'>
+                    <div className='flex items-center gap-3 text-xs font-semibold text-gray-600'>
+                      <span className='flex items-center gap-1.5'>
+                        <span className='w-2.5 h-2.5 rounded-full bg-[#0284c7]' />
+                        <span>Opens</span>
+                      </span>
+                      <span className='flex items-center gap-1.5'>
+                        <span className='w-2.5 h-2.5 rounded-full bg-[#8b5cf6]' />
+                        <span>Active users</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <AnalyticsBars
-                  data={analytics.daily}
-                  first="opens"
-                  second="activeUsers"
-                />
+                <div className='clarityCardBody'>
+                  <AnalyticsBars
+                    data={analytics.daily}
+                    first='opens'
+                    second='activeUsers'
+                    firstColor='#0284c7'
+                    secondColor='#8b5cf6'
+                  />
+                </div>
               </article>
-              <article className="analyticsCard">
-                <div className="chartHead">
-                  <div>
-                    <span>MONETIZATION</span>
-                    <h3>Ad plays & clicks</h3>
+
+              {/* Card 3: Monetization */}
+              <article className='clarityCard'>
+                <div className='clarityCardHeaderSimple'>
+                  <div className='clarityCardTitleGroup'>
+                    <span className='clarityCardGrip'>:::</span>
+                    <div>
+                      <span className='block text-[10px] font-black tracking-wider text-amber-800 uppercase'>MONETIZATION</span>
+                      <b className='text-sm text-gray-900'>Ad plays &amp; clicks</b>
+                    </div>
                   </div>
-                  <div className="chartLegend">
-                    <i /> Impressions <i className="legendTwo" /> Clicks
+                  <div className='clarityCardHeaderActions'>
+                    <div className='flex items-center gap-3 text-xs font-semibold text-gray-600'>
+                      <span className='flex items-center gap-1.5'>
+                        <span className='w-2.5 h-2.5 rounded-full bg-[#d97706]' />
+                        <span>Impressions</span>
+                      </span>
+                      <span className='flex items-center gap-1.5'>
+                        <span className='w-2.5 h-2.5 rounded-full bg-[#f43f5e]' />
+                        <span>Clicks</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <AnalyticsBars
-                  data={analytics.daily}
-                  first="adImpressions"
-                  second="adClicks"
-                />
+                <div className='clarityCardBody'>
+                  <AnalyticsBars
+                    data={analytics.daily}
+                    first='adImpressions'
+                    second='adClicks'
+                    firstColor='#d97706'
+                    secondColor='#f43f5e'
+                  />
+                </div>
               </article>
-              <article className="analyticsCard summaryCard">
-                <div className="chartHead">
-                  <div>
-                    <span>REAL-TIME TOTALS</span>
-                    <h3>Activity overview</h3>
+
+              {/* Card 4: Real-time Totals */}
+              <article className='clarityCard'>
+                <div className='clarityCardHeaderSimple'>
+                  <div className='clarityCardTitleGroup'>
+                    <span className='clarityCardGrip'>:::</span>
+                    <div>
+                      <span className='block text-[10px] font-black tracking-wider text-indigo-800 uppercase'>REAL-TIME TOTALS</span>
+                      <b className='text-sm text-gray-900'>Activity overview</b>
+                    </div>
+                  </div>
+                  <div className='clarityCardHeaderActions'>
+                    <span className='text-[11px] font-semibold text-gray-400'>Lifetime Telemetry</span>
                   </div>
                 </div>
-                <div className="metricGrid">
-                  <div>
-                    <strong>{analytics.totals.installs}</strong>
-                    <small>Total installs</small>
+
+                <div className='clarityCardBody'>
+                  <div className='grid grid-cols-2 gap-3 mb-4'>
+                    <div className='p-3.5 rounded-xl bg-sky-50/70 border border-sky-100 hover:bg-sky-50 transition'>
+                      <div className='flex items-center justify-between mb-1'>
+                        <small className='text-[11px] font-bold text-sky-800'>Total installs</small>
+                        <span className='text-xs'>📲</span>
+                      </div>
+                      <strong className='text-2xl font-black text-sky-950'>{analytics.totals.installs.toLocaleString()}</strong>
+                    </div>
+
+                    <div className='p-3.5 rounded-xl bg-purple-50/70 border border-purple-100 hover:bg-purple-50 transition'>
+                      <div className='flex items-center justify-between mb-1'>
+                        <small className='text-[11px] font-bold text-purple-800'>App opens</small>
+                        <span className='text-xs'>⚡</span>
+                      </div>
+                      <strong className='text-2xl font-black text-purple-950'>{analytics.totals.opens.toLocaleString()}</strong>
+                    </div>
+
+                    <div className='p-3.5 rounded-xl bg-amber-50/70 border border-amber-100 hover:bg-amber-50 transition'>
+                      <div className='flex items-center justify-between mb-1'>
+                        <small className='text-[11px] font-bold text-amber-800'>Ads played</small>
+                        <span className='text-xs'>🎬</span>
+                      </div>
+                      <strong className='text-2xl font-black text-amber-950'>{analytics.totals.adImpressions.toLocaleString()}</strong>
+                    </div>
+
+                    <div className='p-3.5 rounded-xl bg-rose-50/70 border border-rose-100 hover:bg-rose-50 transition'>
+                      <div className='flex items-center justify-between mb-1'>
+                        <small className='text-[11px] font-bold text-rose-800'>Ad clicks</small>
+                        <span className='text-xs'>🎯</span>
+                      </div>
+                      <strong className='text-2xl font-black text-rose-950'>{analytics.totals.adClicks.toLocaleString()}</strong>
+                    </div>
                   </div>
-                  <div>
-                    <strong>{analytics.totals.opens}</strong>
-                    <small>App opens</small>
+
+                  {/* Ad Click-through rate */}
+                  <div className='p-3.5 rounded-xl bg-gray-50 border border-gray-200/80'>
+                    <div className='flex items-center justify-between mb-1.5'>
+                      <span className='text-xs font-bold text-gray-700'>Ad click-through rate (CTR)</span>
+                      <b className='text-sm font-black text-emerald-800'>
+                        {analytics.totals.adImpressions
+                          ? (
+                              (analytics.totals.adClicks /
+                                analytics.totals.adImpressions) *
+                              100
+                            ).toFixed(1)
+                          : "0.0"}
+                        %
+                      </b>
+                    </div>
+                    <div className='h-2 bg-gray-200 rounded-full overflow-hidden'>
+                      <div
+                        className='h-full bg-emerald-600 rounded-full transition-all duration-500'
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            analytics.totals.adImpressions
+                              ? (analytics.totals.adClicks /
+                                  analytics.totals.adImpressions) *
+                                  100
+                              : 0,
+                          )}%`,
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <strong>{analytics.totals.adImpressions}</strong>
-                    <small>Ads played</small>
-                  </div>
-                  <div>
-                    <strong>{analytics.totals.adClicks}</strong>
-                    <small>Ad clicks</small>
-                  </div>
-                </div>
-                <div className="ctr">
-                  <span>Ad click-through rate</span>
-                  <b>
-                    {analytics.totals.adImpressions
-                      ? (
-                          (analytics.totals.adClicks /
-                            analytics.totals.adImpressions) *
-                          100
-                        ).toFixed(1)
-                      : "0.0"}
-                    %
-                  </b>
                 </div>
               </article>
             </section>
-          </>
+          </div>
         )}
         {view === "ads" && (
-          <section className="usersPanel adHistoryPanel">
-            <div className="usersHead">
+          <section className='usersPanel adHistoryPanel'>
+            <div className='usersHead'>
               <div>
                 <h2>Ad History</h2>
                 <p>
@@ -2832,7 +3148,7 @@ export default function Home() {
               </div>
             </div>
             <form
-              className="adHistoryFilters"
+              className='adHistoryFilters'
               onSubmit={(e) => {
                 e.preventDefault();
                 void loadAdHistory();
@@ -2841,7 +3157,7 @@ export default function Home() {
               <label>
                 From
                 <input
-                  type="date"
+                  type='date'
                   value={adFrom}
                   max={adTo}
                   onChange={(e) => setAdFrom(e.target.value)}
@@ -2850,7 +3166,7 @@ export default function Home() {
               <label>
                 To
                 <input
-                  type="date"
+                  type='date'
                   value={adTo}
                   min={adFrom}
                   max={dateValue()}
@@ -2863,15 +3179,15 @@ export default function Home() {
                   value={adType}
                   onChange={(e) => setAdType(e.target.value)}
                 >
-                  <option value="">All ads</option>
-                  <option value="ad_impression">Impressions</option>
-                  <option value="ad_click">Clicks</option>
+                  <option value=''>All ads</option>
+                  <option value='ad_impression'>Impressions</option>
+                  <option value='ad_click'>Clicks</option>
                 </select>
               </label>
-              <label className="adSearch">
+              <label className='adSearch'>
                 Search
                 <input
-                  placeholder="User, email, device or placement"
+                  placeholder='User, email, device or placement'
                   value={adSearch}
                   onChange={(e) => setAdSearch(e.target.value)}
                 />
@@ -2880,7 +3196,7 @@ export default function Home() {
                 {adLoading ? "Loading..." : "Apply"}
               </button>
             </form>
-            <div className="adSummary">
+            <div className='adSummary'>
               <div>
                 <strong>{adHistory.summary.impressions}</strong>
                 <span>Ads shown</span>
@@ -2907,17 +3223,17 @@ export default function Home() {
                 <span>Click rate</span>
               </div>
             </div>
-            <div className="dailyAdActivity">
-              <div className="dailyAdHeader">
-                <span className="dailyAdIcon">↗</span>
+            <div className='dailyAdActivity'>
+              <div className='dailyAdHeader'>
+                <span className='dailyAdIcon'>↗</span>
                 <div>
                   <small>USER ENGAGEMENT</small>
                   <h3>Daily ad activity</h3>
                   <p>Views and clicks for every user and anonymous device</p>
                 </div>
-                <span className="dailyAdPeriod">Daily breakdown</span>
+                <span className='dailyAdPeriod'>Daily breakdown</span>
               </div>
-              <div className="tableWrap dailyAdTable">
+              <div className='tableWrap dailyAdTable'>
                 <table>
                   <thead>
                     <tr>
@@ -2944,22 +3260,22 @@ export default function Home() {
                           </td>
                           <td>
                             {row.user ? (
-                              <div className="deviceUser">
+                              <div className='deviceUser'>
                                 <b>{row.user.name || "No name"}</b>
                                 <small>{row.user.email}</small>
                               </div>
                             ) : (
-                              <span className="muted">Anonymous user</span>
+                              <span className='muted'>Anonymous user</span>
                             )}
                           </td>
                           <td>
-                            <code className="deviceId fullDeviceId">
+                            <code className='deviceId fullDeviceId'>
                               {row.deviceId}
                             </code>
                           </td>
                           <td>{countryLabel(row.countryCode)}</td>
                           <td>
-                            <b className="openCount">{row.impressions}</b>
+                            <b className='openCount'>{row.impressions}</b>
                           </td>
                           <td>
                             <b>{row.clicks}</b>
@@ -2977,18 +3293,18 @@ export default function Home() {
                   </tbody>
                 </table>
                 {adDaily.length === 0 && (
-                  <p className="empty">No daily ad activity found.</p>
+                  <p className='empty'>No daily ad activity found.</p>
                 )}
               </div>
             </div>
-            <div className="eventHistoryHead">
+            <div className='eventHistoryHead'>
               <div>
                 <small>EVENT STREAM</small>
                 <h3>Detailed ad history</h3>
               </div>
               <span>Latest recorded activity</span>
             </div>
-            <div className="tableWrap">
+            <div className='tableWrap'>
               <table>
                 <thead>
                   <tr>
@@ -3015,16 +3331,16 @@ export default function Home() {
                       </td>
                       <td>
                         {item.user ? (
-                          <div className="deviceUser">
+                          <div className='deviceUser'>
                             <b>{item.user.name || "No name"}</b>
                             <small>{item.user.email}</small>
                           </div>
                         ) : (
-                          <span className="muted">Anonymous user</span>
+                          <span className='muted'>Anonymous user</span>
                         )}
                       </td>
                       <td>
-                        <code className="deviceId fullDeviceId">
+                        <code className='deviceId fullDeviceId'>
                           {item.deviceId}
                         </code>
                       </td>
@@ -3032,7 +3348,7 @@ export default function Home() {
                       <td>
                         <b>{item.placement}</b>
                         {item.adUnitId && (
-                          <small className="rowDetail">{item.adUnitId}</small>
+                          <small className='rowDetail'>{item.adUnitId}</small>
                         )}
                       </td>
                       <td>{item.adFormat || "—"}</td>
@@ -3046,11 +3362,11 @@ export default function Home() {
                 </tbody>
               </table>
               {adHistory.items.length === 0 && (
-                <p className="empty">No ad events found for this filter.</p>
+                <p className='empty'>No ad events found for this filter.</p>
               )}
             </div>
             {adHistory.pagination.pages > 1 && (
-              <div className="pagination">
+              <div className='pagination'>
                 <button
                   disabled={adHistory.pagination.page <= 1 || adLoading}
                   onClick={() =>
@@ -3079,24 +3395,24 @@ export default function Home() {
           </section>
         )}
         {view === "users" && (
-          <section className="usersPanel" id="users">
-            <div className="usersHead">
+          <section className='usersPanel' id='users'>
+            <div className='usersHead'>
               <div>
                 <h2>Users</h2>
                 <p>
                   Registered users with app open count and exact activity times
                 </p>
               </div>
-              <div className="userFilterControls">
+              <div className='userFilterControls'>
                 <label>
                   <span>Country</span>
                   <select
-                    aria-label="Filter users by country"
+                    aria-label='Filter users by country'
                     value={countryFilter}
                     onChange={(e) => setCountryFilter(e.target.value)}
                     disabled={!countryStats.length}
                   >
-                    <option value="">All detected countries</option>
+                    <option value=''>All detected countries</option>
                     {countryStats.map((row: any) => (
                       <option key={row.countryCode} value={row.countryCode}>
                         {countryLabel(row.countryCode)} — {row.count}
@@ -3104,19 +3420,19 @@ export default function Home() {
                     ))}
                   </select>
                 </label>
-                <label className="userSearchField">
+                <label className='userSearchField'>
                   <span>Find a user</span>
                   <input
-                    aria-label="Search users"
-                    placeholder="Name, email or country"
+                    aria-label='Search users'
+                    placeholder='Name, email or country'
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                   />
                 </label>
                 {(countryFilter || userSearch) && (
                   <button
-                    type="button"
-                    className="clearUserFilters"
+                    type='button'
+                    className='clearUserFilters'
                     onClick={() => {
                       setCountryFilter("");
                       setUserSearch("");
@@ -3127,7 +3443,7 @@ export default function Home() {
                 )}
               </div>
             </div>
-            <div className="userOverview">
+            <div className='userOverview'>
               <div>
                 <small>REGISTERED USERS</small>
                 <b>{members.length}</b>
@@ -3153,10 +3469,10 @@ export default function Home() {
               </div>
             </div>
             {countryStats.length ? (
-              <div className="countrySummary">
+              <div className='countrySummary'>
                 {countryStats.map((row: any) => (
                   <button
-                    type="button"
+                    type='button'
                     key={row.countryCode}
                     className={
                       countryFilter === row.countryCode ? "active" : ""
@@ -3176,7 +3492,7 @@ export default function Home() {
                 ))}
               </div>
             ) : (
-              <div className="countryEmpty">
+              <div className='countryEmpty'>
                 <span>◎</span>
                 <div>
                   <b>No country data yet</b>
@@ -3187,7 +3503,7 @@ export default function Home() {
                 </div>
               </div>
             )}
-            <div className="tableWrap">
+            <div className='tableWrap'>
               <table>
                 <thead>
                   <tr>
@@ -3217,14 +3533,14 @@ export default function Home() {
                     .map((u) => (
                       <tr key={u.id}>
                         <td>
-                          <span className="avatar">
+                          <span className='avatar'>
                             {(u.name || u.email || "?").charAt(0).toUpperCase()}
                           </span>
                           <b>{u.name || "No name"}</b>
                         </td>
                         <td>{u.email}</td>
                         <td>
-                          <span className="method">{u.authProvider}</span>
+                          <span className='method'>{u.authProvider}</span>
                         </td>
                         <td>
                           <span
@@ -3236,10 +3552,10 @@ export default function Home() {
                           </span>
                         </td>
                         <td>
-                          <div className="deviceUser">
+                          <div className='deviceUser'>
                             {u.premiumActive ? (
                               <>
-                                <span className="statusActive">Premium</span>
+                                <span className='statusActive'>Premium</span>
                                 <small>
                                   {u.premiumUntil
                                     ? new Date(u.premiumUntil).getFullYear() >=
@@ -3253,10 +3569,10 @@ export default function Home() {
                                 </small>
                               </>
                             ) : (
-                              <span className="statusGuest">Free account</span>
+                              <span className='statusGuest'>Free account</span>
                             )}
                             <button
-                              type="button"
+                              type='button'
                               className={u.premiumActive ? "unbanButton" : ""}
                               disabled={userAction === u.id}
                               onClick={() => void updateComplimentaryPremium(u)}
@@ -3270,7 +3586,7 @@ export default function Home() {
                           </div>
                         </td>
                         <td>
-                          <code className="deviceId">
+                          <code className='deviceId'>
                             {u.deviceId || "Not captured yet"}
                           </code>
                         </td>
@@ -3285,18 +3601,18 @@ export default function Home() {
                             {countryLabel(u.countryCode)}
                           </span>
                           {(u.city || u.region) && (
-                            <small className="rowDetail">
+                            <small className='rowDetail'>
                               {[u.city, u.region].filter(Boolean).join(", ")}
                             </small>
                           )}
                           {u.latitude != null && u.longitude != null && (
-                            <small className="rowDetail">
+                            <small className='rowDetail'>
                               {Number(u.latitude).toFixed(4)},{" "}
                               {Number(u.longitude).toFixed(4)}
                             </small>
                           )}
                           {u.lastLocationAt && (
-                            <small className="rowDetail">
+                            <small className='rowDetail'>
                               Updated{" "}
                               {new Date(u.lastLocationAt).toLocaleString()}
                             </small>
@@ -3308,7 +3624,7 @@ export default function Home() {
                             : "Unknown"}
                         </td>
                         <td>
-                          <b className="openCount">{u.appOpenCount || 0}</b>
+                          <b className='openCount'>{u.appOpenCount || 0}</b>
                         </td>
                         <td>
                           {u.firstOpenedAt
@@ -3320,7 +3636,7 @@ export default function Home() {
                             ? new Date(u.lastOpenedAt).toLocaleString()
                             : "No opens yet"}
                           {u.recentOpenTimes?.length > 0 && (
-                            <details className="openHistory">
+                            <details className='openHistory'>
                               <summary>
                                 Recent {u.recentOpenTimes.length} opens
                               </summary>
@@ -3335,9 +3651,9 @@ export default function Home() {
                           )}
                         </td>
                         <td>
-                          <div className="userActions">
+                          <div className='userActions'>
                             <button
-                              type="button"
+                              type='button'
                               className={u.premiumActive ? "unbanButton" : ""}
                               disabled={userAction === u.id}
                               onClick={() => void updateComplimentaryPremium(u)}
@@ -3349,7 +3665,7 @@ export default function Home() {
                                   : "Grant Premium"}
                             </button>
                             <button
-                              type="button"
+                              type='button'
                               className={u.banned ? "unbanButton" : "banButton"}
                               disabled={userAction === u.id}
                               onClick={() => void banUser(u)}
@@ -3361,8 +3677,8 @@ export default function Home() {
                                   : "Ban"}
                             </button>
                             <button
-                              type="button"
-                              className="deleteButton"
+                              type='button'
+                              className='deleteButton'
                               disabled={userAction === u.id}
                               onClick={() => void deleteUser(u)}
                             >
@@ -3375,39 +3691,54 @@ export default function Home() {
                 </tbody>
               </table>
               {members.length === 0 && (
-                <p className="empty">No registered users yet.</p>
+                <p className='empty'>No registered users yet.</p>
               )}
             </div>
           </section>
         )}
         {view === "devices" && (
-          <section className="usersPanel" id="devices">
+          <section className='usersPanel' id='devices'>
             {/* 1. Hero Header Banner */}
-            <div className="devicesHeroBanner">
-              <div className="devicesHeroInfo">
-                <div className="devicesHeroIcon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
-                    <path d="M12 18h.01" />
+            <div className='devicesHeroBanner'>
+              <div className='devicesHeroInfo'>
+                <div className='devicesHeroIcon'>
+                  <svg
+                    width='24'
+                    height='24'
+                    viewBox='0 0 24 24'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  >
+                    <rect width='14' height='20' x='5' y='2' rx='2' ry='2' />
+                    <path d='M12 18h.01' />
                   </svg>
                 </div>
                 <div>
                   <h2>Device IDs & Installation Registry</h2>
-                  <p>Comprehensive analytics of all active app & web installations worldwide</p>
+                  <p>
+                    Comprehensive analytics of all active app & web
+                    installations worldwide
+                  </p>
                 </div>
               </div>
 
-              <div className="devicesFilterToolbar">
-                <div className="devicesFilterItem">
-                  <label htmlFor="countryFilterSelect">Filter by Country</label>
+              <div className='devicesFilterToolbar'>
+                <div className='devicesFilterItem'>
+                  <label htmlFor='countryFilterSelect'>Filter by Country</label>
                   <select
-                    id="countryFilterSelect"
-                    aria-label="Filter devices by country"
+                    id='countryFilterSelect'
+                    aria-label='Filter devices by country'
                     value={deviceCountryFilter}
                     onChange={(e) => setDeviceCountryFilter(e.target.value)}
                     disabled={!countryBreakdown(devices).length}
                   >
-                    <option value="">All detected countries ({countryBreakdown(devices).length})</option>
+                    <option value=''>
+                      All detected countries ({countryBreakdown(devices).length}
+                      )
+                    </option>
                     {countryBreakdown(devices).map((row) => {
                       const info = getCountryInfo(row.countryCode);
                       return (
@@ -3419,25 +3750,33 @@ export default function Home() {
                   </select>
                 </div>
 
-                <div className="devicesFilterItem search">
-                  <label htmlFor="deviceSearchInput">Search Registry</label>
-                  <div className="devicesSearchWrap">
-                    <svg className="searchIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8" />
-                      <path d="m21 21-4.3-4.3" />
+                <div className='devicesFilterItem search'>
+                  <label htmlFor='deviceSearchInput'>Search Registry</label>
+                  <div className='devicesSearchWrap'>
+                    <svg
+                      className='searchIcon'
+                      width='15'
+                      height='15'
+                      viewBox='0 0 24 24'
+                      fill='none'
+                      stroke='currentColor'
+                      strokeWidth='2'
+                    >
+                      <circle cx='11' cy='11' r='8' />
+                      <path d='m21 21-4.3-4.3' />
                     </svg>
                     <input
-                      id="deviceSearchInput"
-                      aria-label="Search devices"
-                      placeholder="Device ID, user, city, country..."
+                      id='deviceSearchInput'
+                      aria-label='Search devices'
+                      placeholder='Device ID, user, city, country...'
                       value={deviceSearch}
                       onChange={(e) => setDeviceSearch(e.target.value)}
                     />
                     {deviceSearch && (
                       <button
-                        type="button"
+                        type='button'
                         onClick={() => setDeviceSearch("")}
-                        className="clearSearchBtn"
+                        className='clearSearchBtn'
                       >
                         ✕
                       </button>
@@ -3447,8 +3786,8 @@ export default function Home() {
 
                 {(deviceCountryFilter || deviceSearch) && (
                   <button
-                    type="button"
-                    className="devicesResetBtn"
+                    type='button'
+                    className='devicesResetBtn'
                     onClick={() => {
                       setDeviceCountryFilter("");
                       setDeviceSearch("");
@@ -3461,39 +3800,41 @@ export default function Home() {
             </div>
 
             {/* 2. Unified 8 KPI Metrics Cards Grid */}
-            <div className="devicesKpiGrid">
+            <div className='devicesKpiGrid'>
               {/* 1. Total Installations */}
-              <div className="devicesKpiCard emerald">
-                <div className="kpiTop">
+              <div className='devicesKpiCard emerald'>
+                <div className='kpiTop'>
                   <small>TOTAL INSTALLATIONS</small>
-                  <span className="kpiIcon">📱</span>
+                  <span className='kpiIcon'>📱</span>
                 </div>
-                <b className="kpiValue">{devices.length}</b>
-                <span className="kpiDesc">Registered app & web devices</span>
+                <b className='kpiValue'>{devices.length}</b>
+                <span className='kpiDesc'>Registered app & web devices</span>
               </div>
 
               {/* 2. Detected Countries */}
-              <div className="devicesKpiCard indigo">
-                <div className="kpiTop">
+              <div className='devicesKpiCard indigo'>
+                <div className='kpiTop'>
                   <small>DETECTED COUNTRIES</small>
-                  <span className="kpiIcon">🌐</span>
+                  <span className='kpiIcon'>🌐</span>
                 </div>
-                <b className="kpiValue">{countryBreakdown(devices).length}</b>
-                <span className="kpiDesc">Global installation locations</span>
+                <b className='kpiValue'>{countryBreakdown(devices).length}</b>
+                <span className='kpiDesc'>Global installation locations</span>
               </div>
 
               {/* 3. Current Filter View */}
-              <div className="devicesKpiCard teal">
-                <div className="kpiTop">
+              <div className='devicesKpiCard teal'>
+                <div className='kpiTop'>
                   <small>CURRENT VIEW</small>
-                  <span className="kpiIcon">🎯</span>
+                  <span className='kpiIcon'>🎯</span>
                 </div>
-                <b className="kpiValue">
+                <b className='kpiValue'>
                   {deviceCountryFilter
-                    ? countryBreakdown(devices).find((row) => row.countryCode === deviceCountryFilter)?.count || 0
+                    ? countryBreakdown(devices).find(
+                        (row) => row.countryCode === deviceCountryFilter,
+                      )?.count || 0
                     : devices.length}
                 </b>
-                <span className="kpiDesc">
+                <span className='kpiDesc'>
                   {deviceCountryFilter
                     ? getCountryInfo(deviceCountryFilter).name
                     : "All devices across world"}
@@ -3501,111 +3842,120 @@ export default function Home() {
               </div>
 
               {/* 4. Web Visits */}
-              <div className="devicesKpiCard blue">
-                <div className="kpiTop">
+              <div className='devicesKpiCard blue'>
+                <div className='kpiTop'>
                   <small>WEB VISITS</small>
-                  <span className="kpiIcon">↗</span>
+                  <span className='kpiIcon'>↗</span>
                 </div>
-                <b className="kpiValue">
+                <b className='kpiValue'>
                   {devices
                     .filter(
                       (d) =>
-                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter ||
+                          d.countryCode === deviceCountryFilter) &&
                         String(d.platform || "").toLowerCase() === "web",
                     )
                     .reduce((total, d) => total + Number(d.openCount || 0), 0)}
                 </b>
-                <span className="kpiDesc">Recorded website sessions</span>
+                <span className='kpiDesc'>Recorded website sessions</span>
               </div>
 
               {/* 5. Web Visitors */}
-              <div className="devicesKpiCard cyan">
-                <div className="kpiTop">
+              <div className='devicesKpiCard cyan'>
+                <div className='kpiTop'>
                   <small>WEB VISITORS</small>
-                  <span className="kpiIcon">👥</span>
+                  <span className='kpiIcon'>👥</span>
                 </div>
-                <b className="kpiValue">
+                <b className='kpiValue'>
                   {
                     devices.filter(
                       (d) =>
-                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter ||
+                          d.countryCode === deviceCountryFilter) &&
                         String(d.platform || "").toLowerCase() === "web",
                     ).length
                   }
                 </b>
-                <span className="kpiDesc">Unique website devices</span>
+                <span className='kpiDesc'>Unique website devices</span>
               </div>
 
               {/* 6. App Installs */}
-              <div className="devicesKpiCard green">
-                <div className="kpiTop">
+              <div className='devicesKpiCard green'>
+                <div className='kpiTop'>
                   <small>APP INSTALLS</small>
-                  <span className="kpiIcon">⬇</span>
+                  <span className='kpiIcon'>⬇</span>
                 </div>
-                <b className="kpiValue">
+                <b className='kpiValue'>
                   {
                     devices.filter(
                       (d) =>
-                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter ||
+                          d.countryCode === deviceCountryFilter) &&
                         String(d.platform || "").toLowerCase() !== "web",
                     ).length
                   }
                 </b>
-                <span className="kpiDesc">Registered app installations</span>
+                <span className='kpiDesc'>Registered app installations</span>
               </div>
 
               {/* 7. App Visitors */}
-              <div className="devicesKpiCard amber">
-                <div className="kpiTop">
+              <div className='devicesKpiCard amber'>
+                <div className='kpiTop'>
                   <small>APP VISITORS</small>
-                  <span className="kpiIcon">⭐</span>
+                  <span className='kpiIcon'>⭐</span>
                 </div>
-                <b className="kpiValue">
+                <b className='kpiValue'>
                   {
                     devices.filter(
                       (d) =>
-                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter ||
+                          d.countryCode === deviceCountryFilter) &&
                         String(d.platform || "").toLowerCase() !== "web" &&
                         Number(d.openCount || 0) > 0,
                     ).length
                   }
                 </b>
-                <span className="kpiDesc">Unique active app devices</span>
+                <span className='kpiDesc'>Unique active app devices</span>
               </div>
 
               {/* 8. App Visits */}
-              <div className="devicesKpiCard purple">
-                <div className="kpiTop">
+              <div className='devicesKpiCard purple'>
+                <div className='kpiTop'>
                   <small>APP VISITS</small>
-                  <span className="kpiIcon">🔄</span>
+                  <span className='kpiIcon'>🔄</span>
                 </div>
-                <b className="kpiValue">
+                <b className='kpiValue'>
                   {devices
                     .filter(
                       (d) =>
-                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter ||
+                          d.countryCode === deviceCountryFilter) &&
                         String(d.platform || "").toLowerCase() !== "web",
                     )
                     .reduce((total, d) => total + Number(d.openCount || 0), 0)}
                 </b>
-                <span className="kpiDesc">Recorded app opens</span>
+                <span className='kpiDesc'>Recorded app opens</span>
               </div>
             </div>
 
             {/* 3. Geographical Distribution */}
-            <div className="deviceSectionHead">
+            <div className='deviceSectionHead'>
               <div>
                 <small>INSTALLATION LOCATIONS</small>
                 <h3>Devices by Country</h3>
-                <p>Select any country card to filter the device registry below.</p>
+                <p>
+                  Select any country card to filter the device registry below.
+                </p>
               </div>
-              <div className="sectionHeadBadges">
-                <span className="countBadge">{countryBreakdown(devices).length} countries</span>
+              <div className='sectionHeadBadges'>
+                <span className='countBadge'>
+                  {countryBreakdown(devices).length} countries
+                </span>
                 {deviceCountryFilter && (
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setDeviceCountryFilter("")}
-                    className="clearFilterBtn"
+                    className='clearFilterBtn'
                   >
                     Clear Filter
                   </button>
@@ -3614,7 +3964,7 @@ export default function Home() {
             </div>
 
             {countryBreakdown(devices).length ? (
-              <div className="countrySummaryGrid">
+              <div className='countrySummaryGrid'>
                 {countryBreakdown(devices).map((row) => {
                   const info = getCountryInfo(row.countryCode);
                   const total = devices.length;
@@ -3623,59 +3973,72 @@ export default function Home() {
 
                   return (
                     <button
-                      type="button"
+                      type='button'
                       key={row.countryCode}
                       className={`countryCard ${isActive ? "active" : ""}`}
                       onClick={() =>
                         setDeviceCountryFilter(
-                          deviceCountryFilter === row.countryCode ? "" : row.countryCode,
+                          deviceCountryFilter === row.countryCode
+                            ? ""
+                            : row.countryCode,
                         )
                       }
                     >
-                      <div className="countryCardTop">
-                        <div className="countryCardBadgeGroup">
-                          <span className="countryIsoPill">{info.code}</span>
-                          <span className="countryNameTitle">{info.name}</span>
+                      <div className='countryCardTop'>
+                        <div className='countryCardBadgeGroup'>
+                          <span className='countryIsoPill'>{info.code}</span>
+                          <span className='countryNameTitle'>{info.name}</span>
                         </div>
-                        <b className="countryCardCount">{row.count}</b>
+                        <b className='countryCardCount'>{row.count}</b>
                       </div>
-                      <div className="countryProgressTrack">
+                      <div className='countryProgressTrack'>
                         <div
-                          className="countryProgressFill"
+                          className='countryProgressFill'
                           style={{ width: `${Math.max(percent, 2)}%` }}
                         />
                       </div>
-                      <div className="countryCardBottom">
+                      <div className='countryCardBottom'>
                         <span>{percent.toFixed(1)}% of total</span>
-                        <small>{row.count === 1 ? "1 device" : `${row.count} devices`}</small>
+                        <small>
+                          {row.count === 1
+                            ? "1 device"
+                            : `${row.count} devices`}
+                        </small>
                       </div>
                     </button>
                   );
                 })}
               </div>
             ) : (
-              <div className="countryEmpty">
+              <div className='countryEmpty'>
                 <span>◎</span>
                 <div>
                   <b>No device country data yet</b>
-                  <p>Country will appear after installations open the updated app.</p>
+                  <p>
+                    Country will appear after installations open the updated
+                    app.
+                  </p>
                 </div>
               </div>
             )}
 
             {/* 4. Device Registry Table */}
-            <div className="deviceSectionHead deviceRegistryHead">
+            <div className='deviceSectionHead deviceRegistryHead'>
               <div>
                 <small>DEVICE REGISTRY</small>
                 <h3>Installation Details & Activity</h3>
-                <p>Login status, platform, geolocation, and app activity for every device.</p>
+                <p>
+                  Login status, platform, geolocation, and app activity for
+                  every device.
+                </p>
               </div>
-              <div className="sectionHeadBadges">
-                <span className="countBadge">
+              <div className='sectionHeadBadges'>
+                <span className='countBadge'>
                   {
                     devices.filter(
                       (d) =>
-                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter ||
+                          d.countryCode === deviceCountryFilter) &&
                         `${d.deviceId} ${d.user?.name || ""} ${d.user?.email || ""} ${countryLabel(d.countryCode)} ${d.city || ""} ${d.region || ""}`
                           .toLowerCase()
                           .includes(deviceSearch.toLowerCase()),
@@ -3686,7 +4049,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="tableWrap">
+            <div className='tableWrap'>
               <table>
                 <thead>
                   <tr>
@@ -3705,33 +4068,40 @@ export default function Home() {
                   {devices
                     .filter(
                       (d) =>
-                        (!deviceCountryFilter || d.countryCode === deviceCountryFilter) &&
+                        (!deviceCountryFilter ||
+                          d.countryCode === deviceCountryFilter) &&
                         `${d.deviceId} ${d.user?.name || ""} ${d.user?.email || ""} ${countryLabel(d.countryCode)} ${d.city || ""} ${d.region || ""}`
                           .toLowerCase()
                           .includes(deviceSearch.toLowerCase()),
                     )
                     .map((d) => {
                       const cInfo = getCountryInfo(d.countryCode);
-                      const isWeb = String(d.platform || "").toLowerCase() === "web";
-                      const isAndroid = String(d.platform || "").toLowerCase().includes("android");
+                      const isWeb =
+                        String(d.platform || "").toLowerCase() === "web";
+                      const isAndroid = String(d.platform || "")
+                        .toLowerCase()
+                        .includes("android");
                       const isCopied = copiedDeviceId === d.deviceId;
 
                       return (
                         <tr key={d.id}>
                           <td>
-                            <div className="deviceIdCell">
-                              <code className="deviceId fullDeviceId">
+                            <div className='deviceIdCell'>
+                              <code className='deviceId fullDeviceId'>
                                 {d.deviceId}
                               </code>
                               <button
-                                type="button"
-                                className="copyDeviceBtn"
-                                title="Copy Device ID"
+                                type='button'
+                                className='copyDeviceBtn'
+                                title='Copy Device ID'
                                 onClick={() => {
                                   if (navigator.clipboard?.writeText) {
                                     navigator.clipboard.writeText(d.deviceId);
                                     setCopiedDeviceId(d.deviceId);
-                                    setTimeout(() => setCopiedDeviceId(""), 1800);
+                                    setTimeout(
+                                      () => setCopiedDeviceId(""),
+                                      1800,
+                                    );
                                   }
                                 }}
                               >
@@ -3743,36 +4113,43 @@ export default function Home() {
                             <span
                               className={`loginStatusPill ${d.user ? "loggedIn" : "guest"}`}
                             >
-                              <span className="statusDot" />
+                              <span className='statusDot' />
                               {d.user ? "Logged in" : "Guest"}
                             </span>
                           </td>
                           <td>
                             {d.user ? (
-                              <div className="deviceUser">
+                              <div className='deviceUser'>
                                 <b>{d.user.name || "User"}</b>
                                 <small>{d.user.email}</small>
                               </div>
                             ) : (
-                              <span className="mutedGuest">
+                              <span className='mutedGuest'>
                                 Anonymous Installation
                               </span>
                             )}
                           </td>
                           <td>
-                            <div className="deviceLocationGroup">
-                              <div className="deviceCountryBadge">
-                                <span className="deviceIsoPill">{cInfo.code}</span>
-                                <span className="deviceCountryName">{cInfo.name}</span>
+                            <div className='deviceLocationGroup'>
+                              <div className='deviceCountryBadge'>
+                                <span className='deviceIsoPill'>
+                                  {cInfo.code}
+                                </span>
+                                <span className='deviceCountryName'>
+                                  {cInfo.name}
+                                </span>
                               </div>
                               {(d.city || d.region) && (
-                                <small className="deviceCityDetail">
-                                  {[d.city, d.region].filter(Boolean).join(", ")}
+                                <small className='deviceCityDetail'>
+                                  {[d.city, d.region]
+                                    .filter(Boolean)
+                                    .join(", ")}
                                 </small>
                               )}
                               {d.latitude != null && d.longitude != null && (
-                                <small className="deviceCoordsDetail">
-                                  {Number(d.latitude).toFixed(3)}°, {Number(d.longitude).toFixed(3)}°
+                                <small className='deviceCoordsDetail'>
+                                  {Number(d.latitude).toFixed(3)}°,{" "}
+                                  {Number(d.longitude).toFixed(3)}°
                                 </small>
                               )}
                             </div>
@@ -3783,38 +4160,50 @@ export default function Home() {
                                 isWeb ? "web" : isAndroid ? "android" : "ios"
                               }`}
                             >
-                              {isWeb ? "🌐 Web" : isAndroid ? "🤖 Android" : "🍎 iOS"}
+                              {isWeb
+                                ? "🌐 Web"
+                                : isAndroid
+                                  ? "🤖 Android"
+                                  : "🍎 iOS"}
                             </span>
                           </td>
                           <td>
-                            <span className="versionTag">{d.appVersion || "Web App"}</span>
+                            <span className='versionTag'>
+                              {d.appVersion || "Web App"}
+                            </span>
                           </td>
                           <td>
-                            <b className="openCountBadge">{d.openCount || 0}</b>
+                            <b className='openCountBadge'>{d.openCount || 0}</b>
                           </td>
                           <td>
-                            <span className="timeText">
+                            <span className='timeText'>
                               {d.firstSeenAt
-                                ? new Date(d.firstSeenAt).toLocaleDateString(undefined, {
-                                    month: "short",
-                                    day: "numeric",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })
+                                ? new Date(d.firstSeenAt).toLocaleDateString(
+                                    undefined,
+                                    {
+                                      month: "short",
+                                      day: "numeric",
+                                      year: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    },
+                                  )
                                 : "—"}
                             </span>
                           </td>
                           <td>
-                            <span className="timeText">
+                            <span className='timeText'>
                               {d.lastSeenAt
-                                ? new Date(d.lastSeenAt).toLocaleDateString(undefined, {
-                                    month: "short",
-                                    day: "numeric",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })
+                                ? new Date(d.lastSeenAt).toLocaleDateString(
+                                    undefined,
+                                    {
+                                      month: "short",
+                                      day: "numeric",
+                                      year: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    },
+                                  )
                                 : "—"}
                             </span>
                           </td>
@@ -3824,14 +4213,14 @@ export default function Home() {
                 </tbody>
               </table>
               {devices.length === 0 && (
-                <p className="empty">No app installations captured yet.</p>
+                <p className='empty'>No app installations captured yet.</p>
               )}
             </div>
           </section>
         )}
         {view === "security" && (
-          <section className="securityPanel">
-            <div className="securityCopy">
+          <section className='securityPanel'>
+            <div className='securityCopy'>
               <span>ACCOUNT SECURITY</span>
               <h2>Change Password</h2>
               <p>
@@ -3843,7 +4232,7 @@ export default function Home() {
               <label>
                 Current password
                 <PasswordInput
-                  autoComplete="current-password"
+                  autoComplete='current-password'
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
@@ -3852,7 +4241,7 @@ export default function Home() {
               <label>
                 New password
                 <PasswordInput
-                  autoComplete="new-password"
+                  autoComplete='new-password'
                   minLength={8}
                   value={changePassword}
                   onChange={(e) => setChangePassword(e.target.value)}
@@ -3862,7 +4251,7 @@ export default function Home() {
               <label>
                 Confirm new password
                 <PasswordInput
-                  autoComplete="new-password"
+                  autoComplete='new-password'
                   minLength={8}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -3870,8 +4259,8 @@ export default function Home() {
                 />
               </label>
               <button
-                type="button"
-                className="textButton"
+                type='button'
+                className='textButton'
                 onClick={() => {
                   sessionStorage.removeItem("deenislam_admin_token");
                   sessionStorage.removeItem("deenislam_admin_email");
@@ -3904,9 +4293,10 @@ export default function Home() {
           </section>
         )}
         {(view === "books" || view === "book-library") && (
-          <section className="booksWorkspace">
-            <form className="bookFormPanel" onSubmit={addBook}>
-              <div className="bookFormHead">
+          <section className='booksWorkspace'>
+            <form className='bookFormPanel' onSubmit={addBook}>
+              {bookForm._pendingRequestId && <p className='notice' role='status'>Your latest draft is saved privately and awaiting approval. You can keep editing and save again to update this same request. Last saved: {bookForm._pendingUpdatedAt ? new Date(bookForm._pendingUpdatedAt).toLocaleString() : "just now"}.</p>}
+              <div className='bookFormHead'>
                 <div>
                   <span>
                     {bookForm.slug
@@ -3928,16 +4318,16 @@ export default function Home() {
                       : "Create structured Islamic books manually with separate parts and pages."}
                   </p>
                 </div>
-                <div className="bookFormActions">
+                <div className='bookFormActions'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setBookPreviewOpen(true)}
                   >
                     Preview
                   </button>
                   <button
-                    type="button"
-                    className="clearFormButton"
+                    type='button'
+                    className='clearFormButton'
                     disabled={loading || pdfLoading || coverLoading}
                     onClick={clearBookForm}
                   >
@@ -3953,7 +4343,7 @@ export default function Home() {
                   {bookMessage}
                 </p>
               )}
-              <div className="bookFields">
+              <div className='bookFields'>
                 <label>
                   Book title
                   <input
@@ -3975,10 +4365,7 @@ export default function Home() {
                 </label>
                 <label>
                   Category
-                  <select
-                    value={bookForm.category}
-                    disabled
-                  >
+                  <select value={bookForm.category} disabled>
                     <option>
                       {view === "book-library" ? "PDF Books" : "Books"}
                     </option>
@@ -3987,7 +4374,7 @@ export default function Home() {
                 <label>
                   Language
                   <AdminLanguagePicker
-                    section="Books"
+                    section='Books'
                     value={bookForm.languageCode}
                     onChange={(code) => {
                       const selected = ADMIN_LANGUAGES.find(
@@ -4002,9 +4389,13 @@ export default function Home() {
                     statusFor={(code) => {
                       const count = library.filter(
                         (book) =>
-                          !["Sahaba", "Male Sahaba", "Female Sahabiyat", "Amol"].includes(
-                            book.category,
-                          ) && (book.languageCode || "en") === code,
+                          ![
+                            "Sahaba",
+                            "Male Sahaba",
+                            "Female Sahabiyat",
+                            "Amol",
+                          ].includes(book.category) &&
+                          (book.languageCode || "en") === code,
                       ).length;
                       return count
                         ? `${count} ${count === 1 ? "book" : "books"} uploaded`
@@ -4014,14 +4405,18 @@ export default function Home() {
                       code === "en" ||
                       library.some(
                         (book) =>
-                          !["Sahaba", "Male Sahaba", "Female Sahabiyat", "Amol"].includes(
-                            book.category,
-                          ) && (book.languageCode || "en") === code,
+                          ![
+                            "Sahaba",
+                            "Male Sahaba",
+                            "Female Sahabiyat",
+                            "Amol",
+                          ].includes(book.category) &&
+                          (book.languageCode || "en") === code,
                       )
                     }
                   />
                 </label>
-                <div className="bookWide bookDescriptionEditor">
+                <div className='bookWide bookDescriptionEditor'>
                   <label>Description</label>
                   <RichTextEditor
                     value={bookForm.description || ""}
@@ -4039,7 +4434,7 @@ export default function Home() {
                   Copyright information
                   <input
                     value={bookForm.copyright || ""}
-                    placeholder="Copyright owner, year or notice"
+                    placeholder='Copyright owner, year or notice'
                     onChange={(e) =>
                       setBookForm({ ...bookForm, copyright: e.target.value })
                     }
@@ -4058,18 +4453,18 @@ export default function Home() {
                 <label>
                   Original source URL
                   <input
-                    type="url"
+                    type='url'
                     value={bookForm.sourceUrl}
                     onChange={(e) =>
                       setBookForm({ ...bookForm, sourceUrl: e.target.value })
                     }
                   />
                 </label>
-                <label className="bookWide coverUploader">
+                <label className='bookWide coverUploader'>
                   <span>Cover image</span>
                   <input
-                    type="file"
-                    accept="image/*"
+                    type='file'
+                    accept='image/*'
                     disabled={coverLoading}
                     onChange={(e) => {
                       void uploadCover(e.target.files?.[0] || null);
@@ -4077,17 +4472,30 @@ export default function Home() {
                     }}
                   />
                   {bookForm.coverImageUrl && (
-                    <div className="coverPreview">
+                    <div className='coverPreview'>
                       <img
                         src={bookForm.coverImageUrl}
-                        alt="Book cover preview"
+                        alt='Book cover preview'
                       />
                       <div>
                         <b>Cover uploaded</b>
                         <small>JPG, PNG or WebP · Maximum 8 MB</small>
                         <button
-                          type="button"
-                          onClick={() => void deleteManagedImage(api, token, { key: bookForm.coverImageKey, url: bookForm.coverImageUrl }).then(() => setBookForm({ ...bookForm, coverImageUrl: "", coverImageKey: "" })).catch((error) => setBookMessage(error.message))}
+                          type='button'
+                          onClick={() =>
+                            void deleteManagedImage(api, token, {
+                              key: bookForm.coverImageKey,
+                              url: bookForm.coverImageUrl,
+                            })
+                              .then(() =>
+                                setBookForm({
+                                  ...bookForm,
+                                  coverImageUrl: "",
+                                  coverImageKey: "",
+                                }),
+                              )
+                              .catch((error) => setBookMessage(error.message))
+                          }
                         >
                           Remove image
                         </button>
@@ -4110,16 +4518,18 @@ export default function Home() {
                       onSelect={(file) => void extractPdf(file)}
                     />
                     {bookForm.extraction?.sourceFile && (
-                      <div className="pdfLifecycleActions">
+                      <div className='pdfLifecycleActions'>
                         <div>
-                          <b>{bookForm.extraction?.sourceFile || "Uploaded PDF"}</b>
+                          <b>
+                            {bookForm.extraction?.sourceFile || "Uploaded PDF"}
+                          </b>
                           <small>
                             {bookForm.extraction?.pageCount || 0} page(s) ready
                           </small>
                         </div>
                         <button
-                          type="button"
-                          className="danger"
+                          type='button'
+                          className='danger'
                           disabled={pdfLoading}
                           onClick={() => void removePdf()}
                         >
@@ -4133,7 +4543,7 @@ export default function Home() {
                   bookForm.extraction?.sourceFile ||
                   bookForm.pages?.length > 0) && (
                   <BookPageBuilder
-                    kind="structured-book"
+                    kind='structured-book'
                     pages={bookForm.pages || []}
                     content={bookForm.content || ""}
                     api={api.replace(/\/$/, "")}
@@ -4147,10 +4557,10 @@ export default function Home() {
                   />
                 )}
               </div>
-              <div className="bookChecks">
+              <div className='bookChecks'>
                 <label>
                   <input
-                    type="checkbox"
+                    type='checkbox'
                     checked={bookForm.publicDomain}
                     onChange={(e) =>
                       setBookForm({
@@ -4163,7 +4573,7 @@ export default function Home() {
                 </label>
                 <label>
                   <input
-                    type="checkbox"
+                    type='checkbox'
                     checked={bookForm.published}
                     onChange={(e) =>
                       setBookForm({ ...bookForm, published: e.target.checked })
@@ -4172,18 +4582,32 @@ export default function Home() {
                   Publish in mobile app
                 </label>
               </div>
-              <div className="bookFormActions bookFormBottomActions">
-                <button type="button" onClick={() => setBookPreviewOpen(true)}>Preview</button>
-                <button type="button" className="clearFormButton" disabled={loading || pdfLoading || coverLoading} onClick={clearBookForm}>Clear form</button>
-                <button type="submit" disabled={loading || pdfLoading || coverLoading}>{loading ? "Saving..." : "Save Book"}</button>
+              <div className='bookFormActions bookFormBottomActions'>
+                <button type='button' onClick={() => setBookPreviewOpen(true)}>
+                  Preview
+                </button>
+                <button
+                  type='button'
+                  className='clearFormButton'
+                  disabled={loading || pdfLoading || coverLoading}
+                  onClick={clearBookForm}
+                >
+                  Clear form
+                </button>
+                <button
+                  type='submit'
+                  disabled={loading || pdfLoading || coverLoading}
+                >
+                  {loading ? "Saving..." : "Save Book"}
+                </button>
               </div>
             </form>
-            <section className="usersPanel bookListPanel">
+            <section className='usersPanel bookListPanel'>
               {bookPreviewOpen && (
                 <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label="Book preview"
+                  role='dialog'
+                  aria-modal='true'
+                  aria-label='Book preview'
                   style={{
                     position: "fixed",
                     inset: 0,
@@ -4210,25 +4634,25 @@ export default function Home() {
                       boxShadow: "0 24px 70px rgba(0,0,0,.3)",
                     }}
                   >
-                    <div className="liveBookPreview">
-                      <div className="previewTop">
+                    <div className='liveBookPreview'>
+                      <div className='previewTop'>
                         <div>
                           <span>LIVE APP PREVIEW</span>
                           <h2>Book Reader Preview</h2>
                           <p>Updates instantly while you prepare the book</p>
                         </div>
-                        <div className="previewActions">
+                        <div className='previewActions'>
                           <b>{bookForm.languageCode.toUpperCase()}</b>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => setBookPreviewOpen(false)}
-                            aria-label="Close book preview"
+                            aria-label='Close book preview'
                           >
-                            <span aria-hidden="true">×</span> Close preview
+                            <span aria-hidden='true'>×</span> Close preview
                           </button>
                         </div>
                       </div>
-                      <div className="uploadStatus">
+                      <div className='uploadStatus'>
                         <div>
                           <span>
                             {pdfLoading || batchLoading || coverLoading
@@ -4241,7 +4665,7 @@ export default function Home() {
                           </span>
                           <strong>{bookReadiness}%</strong>
                         </div>
-                        <div className="uploadTrack">
+                        <div className='uploadTrack'>
                           <i style={{ width: bookReadiness + "%" }} />
                         </div>
                         <small>
@@ -4256,17 +4680,17 @@ export default function Home() {
                               : "Your upload and conversion status will appear here"}
                         </small>
                       </div>
-                      <div className="phonePreview">
-                        <div className="phoneSpeaker" />
-                        <div className="phoneHeader">
+                      <div className='phonePreview'>
+                        <div className='phoneSpeaker' />
+                        <div className='phoneHeader'>
                           <i>‹</i>
                           <div>
                             <b>{bookForm.title || "Book title"}</b>
                             <small>{bookForm.language} · Reader preview</small>
                           </div>
-                          <span aria-label="Reader controls">Aa　♡</span>
+                          <span aria-label='Reader controls'>Aa　♡</span>
                         </div>
-                        <div className="phoneProgress">
+                        <div className='phoneProgress'>
                           <i
                             style={{
                               width: bookForm.content
@@ -4279,20 +4703,20 @@ export default function Home() {
                             }}
                           />
                         </div>
-                        <div className="phonePage" key={previewPageIndex}>
-                          <div className="previewPaper">
-                            <div className="previewCorners">
+                        <div className='phonePage' key={previewPageIndex}>
+                          <div className='previewPaper'>
+                            <div className='previewCorners'>
                               <i>❧</i>
                               <i>❧</i>
                               <i>❧</i>
                               <i>❧</i>
                             </div>
                             <label
-                              className="previewCrown"
-                              aria-label="Current PDF page"
+                              className='previewCrown'
+                              aria-label='Current PDF page'
                             >
                               <input
-                                type="number"
+                                type='number'
                                 min={1}
                                 max={previewPages.length}
                                 value={previewPageIndex + 1}
@@ -4308,12 +4732,12 @@ export default function Home() {
                                 }}
                               />
                             </label>
-                            <div className="previewOrnament">
+                            <div className='previewOrnament'>
                               <i />
                               <b>◆</b>
                               <i />
                             </div>
-                            <div className="previewBookHeading">
+                            <div className='previewBookHeading'>
                               <em>{bookForm.category || "BOOK"}</em>
                               <h3>
                                 {bookForm.title ||
@@ -4326,7 +4750,7 @@ export default function Home() {
                                 <p>{bookForm.description}</p>
                               ) : null}
                             </div>
-                            <div className="previewPageMeta">
+                            <div className='previewPageMeta'>
                               <span>
                                 {previewPageData.partTitle} · PAGE{" "}
                                 {previewPageData.pageIndex + 1}
@@ -4339,9 +4763,9 @@ export default function Home() {
                             <article>{previewPageText}</article>
                           </div>
                         </div>
-                        <div className="phoneToolbar">
+                        <div className='phoneToolbar'>
                           <button
-                            type="button"
+                            type='button'
                             disabled={previewPageIndex === 0}
                             onClick={() =>
                               setPreviewPage((page) => Math.max(0, page - 1))
@@ -4349,11 +4773,11 @@ export default function Home() {
                           >
                             ‹ Previous
                           </button>
-                          <span className="previewPageHint">
+                          <span className='previewPageHint'>
                             {previewPageIndex + 1} / {previewPages.length}
                           </span>
                           <button
-                            type="button"
+                            type='button'
                             disabled={
                               previewPageIndex >= previewPages.length - 1
                             }
@@ -4371,7 +4795,7 @@ export default function Home() {
                   </div>
                 </div>
               )}
-              <div className="usersHead">
+              <div className='usersHead'>
                 <div>
                   <h2>
                     {view === "book-library"
@@ -4385,7 +4809,7 @@ export default function Home() {
                 </div>
               </div>
               <div
-                className="bookLibraryNav"
+                className='bookLibraryNav'
                 style={{
                   display: "grid",
                   gridTemplateColumns: "minmax(0,1fr) minmax(120px,.55fr)",
@@ -4401,8 +4825,8 @@ export default function Home() {
                 <label style={{ fontSize: 10, fontWeight: 800 }}>
                   Find a book
                   <input
-                    aria-label="Search library books"
-                    placeholder="Title, author or category..."
+                    aria-label='Search library books'
+                    placeholder='Title, author or category...'
                     value={bookLibrarySearch}
                     onChange={(e) => setBookLibrarySearch(e.target.value)}
                     style={{
@@ -4418,7 +4842,7 @@ export default function Home() {
                 <label style={{ fontSize: 10, fontWeight: 800 }}>
                   Language
                   <select
-                    aria-label="Filter books by language"
+                    aria-label='Filter books by language'
                     value={bookLibraryLanguage}
                     onChange={(e) => setBookLibraryLanguage(e.target.value)}
                     style={{
@@ -4430,7 +4854,7 @@ export default function Home() {
                       background: "#fff",
                     }}
                   >
-                    <option value="">All languages</option>
+                    <option value=''>All languages</option>
                     {bookLanguages.map((item) => (
                       <option key={item.code} value={item.code}>
                         {item.label}
@@ -4441,7 +4865,7 @@ export default function Home() {
                 <label style={{ fontSize: 10, fontWeight: 800 }}>
                   Status
                   <select
-                    aria-label="Filter books by status"
+                    aria-label='Filter books by status'
                     value={bookLibraryStatus}
                     onChange={(e) => setBookLibraryStatus(e.target.value)}
                     style={{
@@ -4453,13 +4877,13 @@ export default function Home() {
                       background: "#fff",
                     }}
                   >
-                    <option value="">All status</option>
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
+                    <option value=''>All status</option>
+                    <option value='published'>Published</option>
+                    <option value='draft'>Draft</option>
                   </select>
                 </label>
                 <button
-                  type="button"
+                  type='button'
                   disabled={
                     !bookLibrarySearch &&
                     !bookLibraryLanguage &&
@@ -4484,7 +4908,7 @@ export default function Home() {
                   Clear
                 </button>
               </div>
-              <div className="bookRows">
+              <div className='bookRows'>
                 {Array.from(
                   new Set(
                     visibleLibrary.map((book) => book.language || "English"),
@@ -4493,7 +4917,7 @@ export default function Home() {
                   .sort()
                   .map((languageName) => (
                     <section
-                      className="bookLanguageGroup"
+                      className='bookLanguageGroup'
                       key={languageName as string}
                     >
                       <header>
@@ -4517,42 +4941,45 @@ export default function Home() {
                         )
                         .map((book) => (
                           <article key={book.slug}>
-                            <div className="bookLibraryThumb">
+                            <div className='bookLibraryThumb'>
                               {book.coverImageUrl ? (
-                                <img src={book.coverImageUrl} alt="" />
+                                <img src={book.coverImageUrl} alt='' />
                               ) : (
                                 <span>
                                   {String(book.title || "BK").slice(0, 2)}
                                 </span>
                               )}
                             </div>
-                            <div className="bookLibraryCopy">
+                            <div className='bookLibraryCopy'>
                               <b>{book.title}</b>
                               <strong>{book.category || "Books"}</strong>
                               {book.description ? (
-                                <p>{bookDescriptionSummary(book.description)}</p>
+                                <p>
+                                  {bookDescriptionSummary(book.description)}
+                                </p>
                               ) : null}
                               <p>
                                 {book.author || "Unknown author"} ·{" "}
-                                {book.published === false
+                                {book._pendingRequestId ? "Your latest draft · Awaiting approval" : book.published === false
                                   ? "Draft"
                                   : "Published"}
                               </p>
                             </div>
-                            <div className="bookRowActions">
+                            <div className='bookRowActions'>
                               <button
-                                type="button"
+                                type='button'
                                 disabled={bookAction === book.slug}
                                 onClick={() => void editBook(book)}
                               >
                                 {bookAction === book.slug
                                   ? "Loading..."
-                                  : "Edit"}
+                                  : book._pendingRequestId ? "Continue draft" : "Edit"}
                               </button>
                               <button
-                                type="button"
-                                className="clearBookButton"
-                                disabled={bookAction === book.slug}
+                                type='button'
+                                className='clearBookButton'
+                                title={book._pendingRequestId ? "This is your private pending draft. Reopen it to continue editing." : undefined}
+                                disabled={bookAction === book.slug || !!book._pendingRequestId}
                                 onClick={() => void clearBook(book)}
                               >
                                 Delete
@@ -4563,7 +4990,7 @@ export default function Home() {
                     </section>
                   ))}
                 {visibleLibrary.length === 0 && (
-                  <p className="empty">
+                  <p className='empty'>
                     {bookLibraryItems.length
                       ? "No books match these filters."
                       : "No books saved yet."}

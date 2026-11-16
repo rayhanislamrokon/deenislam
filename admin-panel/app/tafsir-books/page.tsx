@@ -136,6 +136,8 @@ export default function TafsirBooksPage() {
           },
         ),
         body = await response.json();
+      if (body.data?.status === "pending") { if (body.data.draft) setForm((current: any) => ({ ...current, ...body.data.draft }));  setMessage(body.message || "Change submitted to Super Admin for approval."); return; }
+
       if (!response.ok) throw Error(body.message);
       setMessage(
         id

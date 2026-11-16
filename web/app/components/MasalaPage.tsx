@@ -1,9 +1,6 @@
 "use client";
 
-import { MasalaWorkspace, MASALA_QA_DATA, type QAItem } from "./MasalaWorkspace";
-
-export { MASALA_QA_DATA };
-export type { QAItem };
+import { MasalaWorkspace } from "./MasalaWorkspace";
 
 export default function MasalaPage({
   embedded = false,

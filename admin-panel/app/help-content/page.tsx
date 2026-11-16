@@ -41,6 +41,8 @@ export default function HelpContentPage() {
     try {
       const response = await fetch(`${API}/api/admin/help-content`, { method: "PUT", headers: headers(), body: JSON.stringify(form) });
       const result = await response.json();
+      if (result.data?.status === "pending") { if (result.data.draft) setForm((current: any) => ({ ...current, ...result.data.draft }));  commitRichTextUploads(); setMessage(result.message || "Change submitted to Super Admin for approval."); return; }
+
       if (!response.ok) throw new Error(result.message);
       commitRichTextUploads();
       setForm({ ...fallback, ...result.data });

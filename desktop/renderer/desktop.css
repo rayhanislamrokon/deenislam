@@ -1,0 +1,11 @@
+:root {
+  --font-sans: 'Geist Variable', 'Noto Sans Bengali', 'Segoe UI', sans-serif;
+  --font-serif: 'Lora Variable', 'Noto Sans Bengali', Georgia, serif;
+  --font-arabic: 'Noto Naskh Arabic', serif;
+}
+
+html, body, #root { min-height: 100%; }
+.desktop-error { max-width: 580px; margin: 12vh auto; padding: 32px; text-align: center; }
+.desktop-error img { width: 88px; border-radius: 20px; }
+.desktop-error h1 { font-size: 26px; }
+.desktop-error a { display: inline-block; margin-top: 16px; padding: 12px 24px; background: #08754f; color: white; border-radius: 12px; }

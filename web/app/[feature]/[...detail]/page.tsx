@@ -46,5 +46,5 @@ export default async function FeatureDetailPage({ params }: DetailPageProps) {
   if (!VALID_FEATURE_SLUGS.has(feature)) notFound();
 
   const { default: HomePage } = await import("../../page");
-  return <HomePage />;
+  return <HomePage initialFeatureSlug={feature} />;
 }

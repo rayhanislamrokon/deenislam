@@ -2,6 +2,14 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
+function validDeletionPath(path) {
+  try {
+    const parts = String(path || '').split('?')[0].split('/').filter(Boolean).map(decodeURIComponent);
+    return parts[0] === 'api' && parts[1] === 'admin' && parts.length >= 3 &&
+      !parts.some(part => ['undefined','null','[object Object]'].includes(part));
+  } catch { return false; }
+}
+
 function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
   const router = express.Router(),
     internalSecret = crypto.randomBytes(32).toString("hex");
@@ -116,6 +124,9 @@ function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
           );
           return res.json({ message: "Deletion request rejected." });
         }
+        if (item.resourceType !== 'user-account' && !validDeletionPath(item.path)) {
+          return res.status(400).json({message:'This request has an invalid content ID. Reject it and submit a new deletion request from the content library.'});
+        }
         await getRequests().updateOne(
           { _id: id, status: "pending" },
           {
@@ -182,6 +193,7 @@ function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
   router.use(async (req, res, next) => {
     if (req.method !== "DELETE" || !req.path.startsWith("/api/admin/"))
       return next();
+    if (!validDeletionPath(req.originalUrl)) return res.status(400).json({message:'A valid content ID is required. Reload the library and select the content again.'});
     if (req.get("x-deletion-approval") === internalSecret) return next();
     const user = actor(req);
     if (!user) return next();

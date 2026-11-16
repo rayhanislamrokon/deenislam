@@ -229,6 +229,7 @@ export default function SahabaAdmin() {
         }),
         j = await json(r);
       if (!r.ok) throw Error(j.message);
+      if (j.data?.status === "pending") { if (j.data.draft) setForm((current: any) => ({ ...current, ...j.data.draft }));  commitRichTextUploads(); setMessage(j.message); return; }
       commitRichTextUploads();
       setMessage(j.message || "Biography saved successfully.");
       setForm(empty);

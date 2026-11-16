@@ -6,6 +6,9 @@ const SECTION_PERMISSION = {
   tafsir: "tafsir.manage",
   hadith: "hadith.manage",
   books: "books.manage",
+  pdf_books: "pdf_books.manage",
+  blogs: "blogs.manage",
+  masala: "masala.manage",
   duas: "duas.manage",
   amol: "amol.manage",
   sahaba: "sahaba.manage",
@@ -44,12 +47,16 @@ function createContentEngagementAdminRouter(getAnalytics, jwtSecret) {
       if (!sections.length && !superAdmin) return res.json({ data: { days, scope: [], totals: { views: 0, readers: 0, webViews: 0, webReaders: 0, appViews: 0, appReaders: 0, staySeconds: 0, completions: 0 }, sections: [], topContent: [], daily: [] } });
       const from = new Date(Date.now() - (days - 1) * 86400000);
       from.setHours(0, 0, 0, 0);
-      const match = { type: { $in: ["content_view", "content_heartbeat", "content_complete"] }, createdAt: { $gte: from }, ...(requestedSection ? { section: requestedSection } : superAdmin ? {} : { section: { $in: sections } }) };
+      const match = { type: { $in: ["content_view", "content_heartbeat", "content_complete"] }, createdAt: { $gte: from, $lte: new Date() }, section: requestedSection || { $in: sections } };
+      const contentId = String(req.query.contentId || "").trim().slice(0,180);
+      if (contentId && !requestedSection) return res.status(400).json({message:"Select a category before opening content details."});
+      if (contentId) match.contentId = contentId;
+      const ranking = ['views','readers','staySeconds'].includes(req.query.metric) ? req.query.metric : 'views';
       const collection = getAnalytics();
       const [totalsRows, sectionRows, contentRows, dailyRows] = await Promise.all([
         collection.aggregate([{ $match: match }, { $group: { _id: null, views: { $sum: { $cond: [{ $eq: ["$type", "content_view"] }, 1, 0] } }, readers: { $addToSet: "$deviceId" }, webViews: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "content_view"] }, { $eq: ["$platform", "web"] }] }, 1, 0] } }, appViews: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "content_view"] }, { $ne: ["$platform", "web"] }] }, 1, 0] } }, webReaders: { $addToSet: { $cond: [{ $eq: ["$platform", "web"] }, "$deviceId", "$$REMOVE"] } }, appReaders: { $addToSet: { $cond: [{ $ne: ["$platform", "web"] }, "$deviceId", "$$REMOVE"] } }, staySeconds: { $sum: "$durationSeconds" }, completions: { $sum: { $cond: [{ $eq: ["$type", "content_complete"] }, 1, 0] } } } }]).toArray(),
         collection.aggregate([{ $match: match }, { $group: { _id: "$section", views: { $sum: { $cond: [{ $eq: ["$type", "content_view"] }, 1, 0] } }, readers: { $addToSet: "$deviceId" }, staySeconds: { $sum: "$durationSeconds" }, completions: { $sum: { $cond: [{ $eq: ["$type", "content_complete"] }, 1, 0] } } } }, { $sort: { views: -1 } }]).toArray(),
-        collection.aggregate([{ $match: { ...match, type: { $in: ["content_view", "content_heartbeat"] } } }, { $group: { _id: { section: "$section", contentId: "$contentId", title: "$contentTitle" }, views: { $sum: { $cond: [{ $eq: ["$type", "content_view"] }, 1, 0] } }, readers: { $addToSet: "$deviceId" }, staySeconds: { $sum: "$durationSeconds" } } }, { $sort: { views: -1, staySeconds: -1 } }, { $limit: 20 }]).toArray(),
+        collection.aggregate([{ $match: { ...match, type: { $in: ["content_view", "content_heartbeat"] } } }, { $group: { _id: { section: "$section", contentId: "$contentId" }, title: { $last: "$contentTitle" }, views: { $sum: { $cond: [{ $eq: ["$type", "content_view"] }, 1, 0] } }, readers: { $addToSet: "$deviceId" }, staySeconds: { $sum: "$durationSeconds" } } }, { $set: { readerCount: { $size: { $filter: { input: '$readers', as: 'reader', cond: { $and: [{ $ne: ['$$reader',null] }, { $ne: ['$$reader',''] }] } } } } } }, { $sort: { [ranking === 'readers' ? 'readerCount' : ranking]: -1, views: -1, staySeconds: -1 } }, { $limit: 20 }]).toArray(),
         collection.aggregate([{ $match: match }, { $group: { _id: { date: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Dhaka" } }, type: "$type" }, count: { $sum: 1 }, readers: { $addToSet: "$deviceId" }, staySeconds: { $sum: "$durationSeconds" } } }, { $sort: { "_id.date": 1 } }]).toArray(),
       ]);
       const totals = totalsRows[0] || { views: 0, readers: [], staySeconds: 0, completions: 0 };
@@ -67,7 +74,7 @@ function createContentEngagementAdminRouter(getAnalytics, jwtSecret) {
           const row = sectionStats.get(section) || {};
           return { section, views: row.views || 0, readers: (row.readers || []).filter(Boolean).length, staySeconds: row.staySeconds || 0, completions: row.completions || 0 };
         }),
-        topContent: contentRows.map(row => ({ section: row._id.section || "other", contentId: row._id.contentId || "", title: row._id.title || row._id.contentId || "Untitled", views: row.views || 0, readers: (row.readers || []).filter(Boolean).length, staySeconds: row.staySeconds || 0 })),
+        topContent: contentRows.map(row => ({ section: row._id.section || "other", contentId: row._id.contentId || "", title: row.title || row._id.contentId || "Untitled", views: row.views || 0, readers: (row.readers || []).filter(Boolean).length, staySeconds: row.staySeconds || 0 })),
         daily: [...dailyMap.values()].map(row => ({ ...row, readers: row.readers.size })),
       } });
     } catch (error) {
@@ -78,4 +85,4 @@ function createContentEngagementAdminRouter(getAnalytics, jwtSecret) {
   return router;
 }
 
-module.exports = { createContentEngagementAdminRouter };
+module.exports = { createContentEngagementAdminRouter, allowedSections, SECTION_PERMISSION };

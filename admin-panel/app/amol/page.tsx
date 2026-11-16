@@ -136,6 +136,7 @@ export default function AmolAdmin() {
         ),
         body = await parse(response);
       if (!response.ok) throw Error(body.message);
+      if (body.data?.status === "pending") { if (body.data.draft) setForm((current: any) => ({ ...current, ...body.data.draft }));  commitRichTextUploads(); setMessage(body.message); return; }
       commitRichTextUploads();
       setMessage(body.message || "Amol saved successfully.");
       setForm(blank);

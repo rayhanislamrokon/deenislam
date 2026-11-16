@@ -307,6 +307,7 @@ export default function DailyPrayerControl() {
         }),
         j = await json(r);
       if (!r.ok) throw Error(j.message);
+      if (j.data?.status === "pending") { if (j.data.draft) setForm((current: any) => ({ ...current, ...j.data.draft }));  setMessage(j.message); return; }
       setMessage(j.message);
       await load();
     } catch (e: any) {

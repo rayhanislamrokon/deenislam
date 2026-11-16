@@ -909,7 +909,7 @@ export default function RichTextEditor({
               </div>
             </div>
           )}
-          <EditorContent editor={editor} />
+          <EditorContent className="richEditorViewport" editor={editor} />
           <div className="editorFooter">
             <span>Rich text - formatting saves automatically</span>
             <b>{editor.getText().length.toLocaleString()} characters</b>
@@ -964,6 +964,10 @@ export default function RichTextEditor({
       )}
       <style jsx global>{`
         .tiptapShell {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+          box-sizing: border-box;
           border: 1px solid #c8d9cd;
           border-radius: 12px;
           overflow: clip;
@@ -1167,7 +1171,40 @@ export default function RichTextEditor({
             display: none;
           }
         }
+        .richEditorViewport {
+          max-height: clamp(320px, 62vh, 700px);
+          overflow-y: auto;
+          overflow-x: hidden;
+          scrollbar-gutter: stable;
+          scrollbar-width: auto;
+          scrollbar-color: #82ab91 #eef4ef;
+          scroll-padding-block: 24px;
+          overscroll-behavior-y: contain;
+        }
+        .richEditorViewport::-webkit-scrollbar {
+          width: 12px;
+        }
+        .richEditorViewport::-webkit-scrollbar-track {
+          background: #eef4ef;
+          border-left: 1px solid #e1ebe3;
+        }
+        .richEditorViewport::-webkit-scrollbar-thumb {
+          background: #82ab91;
+          border: 3px solid #eef4ef;
+          border-radius: 10px;
+          min-height: 42px;
+        }
+        .richEditorViewport::-webkit-scrollbar-thumb:hover {
+          background: #477c5a;
+        }
+        .tiptapShell.compact .richEditorViewport {
+          max-height: 400px;
+        }
         .richEditorBody {
+          min-width: 0;
+          max-width: 100%;
+          box-sizing: border-box;
+          overflow-wrap: anywhere;
           position: relative;
           z-index: 1;
           min-height: 430px;
@@ -1214,7 +1251,7 @@ export default function RichTextEditor({
           max-width: 100%;
           font-size: 22px !important;
           line-height: 1.85 !important;
-          overflow-wrap: break-word !important;
+          overflow-wrap: anywhere !important;
           word-break: normal !important;
           white-space: normal !important;
         }
@@ -1222,7 +1259,7 @@ export default function RichTextEditor({
           max-width: 100%;
           font-size: 22px !important;
           line-height: 1.85 !important;
-          overflow-wrap: break-word !important;
+          overflow-wrap: anywhere !important;
           word-break: normal !important;
           margin-bottom: 18px;
         }

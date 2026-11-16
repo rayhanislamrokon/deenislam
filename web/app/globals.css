@@ -21189,278 +21189,638 @@ body.dialog-open {
   }
 }
 
-/* Islamic Books — app-inspired library. */
+/* ========================================================
+   ISLAMIC BOOKS — AUTHENTIC CLASSICAL LIBRARY STYLING
+   ======================================================== */
 .app-books {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: auto;
-  padding: 4px 2px 40px
+  padding: 8px 12px 60px;
 }
 
-.app-books-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px;
-  gap: 12px;
-  margin-bottom: 22px;
-  padding: 14px;
-  border: 1px solid #dbe9e1;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #f7fcf8, #edf8f1);
-  box-shadow: 0 8px 24px rgba(14, 76, 55, .06)
-}
-
-.app-books-search {
-  height: 46px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  border: 1px solid #d7e6dd;
-  border-radius: 12px;
-  background: #fff;
-  color: #087a50
-}
-
-.app-books-search>span {
-  font-size: 22px;
-  line-height: 1
-}
-
-.app-books-search input {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit
-}
-
-.app-books-tools>select {
-  height: 46px;
-  padding: 0 14px;
-  border: 1px solid #d7e6dd;
-  border-radius: 12px;
-  outline: 0;
-  background: #fff;
-  color: #123f32;
-  font-weight: 700;
-  cursor: pointer
-}
-
-.app-books-categories {
-  display: flex;
-  gap: 9px;
-  padding: 3px 0 20px;
-  overflow-x: auto;
-  scrollbar-width: none
-}
-
-.app-books-categories::-webkit-scrollbar {
-  display: none
-}
-
-.app-books-categories button {
-  height: 36px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 19px;
-  background: #edf8f0;
-  color: #075b3f;
-  font-size: 11px;
-  white-space: nowrap
-}
-
-.app-books-categories button.active {
-  background: #075b3f;
-  color: #fff
-}
-
-.app-books>header {
+/* 1. HERO BANNER */
+.app-books-hero {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 5px 0 18px;
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: linear-gradient(120deg, #064d3d, #09815a);
-  box-shadow: 0 10px 24px rgba(5, 86, 61, .14)
+  gap: 24px;
+  padding: 30px 32px;
+  margin-bottom: 24px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #032d20 0%, #065139 50%, #096d4e 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 16px 40px -8px rgba(3, 45, 32, 0.22);
+  overflow: hidden;
 }
-
-.app-books>header h2 {
+.app-books-hero::before {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.books-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+.books-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #f7e394;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.star-gold {
+  color: #f7e394;
+}
+.books-hero-content h2 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+.books-hero-content p {
   margin: 0;
-  color: #fff;
-  font: 800 24px var(--font-serif)
+  color: #d1ebe0;
+  font-size: 13px;
+  line-height: 1.6;
 }
-
-.app-books>header p {
-  margin: 4px 0 0;
-  color: #d7eee5;
-  font-size: 11px
-}
-
-.app-books>header nav {
+.books-hero-stats {
+  position: relative;
+  z-index: 2;
   display: flex;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--card)
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
 }
-
-.app-books>header nav button {
+.books-count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e6f6ee;
+  font-size: 11px;
+  font-weight: 600;
+}
+.books-count-chip b {
+  color: #f7e394;
+  font-weight: 800;
+}
+.books-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.books-view-toggle button {
   width: 36px;
   height: 32px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 9px;
   background: transparent;
-  color: #075b3f;
-  font-size: 18px
-}
-
-.app-books>header nav button.active {
-  background: #dff2e5
-}
-
-.app-books-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(245px, 280px));
-  gap: 24px;
-  align-items: stretch
-}
-
-.app-books-grid>article {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid #dce9e1;
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: 0 8px 24px rgba(17, 73, 54, .08);
+  color: #c0dfd1;
+  font-size: 16px;
   cursor: pointer;
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease
+  transition: all 0.2s ease;
+}
+.books-view-toggle button.active {
+  background: #ffffff;
+  color: #054832;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.app-books-grid>article:hover {
-  transform: translateY(-5px);
-  border-color: #9cccb3;
-  box-shadow: 0 16px 34px rgba(17, 73, 54, .14)
+/* 2. FILTER SUITE */
+.app-books-filter-suite {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 28px;
 }
-
-.app-book-cover {
-  height: 320px;
+.books-search-wrapper {
   position: relative;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid #dce8e0;
+  box-shadow: 0 4px 18px rgba(10, 50, 35, 0.04);
+  transition: all 0.2s ease;
+}
+.books-search-wrapper:focus-within {
+  border-color: #0b7a54;
+  box-shadow: 0 0 0 3px rgba(11, 122, 84, 0.12), 0 8px 24px rgba(10, 50, 35, 0.08);
+}
+.books-search-wrapper .search-icon {
+  font-size: 18px;
+  margin-right: 12px;
+  opacity: 0.7;
+}
+.books-search-wrapper input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: #163628;
+}
+.books-search-wrapper input::placeholder {
+  color: #8fa096;
+}
+.clear-search-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: #e2ede6;
+  color: #4b6357;
+  font-size: 11px;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  border: 0;
-  border-radius: 0;
-  background: radial-gradient(circle at 50% 34%, #fff 0, #eef7f1 72%);
-  box-shadow: none
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.clear-search-btn:hover {
+  background: #cbdcd1;
 }
 
-.app-book-cover img {
+/* Quick Category Pills */
+.books-category-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.books-category-pills::-webkit-scrollbar {
+  display: none;
+}
+.books-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #f0f7f3;
+  color: #174836;
+  border: 1px solid #d6e8dd;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.books-cat-pill:hover {
+  background: #e1f2e8;
+  border-color: #b7dbcb;
+  transform: translateY(-1px);
+}
+.books-cat-pill.active {
+  background: #06513f;
+  color: #ffffff;
+  border-color: #06513f;
+  box-shadow: 0 4px 12px rgba(6, 81, 63, 0.25);
+}
+
+/* 3. BOOK GRID & CARD */
+.app-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 28px;
+}
+.app-books-grid > article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dce8e0;
+  box-shadow: 0 10px 28px rgba(15, 60, 44, 0.06);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+.app-books-grid > article:hover {
+  transform: translateY(-8px);
+  border-color: #0a875f;
+  box-shadow: 0 22px 48px -10px rgba(5, 75, 50, 0.2);
+}
+
+/* 4. REALISTIC ISLAMIC HARDCOVER COVER */
+.app-book-cover {
+  position: relative;
+  height: 320px;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 -10px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* 3D Spine Crease */
+.book-spine-crease {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.08) 55%, rgba(255, 255, 255, 0.22) 100%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Leather Sheen Highlight */
+.book-cover-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%, rgba(0, 0, 0, 0.3) 100%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Actual image if present */
+.book-actual-img {
   width: 100%;
   height: 100%;
-  object-fit: cover
-}
-
-.app-book-cover>b {
-  padding: 14px;
-  color: #697b70;
-  font: 24px/1.5 serif;
-  text-align: center
-}
-
-.app-book-cover>span {
+  object-fit: cover;
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 11px;
-  padding: 6px;
-  border-radius: 8px;
-  background: #ffffffe8;
-  color: #075b3f;
+  inset: 0;
+}
+
+/* Ornamental Hardcover Inset Frame */
+.book-ornamental-frame {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
   text-align: center;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 1px
+  border: 1.5px solid;
+  border-radius: 12px;
+  padding: 14px 10px;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.4);
 }
 
-.app-book-cover>button {
+/* 4 Corner Arabesque Stars */
+.corner-ornament {
   position: absolute;
-  right: 9px;
-  top: 9px;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.9;
+  user-select: none;
+}
+.corner-tl { top: 4px; left: 6px; }
+.corner-tr { top: 4px; right: 6px; }
+.corner-bl { bottom: 4px; left: 6px; }
+.corner-br { bottom: 4px; right: 6px; }
+
+/* Calligraphy & Badges */
+.cover-bismillah {
+  font-size: 13px;
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  letter-spacing: 0.6px;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.cover-header-tag {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+
+/* Center Content & Title */
+.cover-center-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+  max-width: 90%;
+}
+.cover-medallion-icon {
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #fff;
-  color: #075b3f;
-  font-size: 18px;
-  box-shadow: 0 3px 10px #1233
+  border: 1.5px solid;
+  background: rgba(0, 0, 0, 0.25);
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
-
-.app-books article>section {
-  padding: 15px 16px 17px
+.cover-icon-symbol {
+  font-size: 20px;
 }
-
-.app-books h3 {
+.cover-main-title {
   margin: 0;
-  color: var(--ink);
-  font: 800 16px/1.35 var(--font-serif)
-}
-
-.app-books article>section p {
-  margin: 4px 0 0;
-  color: #68766e;
-  font-size: 11px;
-  line-height: 1.55
-}
-
-.app-books .app-book-description {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.2px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
   display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  min-height: 51px
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-
-.app-books article>section small {
-  display: block;
+.cover-arabic-title {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  font-size: 16px;
+  line-height: 1.3;
   margin-top: 5px;
-  color: #b58919;
-  font-size: 9px
+  opacity: 0.95;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
-.app-books article>section em {
+/* Bottom Author & Stamp */
+.cover-bottom-meta {
+  width: 100%;
+}
+.cover-author-text {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90%;
+  margin: 0 auto 5px;
+}
+.cover-edition-tag {
   display: inline-block;
-  margin-top: 7px;
-  padding: 4px 6px;
-  border-radius: 5px;
-  background: #e5f5ea;
-  color: #075b3f;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid;
   font-size: 7px;
-  font-style: normal;
-  font-weight: 800
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: rgba(0, 0, 0, 0.2);
 }
 
+/* Floating Badges on Cover */
+.cover-category-badge {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  z-index: 10;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  color: #fce79f;
+  border: 1px solid rgba(252, 231, 159, 0.35);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+.cover-bookmark-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.cover-bookmark-btn:hover {
+  transform: scale(1.1);
+  background: #042e20;
+  border-color: #d4af37;
+  color: #d4af37;
+}
+.cover-bookmark-btn.saved {
+  background: #042e20;
+  border-color: #d4af37;
+}
+
+/* 5. BOOK CARD DETAILS */
+.app-book-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+}
+.book-title-row h3 {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #12382c;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.2s ease;
+}
+.app-books-grid > article:hover .book-title-row h3 {
+  color: #06513f;
+}
+.book-author-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: #63776d;
+}
+.author-icon {
+  font-size: 13px;
+}
+.author-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+.verified-author-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #059669;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+}
+.app-book-description {
+  font-size: 12px;
+  color: #55685f;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 38px;
+  margin: 0 0 16px;
+}
+
+/* Meta Chips */
+.book-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  margin-bottom: 18px;
+}
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #f0f7f3;
+  color: #075b3f;
+  border: 1px solid #dce9e1;
+}
+.chip-verified {
+  background: #e6f6ee;
+  color: #057a53;
+  border-color: #bfe6d2;
+}
+
+/* Read Book Button */
+.book-action-row {
+  margin-top: auto;
+}
+.book-read-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #06513f 0%, #0a7354 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  box-shadow: 0 4px 14px rgba(6, 81, 63, 0.22);
+}
+.book-read-btn:hover {
+  background: linear-gradient(135deg, #075b47 0%, #0c8a65 100%);
+  box-shadow: 0 6px 20px rgba(6, 81, 63, 0.32);
+  transform: translateY(-2px);
+}
+.btn-arrow {
+  transition: transform 0.2s ease;
+}
+.book-read-btn:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+/* 6. LIST VIEW MODE */
 .app-books-list {
   display: grid;
-  gap: 12px
+  gap: 16px;
 }
-
-.app-books-list>article {
-  padding: 10px;
+.app-books-list > article {
   display: grid;
-  grid-template-columns: 92px 1fr;
-  gap: 14px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--card);
-  cursor: pointer
+  grid-template-columns: 140px 1fr;
+  gap: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dce8e0;
+  box-shadow: 0 6px 20px rgba(15, 60, 44, 0.05);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.app-books-list > article:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(15, 60, 44, 0.12);
+}
+.app-books-list .app-book-cover {
+  height: 100%;
+  min-height: 200px;
+  border-radius: 20px 0 0 20px;
+  border-bottom: 0;
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+.app-books-list .app-book-details {
+  padding: 20px 24px 20px 0;
 }
 
-.app-books-list .app-book-cover {
-  height: 120px
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .app-books-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 20px;
+  }
+  .books-hero-stats {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .app-books-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .app-books-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-books-list > article {
+    grid-template-columns: 1fr;
+  }
+  .app-books-list .app-book-cover {
+    height: 280px;
+    border-radius: 20px 20px 0 0;
+  }
+  .app-books-list .app-book-details {
+    padding: 16px 18px;
+  }
 }
 
 .dark .app-books-categories button {
@@ -29965,3 +30325,42 @@ body.dialog-open {
 .footer-responsive .footer-live-content .footer-socials a:hover{background:#08624d!important;color:#fff5d7!important;border-color:#08624d!important;transform:translateY(-2px)}
 .footer-responsive .footer-live-content .footer-socials a:focus-visible{outline:2px solid #087451;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.footer-responsive .footer-live-content .footer-socials a{transition:none}.footer-responsive .footer-live-content .footer-socials a:hover{transform:none}}
+
+/* Islamic History chapter reading layout */
+.history-chapter{width:100%;max-width:980px;margin:0 auto;padding:8px 16px 32px}
+.history-chapter>.section-back{display:inline-flex;width:auto;max-width:100%;align-items:center;justify-content:flex-start;min-height:40px;padding:10px 15px;margin:0 0 18px;background:#fff;border:1px solid #dce8df;border-radius:11px;color:#52735d;font-size:13px;line-height:1.5;cursor:pointer}
+.history-chapter>header{position:relative;padding:32px 34px;border-radius:21px;background:linear-gradient(115deg,#064e3b,#087b54);border:1px solid #0f7856;box-shadow:0 10px 28px #13512d13;margin-bottom:22px}
+.history-chapter>header>small{display:block;color:#e8cf87;font-size:10px;letter-spacing:1.2px;font-weight:700;line-height:1.8}
+.history-chapter>header>h1{display:block;color:#fff;font-size:30px;font-weight:750;letter-spacing:-.5px;line-height:1.35;margin:12px 0 8px}
+.history-chapter>header>p{margin:0;color:#c9e4d5;font-size:14px;line-height:1.7}
+.history-chapter>article{padding:32px 34px;border:1px solid #dfe8df;border-radius:20px;background:#fff;box-shadow:0 8px 30px #2c491f06}
+.history-chapter>article>h2{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#809780;margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid #e8eee5}
+.history-chapter .history-content{overflow-wrap:anywhere;max-width:100%;color:#35503d}
+.history-chapter .history-content>p{margin-bottom:18px}
+.history-chapter .history-content img{max-width:100%;height:auto;border-radius:12px}
+.history-chapter .sahaba-page-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:none;border:1px solid #e1eade;border-radius:13px;padding:10px;margin:28px 0 22px;background:#f8fbf6}
+.history-chapter .sahaba-page-nav>button{flex:0 1 auto;width:auto;min-height:40px;padding:10px 16px;border:1px solid #dce8d8;border-radius:9px;background:#fff;color:#3c694b;font-size:12px;font-weight:600;cursor:pointer}
+.history-chapter .sahaba-page-nav>button:last-child{background:#08794f;border-color:#08794f;color:#fff}
+.history-chapter .sahaba-page-nav>button:disabled{opacity:.45;cursor:not-allowed;background:#eaf0e7;color:#81917e;border-color:#e3eadd}
+.history-chapter .sahaba-page-nav>span{font-size:11px;color:#7d927b;font-weight:600;white-space:nowrap}
+.history-chapter>article>aside{padding:18px 20px;border:1px solid #e1ebda;border-left:3px solid #a1bb7a;border-radius:11px;background:#f5f9f0;margin-top:20px;color:#537044}
+.history-chapter>article>aside>b{display:block;font-size:12px;color:#476739;margin-bottom:7px}
+.history-chapter>article>aside>p{font-size:13px;line-height:1.8;margin:0;color:#76856d}
+.history-chapter>footer{display:flex;align-items:center;gap:9px;margin-top:20px;padding:16px 0 0;border-top:1px solid #e6ede3;background:transparent;flex-wrap:wrap}
+.history-chapter>footer>button{height:auto;min-height:40px;padding:10px 16px;border:1px solid #dce7d7;border-radius:10px;background:#fff;color:#487341;font-size:12px;font-weight:600;cursor:pointer}
+.history-chapter>footer>button:last-child{background:#edf5e8;color:#437039}
+.history-chapter>footer>button:disabled{opacity:.4;cursor:not-allowed}
+.history-chapter>footer>i{flex:1}
+.history-chapter button:focus-visible{outline:3px solid #d3b867;outline-offset:3px}
+@media(max-width:600px){.history-chapter{padding:0 0 24px}.history-chapter>header{padding:25px 23px;border-radius:16px}.history-chapter>header>h1{font-size:25px}.history-chapter>article{padding:24px 20px;border-radius:16px}.history-chapter .sahaba-page-nav{gap:7px;padding:8px}.history-chapter .sahaba-page-nav>button{font-size:11px;padding:9px 10px}.history-chapter>footer{gap:7px}.history-chapter>footer>button{padding:10px 12px;font-size:11px}}
+
+
+/* Book reader pagination */
+.islamic-book-reading article>nav.sahaba-page-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:13px 16px;margin:20px 0 0;border:1px solid #e0e8dd;border-radius:14px;background:#f9fbf7;box-shadow:none;min-height:0}
+.islamic-book-reading article>nav.sahaba-page-nav>button{width:auto;min-width:0;min-height:40px;height:auto;flex:none;padding:10px 17px;font-size:13px;font-weight:600;line-height:1.4;border:1px solid #dce6d6;border-radius:9px;background:#fff;color:#4e7145;cursor:pointer;justify-self:start;white-space:nowrap}
+.islamic-book-reading article>nav.sahaba-page-nav>button:last-child{justify-self:end;background:#08764e;color:#fff;border-color:#08764e;box-shadow:0 2px 5px #126a3910}
+.islamic-book-reading article>nav.sahaba-page-nav>span{display:block;width:auto;min-width:56px;padding:7px 11px;border-radius:8px;background:#edf3e7;font-size:12px;font-weight:600;color:#778e63;white-space:nowrap;text-align:center}
+.islamic-book-reading article>nav.sahaba-page-nav>button:disabled{opacity:1;background:#f0f3ed;color:#a8b2a0;border-color:#e6ebe1;box-shadow:none;cursor:not-allowed}
+.islamic-book-reading article>nav.sahaba-page-nav>button:hover:not(:disabled){filter:brightness(.96)}
+.islamic-book-reading article>nav.sahaba-page-nav>button:focus-visible{outline:3px solid #cbdab7;outline-offset:3px}
+@media(max-width:540px){.islamic-book-reading article>nav.sahaba-page-nav{gap:8px;padding:10px}.islamic-book-reading article>nav.sahaba-page-nav>button{font-size:11px;padding:9px 10px;min-height:38px}.islamic-book-reading article>nav.sahaba-page-nav>span{min-width:40px;font-size:10px;padding:6px}}

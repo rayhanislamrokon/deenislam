@@ -145,6 +145,10 @@ export default function NotificationsAdmin() {
         body = await response.json();
       if (!response.ok) throw Error(body.message);
       setMessage(body.message);
+      if (body.data?.status === 'pending') {
+        setForm(prev => ({ ...prev, ...body.data.draft }));
+        return;
+      }
       setForm(blank());
       await load();
     } catch (error) {

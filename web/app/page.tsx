@@ -393,8 +393,23 @@ const bnCopy: Record<string, string> = {
   Lectures: "লেকচার",
   Articles: "প্রবন্ধ",
 };
-export default function Home() {
-  const [active, setActive] = useState("Home"),
+export default function Home({
+  initialFeatureSlug,
+}: {
+  initialFeatureSlug?: string;
+} = {}) {
+  const [active, setActive] = useState<string>(() => {
+    if (initialFeatureSlug) {
+      return (
+        routeFeatures.find((f) => featureSlug(f) === initialFeatureSlug) ||
+        "Home"
+      );
+    }
+    if (typeof window !== "undefined") {
+      return featureFromPath(window.location.pathname);
+    }
+    return "Home";
+  }),
     [activePrayer, setActivePrayer] = useState<PrayerName>("Dhuhr"),
     [prayerTimes, setPrayerTimes] =
       useState<Record<PrayerName, string>>(fallbackPrayerTimes),
@@ -520,7 +535,9 @@ export default function Home() {
       Tafsir: "tafsir",
       Hadith: "hadith",
       "Islamic Books": "books",
-      "Duas & Amol": "duas",
+      Blogs: "blogs",
+      Masala: "masala",
+      "Duas & Amol": window.location.pathname.includes("/amol") ? "amol" : "duas",
       Sahaba: "sahaba",
       Prophets: "prophets",
       "Islamic History": "islamic_history",
@@ -534,34 +551,31 @@ export default function Home() {
       visitorId = `web:${typeof crypto?.randomUUID === "function" ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)}`;
       localStorage.setItem("deenislam_web_visitor_id", visitorId);
     }
-    const startedAt = Date.now();
-    const send = (
-      type: "content_view" | "content_heartbeat" | "content_complete",
-      durationSeconds = 0,
-    ) =>
+    let current = {section,contentId:"",contentTitle:active};
+    let viewedAt = Date.now();
+    const send = (type: "content_view" | "content_heartbeat" | "content_complete",durationSeconds = 0) =>
       fetch(`${WEB_API}/api/analytics/events`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        keepalive: true,
-        body: JSON.stringify({
-          type,
-          deviceId: visitorId,
-          section,
-          contentId: active.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          contentTitle: active,
-          platform: "web",
-          durationSeconds,
-        }),
-      }).catch(() => undefined);
-    void send("content_view");
-    const timer = window.setInterval(
-      () => void send("content_heartbeat", 10),
-      10000,
-    );
-    return () => {
-      window.clearInterval(timer);
-      const seconds = Math.floor((Date.now() - startedAt) / 1000);
-      if (seconds >= 15) void send("content_complete");
+        method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+        body:JSON.stringify({type,deviceId:visitorId,...current,platform:"web",durationSeconds}),
+      }).catch(()=>undefined);
+    const syncContext = () => {
+      const reader = document.querySelector<HTMLElement>("[data-content-section][data-content-id]");
+      const next = {
+        section:reader?.dataset.contentSection || (active === "Duas & Amol" && window.location.pathname.includes("/amol") ? "amol" : section),
+        contentId:reader?.dataset.contentId || window.location.pathname,
+        contentTitle:reader?.dataset.contentTitle || active,
+      };
+      if(next.section===current.section && next.contentId===current.contentId)return;
+      if(current.contentId && Date.now()-viewedAt>=15000) void send("content_complete");
+      current=next;viewedAt=Date.now();void send("content_view");
+    };
+    syncContext();
+    const observer=new MutationObserver(syncContext);
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["data-content-section","data-content-id","data-content-title"]});
+    const timer=window.setInterval(()=>{syncContext();if(document.visibilityState==="visible")void send("content_heartbeat",10);},10000);
+    return()=>{
+      observer.disconnect();window.clearInterval(timer);
+      if(Date.now()-viewedAt>=15000)void send("content_complete");
     };
   }, [active]);
   useEffect(() => {

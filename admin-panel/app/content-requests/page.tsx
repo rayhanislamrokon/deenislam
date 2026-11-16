@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import "./approval.css";
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
 export default function ContentRequests() {
   const [items,setItems] = useState<any[]>([]), [message,setMessage] = useState(""), [working,setWorking] = useState(""), [open,setOpen] = useState("");
   const [loading,setLoading] = useState(true), [loadError,setLoadError] = useState("");
+  const [filter,setFilter] = useState('all');
+  const visibleItems = items.filter(item => filter === 'all' || item.action === filter);
   async function readResponse(response:Response) {
     if (!(response.headers.get('content-type') || '').includes('application/json')) throw Error('Approval API is unavailable. Restart the backend server to load the new approval routes.');
     const body = await response.json();
@@ -15,16 +18,29 @@ export default function ContentRequests() {
   useEffect(()=>{ void load(); },[]);
   async function decide(id:string, decision:string) {
     if(!confirm(decision==='approve'?'Publish this change to Web and App?':'Remove this pending change? Existing live content will stay unchanged.')) return;
-    setWorking(id); try { const response=await fetch(API+"/api/admin/content-requests/"+id,{method:'PATCH',headers:headers(),body:JSON.stringify({decision})});const body=await readResponse(response);setMessage(body.message);await load(); }catch(e:any){setMessage(e.message);}finally{setWorking("");}
+    setWorking(id); try { const response=await fetch(API+"/api/admin/content-requests/"+id,{method:'PATCH',headers:headers(),body:JSON.stringify({decision,revision:items.find(item=>item.id===id)?.revision || 1})});const body=await readResponse(response);setMessage(body.message);await load(); }catch(e:any){setMessage(e.message);await load();}finally{setWorking("");}
   }
   return <main className='approvalPage'>
-    <header><small>SUPER ADMIN REVIEW</small><h1>Add & Edit Requests</h1><p>Review pending changes before publishing to Web and App.</p></header>
-    {message && <p role='status'>{message}</p>}
-    <section><div className='head'><h2>{loading ? 'Loading requests…' : loadError ? 'Unable to load requests' : `${items.length} pending changes`}</h2><button disabled={loading} onClick={()=>void load()}>Refresh</button></div>
-      {loadError && <p role='alert'>{loadError}</p>}
-      {!loading && !loadError && !items.length && <p>No changes awaiting approval.</p>}
-      {items.map(item=><article key={item.id}><div className='row'><div><small>{item.action.toUpperCase()} · {item.resourceType}</small><h3>{item.payload?.title || item.payload?.name || item.path}</h3><p>{item.requestedBy} · {new Date(item.createdAt).toLocaleString()}</p></div><nav><button onClick={()=>setOpen(open===item.id?"":item.id)}>Review content</button><button disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'reject')}>Reject</button><button disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'approve')}>{working===item.id?'Working…':'Approve & Publish'}</button></nav></div>{item.lastError&&<p>{item.lastError}</p>}{open===item.id&&<pre>{JSON.stringify(item.payload,null,2)}</pre>}</article>)}
+    <header className='approvalHero'><div><small>SUPER ADMIN REVIEW</small><h1>Add & Edit Requests</h1><p>Review changes before publishing. Existing content stays live until you approve.</p></div><div className='approvalHeroSeal' aria-hidden='true'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.5'><path d='m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z'/><path d='m8 12 3 3 5-6'/></svg></div></header>
+    <div className='approvalStats'>{[{key:'all',label:'Awaiting review',count:items.length},{key:'add',label:'New content',count:items.filter(item=>item.action==='add').length},{key:'edit',label:'Content updates',count:items.filter(item=>item.action==='edit').length}].map(stat=><button key={stat.key} aria-pressed={filter===stat.key} onClick={()=>setFilter(stat.key)} className={filter===stat.key?'selected':''}><span>{stat.label}</span><b>{loading || loadError ? '—' : stat.count}</b><small>{stat.key==='all'?'All requests':stat.key==='add'?'Ready for a first review':'Changes to existing content'}</small></button>)}</div>
+    {message && <p className='approvalNotice' role='status'>{message}</p>}
+    <section className='approvalList'><div className='approvalListHead'><div><h2>{loading ? 'Loading requests...' : loadError ? 'Unable to load requests' : items.length + ' pending changes'}</h2><p>Check the content, then approve or reject the proposed change.</p></div><button className='approvalButton' disabled={loading} onClick={()=>void load()}>Refresh</button></div>
+    {loadError && <p className='approvalNotice approvalError' role='alert'>{loadError}</p>}
+    {!loading && !loadError && items.length>0 && !visibleItems.length && <p className='approvalEmpty'>No {filter} requests waiting for review.</p>}
+    {!loading && !loadError && !items.length && <p className='approvalEmpty'>All caught up. No changes awaiting approval.</p>}
+    {visibleItems.map(item=><article className={`approvalRequest${open===item.id?' expanded':''}`} key={item.id}>
+      <div className='approvalRequestTop'><div className='approvalRequestInfo'><span className='approvalBadge'>{item.action} request / {String(item.resourceType).replaceAll('-',' ')}</span><h3>{item.payload?.title || item.payload?.name || item.path}</h3><p>{item.requestedBy}<br/>{new Date(item.updatedAt || item.createdAt).toLocaleString()}</p></div>
+        <div className='approvalActions'><button className='approvalButton' aria-expanded={open===item.id} onClick={()=>setOpen(open===item.id?'':item.id)}>{open===item.id?'Hide preview':'Review content'}</button><button className='approvalButton approvalReject' disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'reject')}>Reject</button><button className='approvalButton approvalApprove' disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'approve')}>{working===item.id?'Working...':'Approve & Publish'}</button></div>
+      </div>
+      {item.lastError&&<p className='approvalNotice approvalError'>{item.lastError}</p>}
+      {open===item.id&&<div className='approvalPreview'><div className='approvalPreviewHeading'><b>Proposed content</b><span>Pending approval · Not published</span></div><PayloadPreview value={item.payload}/><details className='approvalRaw'><summary>Technical details</summary><pre>{JSON.stringify(item.payload,null,2)}</pre></details></div>}
+    </article>)}
     </section>
-    <style jsx>{`main{padding:28px;background:#f4f8f4;min-height:100vh;color:#204333}header{padding:26px;border-radius:20px;background:linear-gradient(120deg,#064b35,#08835b);color:#fff}small{font-size:10px;letter-spacing:1px;font-weight:700}h1{margin:8px 0}header small{color:#e6c76d}section{margin-top:20px;padding:24px;border:1px solid #dce8de;border-radius:18px;background:#fff}.head,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{flex-wrap:wrap}article{padding:20px 0;border-top:1px solid #e6ede6}h3{font-size:16px;overflow-wrap:anywhere}p{font-size:13px;line-height:1.6}button{cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto;background:#f5f8f5;padding:16px;border-radius:12px;font-size:12px}@media(max-width:800px){.row{align-items:stretch;flex-direction:column}main{padding:16px}}`}</style>
   </main>;
+}
+function PayloadPreview({value, label}: {value:any;label?:string}) {
+  if(value===null || value===undefined || value==='') return null;
+  if(typeof value==='object') return <div className={label?'approvalField':undefined}>{label&&<strong>{label.replace(/([A-Z])/g,' $1')}</strong>}{Array.isArray(value)?value.map((entry,index)=><PayloadPreview key={index} label={'Item '+(index+1)} value={entry}/>):Object.entries(value).filter(([key])=>!['id','_id'].includes(key)).map(([key,entry])=><PayloadPreview key={key} label={key} value={entry}/>)}</div>;
+  const text=typeof value==='boolean'?(value?'Yes':'No'):String(value).replace(/<\/(?:p|h[1-6]|li|blockquote)>/gi,'\n\n').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+  return <div className='approvalField'><strong>{label?.replace(/([A-Z])/g,' $1')}</strong><p>{text}</p></div>;
 }

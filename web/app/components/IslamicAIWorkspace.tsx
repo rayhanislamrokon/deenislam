@@ -352,14 +352,14 @@ const TOPIC_CATEGORIES = [
 /**
  * Clean Markdown & Islamic Calligraphy Renderer
  */
-const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }> = ({
-  text,
-  isAssistant,
-  isBn,
-}) => {
+const FormattedMessage: FC<{
+  text: string;
+  isAssistant: boolean;
+  isBn: boolean;
+}> = ({ text, isAssistant, isBn }) => {
   if (!isAssistant) {
     return (
-      <div className="text-white text-sm sm:text-[15px] leading-relaxed font-normal whitespace-pre-wrap select-text">
+      <div className='text-white text-sm sm:text-[15px] leading-relaxed font-normal whitespace-pre-wrap select-text'>
         {text}
       </div>
     );
@@ -370,7 +370,7 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
     return parts.map((part, i) => {
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
-          <strong key={i} className="font-bold text-gray-900">
+          <strong key={i} className='font-bold text-gray-900'>
             {part.slice(2, -2)}
           </strong>
         );
@@ -396,22 +396,26 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
   const lines = text.split("\n");
 
   return (
-    <div className="space-y-3 text-sm sm:text-[15px] text-gray-800 leading-relaxed select-text font-normal">
+    <div className='space-y-3 text-sm sm:text-[15px] text-gray-800 leading-relaxed select-text font-normal'>
       {lines.map((line, idx) => {
         const trimmed = line.trim();
-        if (!trimmed) return <div key={idx} className="h-1" />;
+        if (!trimmed) return <div key={idx} className='h-1' />;
 
         // 1. Arabic Block
         const arabicMatches = trimmed.match(/[\u0600-\u06FF]/g);
-        if (arabicMatches && arabicMatches.length > 12 && !trimmed.match(/^(\d+|[০-৯]+)[.)]/)) {
+        if (
+          arabicMatches &&
+          arabicMatches.length > 12 &&
+          !trimmed.match(/^(\d+|[০-৯]+)[.)]/)
+        ) {
           return (
             <div
               key={idx}
-              className="my-3 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-center shadow-2xs"
+              className='my-3 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-center shadow-2xs'
             >
               <div
-                dir="rtl"
-                className="font-serif text-lg sm:text-2xl text-[#043328] font-bold leading-loose tracking-wide py-1 selection:bg-amber-200"
+                dir='rtl'
+                className='font-serif text-lg sm:text-2xl text-[#043328] font-bold leading-loose tracking-wide py-1 selection:bg-amber-200'
               >
                 {trimmed}
               </div>
@@ -433,7 +437,10 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
             .replace(/:$/, "")
             .trim();
           return (
-            <div key={idx} className="text-base sm:text-lg font-bold text-gray-900 pt-2 pb-1">
+            <div
+              key={idx}
+              className='text-base sm:text-lg font-bold text-gray-900 pt-2 pb-1'
+            >
               {cleanHeading}
             </div>
           );
@@ -445,11 +452,11 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
           const stepNum = stepMatch[1];
           const stepContent = stepMatch[2];
           return (
-            <div key={idx} className="flex items-start gap-3 my-1.5 pl-1">
-              <span className="font-bold text-gray-900 shrink-0 select-none">
+            <div key={idx} className='flex items-start gap-3 my-1.5 pl-1'>
+              <span className='font-bold text-gray-900 shrink-0 select-none'>
                 {stepNum}.
               </span>
-              <div className="flex-1 text-gray-800 leading-relaxed">
+              <div className='flex-1 text-gray-800 leading-relaxed'>
                 {renderInline(stepContent)}
               </div>
             </div>
@@ -462,11 +469,16 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
           trimmed.startsWith("*Pronunciation:*")
         ) {
           return (
-            <div key={idx} className="my-1.5 pl-3 border-l-2 border-emerald-500 text-xs sm:text-sm text-gray-700 italic">
-              <span className="font-semibold text-emerald-800 not-italic mr-1.5">
+            <div
+              key={idx}
+              className='my-1.5 pl-3 border-l-2 border-emerald-500 text-xs sm:text-sm text-gray-700 italic'
+            >
+              <span className='font-semibold text-emerald-800 not-italic mr-1.5'>
                 {isBn ? "উচ্চারণ:" : "Pronunciation:"}
               </span>
-              {renderInline(trimmed.replace(/^\*(উচ্চারণ|Pronunciation):\*\s*/, ""))}
+              {renderInline(
+                trimmed.replace(/^\*(উচ্চারণ|Pronunciation):\*\s*/, ""),
+              )}
             </div>
           );
         }
@@ -474,8 +486,11 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
         // 5. Meaning
         if (trimmed.startsWith("*অর্থ:*") || trimmed.startsWith("*Meaning:*")) {
           return (
-            <div key={idx} className="my-1.5 pl-3 border-l-2 border-amber-500 text-xs sm:text-sm text-gray-800">
-              <span className="font-semibold text-amber-900 mr-1.5">
+            <div
+              key={idx}
+              className='my-1.5 pl-3 border-l-2 border-amber-500 text-xs sm:text-sm text-gray-800'
+            >
+              <span className='font-semibold text-amber-900 mr-1.5'>
                 {isBn ? "অর্থ:" : "Meaning:"}
               </span>
               {renderInline(trimmed.replace(/^\*(অর্থ|Meaning):\*\s*/, ""))}
@@ -499,11 +514,11 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
           return (
             <div
               key={idx}
-              className="my-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 flex items-start gap-2.5 text-xs sm:text-sm text-gray-800 shadow-2xs"
+              className='my-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 flex items-start gap-2.5 text-xs sm:text-sm text-gray-800 shadow-2xs'
             >
-              <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-              <div className="flex-1 leading-relaxed">
-                <span className="font-bold text-gray-900 mr-1.5">
+              <ShieldCheck className='w-4 h-4 text-emerald-700 shrink-0 mt-0.5' />
+              <div className='flex-1 leading-relaxed'>
+                <span className='font-bold text-gray-900 mr-1.5'>
                   {isBn ? "সিদ্ধান্ত:" : "Ruling / Conclusion:"}
                 </span>
                 {renderInline(cleanText)}
@@ -523,42 +538,7 @@ const FormattedMessage: FC<{ text: string; isAssistant: boolean; isBn: boolean }
   );
 };
 
-export function IslamicAIWorkspace(props: { language?: string; onBack?: () => void }) {
-  const [access, setAccess] = useState<"checking" | "allowed" | "error">("checking");
-  useEffect(() => {
-    const controller = new AbortController();
-    const check = async () => {
-      const token = localStorage.getItem("deen_islam_auth_token_v2");
-      if (!token) { window.location.replace("/profile"); return; }
-      try {
-        const api = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
-        const response = await fetch(`${api}/api/account/profile`, {
-          headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: controller.signal,
-        });
-        if (response.status === 401 || response.status === 403) {
-          window.location.replace("/profile"); return;
-        }
-        if (!response.ok) throw new Error("Unable to verify session");
-        const profile = await response.json();
-        if (!profile.data?.email) { window.location.replace("/profile"); return; }
-        setAccess("allowed");
-      } catch {
-        if (!controller.signal.aborted) setAccess("error");
-      }
-    };
-    void check();
-    return () => controller.abort();
-  }, []);
-  if (access !== "allowed") return (
-    <div role='status' style={{ padding: 48, textAlign: "center", color: "#426452" }}>
-      {access === "checking" ? "Checking your account…" : "Unable to verify your account. Please try again."}
-      {access === "error" && <button onClick={() => window.location.reload()} style={{ display: "block", margin: "16px auto" }}>Try again</button>}
-    </div>
-  );
-  return <AuthenticatedIslamicAIWorkspace {...props} />;
-}
-
-function AuthenticatedIslamicAIWorkspace({
+export function IslamicAIWorkspace({
   language = "en",
   onBack,
 }: {
@@ -578,16 +558,27 @@ function AuthenticatedIslamicAIWorkspace({
   const [isListening, setIsListening] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [bookmarkedId, setBookmarkedId] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [activeSession, setActiveSession] = useState<string | null>(null);
-  const [historySearch, setHistorySearch] = useState("");
 
-  // Credits are not granted automatically or through client-side bonuses.
-  const credits = 0;
-  useEffect(() => {
-    try { localStorage.removeItem("deen_islamic_ai_credits_v2"); localStorage.removeItem("deen_islamic_ai_last_date"); } catch {}
-  }, []);
+  // Credit Management: Generous Free Daily Credits
+  const [credits, setCredits] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem("deen_islamic_ai_credits_v2");
+        const lastDate = localStorage.getItem("deen_islamic_ai_last_date");
+        const todayDate = new Date().toDateString();
+        if (lastDate !== todayDate) {
+          localStorage.setItem("deen_islamic_ai_credits_v2", "10");
+          localStorage.setItem("deen_islamic_ai_last_date", todayDate);
+          return 10;
+        }
+        if (stored !== null) return Math.max(0, Number(stored));
+      } catch {}
+    }
+    return 10;
+  });
 
   const [chatHistory, setChatHistory] = useState<
     { id: string; title: string; msgs: ChatMessage[]; date: string }[]
@@ -619,7 +610,28 @@ function AuthenticatedIslamicAIWorkspace({
     }
   }, [inputText]);
 
-  const deductCredit = () => {};
+  // Save credits
+  const deductCredit = () => {
+    setCredits((prev) => {
+      const next = Math.max(0, prev - 1);
+      try {
+        localStorage.setItem("deen_islamic_ai_credits_v2", String(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  // Add bonus credits
+  const addBonusCredits = () => {
+    setCredits((prev) => {
+      const next = prev + 5;
+      try {
+        localStorage.setItem("deen_islamic_ai_credits_v2", String(next));
+      } catch {}
+      return next;
+    });
+    setErrorMessage("");
+  };
 
   // Filter suggested questions
   const filteredQuestions = useMemo(() => {
@@ -712,8 +724,8 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
     if (credits <= 0) {
       setErrorMessage(
         isBn
-          ? "এআই ক্রেডিট নেই। আপনার ব্যালেন্স ০।"
-          : "No AI credits available. Your balance is 0."
+          ? "আজকের ফ্রি ক্রেডিট শেষ হয়েছে! সহজে +৫ ফ্রি ক্রেডিট সংগ্রহ করুন।"
+          : "Daily free credits used up! Click to easily claim +5 bonus credits.",
       );
       return;
     }
@@ -765,7 +777,10 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
           date: new Date().toLocaleDateString(),
         };
 
-        const updatedHistory = [newSession, ...chatHistory.filter((s) => s.title !== sessionTitle)].slice(0, 25);
+        const updatedHistory = [
+          newSession,
+          ...chatHistory.filter((s) => s.title !== sessionTitle),
+        ].slice(0, 25);
         setChatHistory(updatedHistory);
         try {
           localStorage.setItem(
@@ -889,10 +904,10 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
 
   // Start New Chat (ChatGPT style)
   const handleNewChat = () => {
-    setActiveSession(null);
     setMessages([]);
     setInputText("");
     setErrorMessage("");
+    setShowHistory(false);
     if (speakingId) {
       window.speechSynthesis?.cancel();
       setSpeakingId(null);
@@ -918,55 +933,54 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
   };
 
   return (
-    <div className="islamic-ai-chat-shell flex h-[calc(100vh-68px)] min-h-[640px] bg-white text-gray-900 overflow-hidden font-sans rounded-2xl border border-gray-200/90 shadow-sm my-1">
+    <div className='flex h-[calc(100vh-68px)] min-h-[640px] bg-white text-gray-900 overflow-hidden font-sans rounded-2xl border border-gray-200/90 shadow-sm my-1'>
       {/* 1. CHATGPT STYLE LEFT SIDEBAR */}
       {isSidebarOpen && (
-        <aside className="ai-polished-sidebar w-64 sm:w-72 bg-[#f9f9f9] border-r border-gray-200/80 flex flex-col justify-between shrink-0 transition-all duration-300 z-20">
-          <div className='ai-dark-brand'><span>Deen Islam AI</span></div>
+        <aside className='w-64 sm:w-72 bg-[#f9f9f9] border-r border-gray-200/80 flex flex-col justify-between shrink-0 transition-all duration-300 z-20'>
           {/* Sidebar Top: New Chat & Close */}
-          <div className="p-3 border-b border-gray-200/60 flex items-center justify-between gap-2">
+          <div className='p-3 border-b border-gray-200/60 flex items-center justify-between gap-2'>
             <button
               onClick={handleNewChat}
-              className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-800 transition shadow-2xs group"
+              className='flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-800 transition shadow-2xs group'
             >
-              <PenSquare className="w-4 h-4 text-emerald-700 group-hover:scale-105 transition-transform" />
+              <PenSquare className='w-4 h-4 text-emerald-700 group-hover:scale-105 transition-transform' />
               <span>{isBn ? "নতুন চ্যাট" : "New chat"}</span>
             </button>
 
             <button
               onClick={() => setIsSidebarOpen(false)}
-              className="p-2 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-200/70 transition"
+              className='p-2 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-200/70 transition'
               title={isBn ? "সাইডবার লুকান" : "Close sidebar"}
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose className='w-4 h-4' />
             </button>
           </div>
 
           {/* Sidebar Middle: Chat History Sessions */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-1.5 scrollbar-thin">
-            <input className='ai-history-search' aria-label='Search chats' placeholder={isBn ? "চ্যাট খুঁজুন…" : "Search chats…"} value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} />
-            <div className="px-2 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+          <div className='flex-1 overflow-y-auto p-3 space-y-1.5 scrollbar-thin'>
+            <div className='px-2 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider'>
               {isBn ? "পূর্ববর্তী চ্যাটসমূহ" : "Recent Inquiries"}
             </div>
 
             {chatHistory.length === 0 ? (
-              <div className="p-4 text-center text-xs text-gray-400">
+              <div className='p-4 text-center text-xs text-gray-400'>
                 {isBn ? "কোনো চ্যাট ইতিহাস নেই" : "No recent chats"}
               </div>
             ) : (
-              chatHistory.filter((session) => session.title.toLowerCase().includes(historySearch.trim().toLowerCase())).map((s) => (
+              chatHistory.map((s) => (
                 <div
                   key={s.id}
-                  className={`ai-session-item group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-gray-700 transition${activeSession === s.id ? " selected" : ""}`}
+                  onClick={() => setMessages(s.msgs)}
+                  className='group relative flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gray-200/70 cursor-pointer text-xs font-medium text-gray-700 transition'
                 >
-                  <button type='button' aria-current={activeSession === s.id ? "true" : undefined} onClick={() => { setMessages(s.msgs); setActiveSession(s.id); }} className="ai-session-open">
-                    <MessageSquare className="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-700 shrink-0" />
-                    <span><b>{s.title}</b><small>{s.date}</small></span>
-                  </button>
+                  <div className='flex items-center gap-2.5 truncate pr-6'>
+                    <MessageSquare className='w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-700 shrink-0' />
+                    <span className='truncate'>{s.title}</span>
+                  </div>
 
                   <button
                     onClick={(e) => deleteSession(s.id, e)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-600 transition"
+                    className='opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-600 transition'
                     title={isBn ? "মুছুন" : "Delete"}
                   >
                     <Trash2 className='w-3.5 h-3.5' />
@@ -977,99 +991,115 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
           </div>
 
           {/* Sidebar Bottom: Credits & Controls */}
-          <div className="p-3 border-t border-gray-200/70 space-y-2 bg-[#f4f4f4]/60">
+          <div className='p-3 border-t border-gray-200/70 space-y-2 bg-[#f4f4f4]/60'>
             {/* Free Credits Badge */}
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-gray-200 text-xs shadow-2xs">
-              <div className="flex items-center gap-2">
-                <Coins className="w-4 h-4 text-amber-500" />
-                <span className="font-bold text-gray-800">
-                  {credits} {isBn ? "ক্রেডিট" : "Credits"}
+            <div className='flex items-center justify-between p-2.5 rounded-xl bg-white border border-gray-200 text-xs shadow-2xs'>
+              <div className='flex items-center gap-2'>
+                <Coins className='w-4 h-4 text-amber-500' />
+                <span className='font-bold text-gray-800'>
+                  {credits} {isBn ? "ফ্রি ক্রেডিট" : "Credits"}
                 </span>
               </div>
+              <button
+                onClick={addBonusCredits}
+                className='text-[10px] font-bold bg-[#06513f] hover:bg-emerald-800 text-white px-2 py-1 rounded-md transition'
+              >
+                +৫ ফ্রি
+              </button>
             </div>
 
             {/* Clear All History if exists */}
             {chatHistory.length > 0 && (
               <button
                 onClick={clearHistory}
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-gray-500 hover:text-red-600 transition"
+                className='w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-gray-500 hover:text-red-600 transition'
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className='w-3 h-3' />
                 <span>{isBn ? "সকল হিস্ট্রি মুছুন" : "Clear all history"}</span>
               </button>
             )}
           </div>
         </aside>
       )}
+      setShowHistory(false);
       {/* 2. CHATGPT STYLE MAIN CHAT CANVAS */}
-      <main className="flex-1 flex flex-col h-full bg-white relative overflow-hidden">
+      <main className='flex-1 flex flex-col h-full bg-white relative overflow-hidden'>
         {/* Minimalist ChatGPT Top Bar */}
-        <header className="h-14 border-b border-gray-100 flex items-center justify-between px-4 shrink-0 bg-white/95 backdrop-blur-md z-10">
-          <div className="flex items-center gap-3">
+        <header className='h-14 border-b border-gray-100 flex items-center justify-between px-4 shrink-0 bg-white/95 backdrop-blur-md z-10'>
+          <div className='flex items-center gap-3'>
             {!isSidebarOpen && (
               <button
                 onClick={() => setIsSidebarOpen(true)}
-                className="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition"
+                className='p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition'
                 title={isBn ? "সাইডবার খুলুন" : "Open sidebar"}
               >
-                <PanelLeftOpen className="w-4 h-4" />
+                <PanelLeftOpen className='w-4 h-4' />
               </button>
             )}
 
             {/* Model / Engine Dropdown Pill (Like ChatGPT's GPT-4 selector) */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-gray-100 cursor-pointer transition select-none">
-              <span className="font-bold text-sm text-gray-900 flex items-center gap-1.5">
+            <div className='flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-gray-100 cursor-pointer transition select-none'>
+              <span className='font-bold text-sm text-gray-900 flex items-center gap-1.5'>
                 <span>Deen Islam AI</span>
-                <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-md font-semibold">
-                  1.0
+                <span className='text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-md font-semibold'>
+                  4.0
                 </span>
               </span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+              <ChevronDown className='w-3.5 h-3.5 text-gray-400' />
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className='flex items-center gap-2'>
             {/* Back to Home Button */}
             {onBack && (
               <button
                 onClick={onBack}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-600 hover:text-emerald-950 hover:bg-gray-100 transition"
+                className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-600 hover:text-emerald-950 hover:bg-gray-100 transition'
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className='w-3.5 h-3.5' />
                 <span>{isBn ? "হোমে ফিরুন" : "Back to Home"}</span>
               </button>
             )}
 
-
+            {/* Compact New Chat for mobile or when sidebar closed */}
+            <button
+              onClick={handleNewChat}
+              className='p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition'
+              title={isBn ? "নতুন চ্যাট" : "New chat"}
+            >
+              <PenSquare className='w-4 h-4' />
+            </button>
           </div>
         </header>
 
         {/* Scrollable Center Canvas */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 scrollbar-thin flex flex-col justify-between">
+        <div className='flex-1 overflow-y-auto px-4 sm:px-6 py-6 scrollbar-thin flex flex-col justify-between'>
           {/* EMPTY STATE - ICONIC CHATGPT GREETING & PROMPTS */}
           {messages.length === 0 ? (
-            <div className="ai-welcome-canvas max-w-2xl mx-auto my-auto text-center py-8">
+            <div className='max-w-2xl mx-auto my-auto text-center py-8'>
               {/* Deen Islam Gold Emblem & Bismillah */}
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#06513f] to-emerald-800 text-white flex items-center justify-center mx-auto mb-4 shadow-sm border border-emerald-600/40">
-                <Sparkles className="w-6 h-6 text-[#e9c46a]" />
+              <div className='w-12 h-12 rounded-2xl bg-gradient-to-br from-[#06513f] to-emerald-800 text-white flex items-center justify-center mx-auto mb-4 shadow-sm border border-emerald-600/40'>
+                <Sparkles className='w-6 h-6 text-[#e9c46a]' />
               </div>
 
-              <div className="text-emerald-800 font-serif text-sm tracking-widest mb-1 opacity-80">
+              <div className='text-emerald-800 font-serif text-sm tracking-widest mb-1 opacity-80'>
                 بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-                {isBn ? "আজকে কী বিষয়ে জানতে চান?" : "What can I help you learn today?"}
+              <h2 className='text-2xl sm:text-3xl font-bold text-gray-900 mb-2'>
+                {isBn
+                  ? "আজকে কী বিষয়ে জানতে চান?"
+                  : "What can I help you learn today?"}
               </h2>
 
-              <p className="text-xs sm:text-sm text-gray-500 mb-6 max-w-lg mx-auto">
+              <p className='text-xs sm:text-sm text-gray-500 mb-6 max-w-lg mx-auto'>
                 {isBn
                   ? "পবিত্র কুরআন ও সহিহ হাদিসের আলোকে নামাজ, রোজা, যাকাত ও দৈনন্দিন মাসআলার প্রামাণ্য উত্তর।"
                   : "Authentic answers cited directly from the Holy Quran, Sahih Hadith, and Islamic jurisprudence."}
               </p>
 
               {/* Category Pills */}
-              <div className="flex items-center justify-center gap-1.5 flex-wrap mb-6">
+              <div className='flex items-center justify-center gap-1.5 flex-wrap mb-6'>
                 {TOPIC_CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
@@ -1087,19 +1117,21 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
               </div>
 
               {/* 4 Iconic ChatGPT Prompt Suggestion Cards (2x2 Grid) */}
-              <div className="ai-welcome-suggestions grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 text-left'>
                 {filteredQuestions.slice(0, 4).map((q) => (
                   <button
                     key={q.id}
-                    onClick={() => handleSendMessage(isBn ? q.titleBn : q.titleEn)}
-                    className="p-3.5 rounded-2xl border border-gray-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left shadow-2xs hover:shadow-xs group"
+                    onClick={() =>
+                      handleSendMessage(isBn ? q.titleBn : q.titleEn)
+                    }
+                    className='p-3.5 rounded-2xl border border-gray-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left shadow-2xs hover:shadow-xs group'
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-semibold text-gray-900 group-hover:text-emerald-950">
+                    <div className='flex items-center justify-between mb-1'>
+                      <span className='text-sm font-semibold text-gray-900 group-hover:text-emerald-950'>
                         {isBn ? q.titleBn : q.titleEn}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500 line-clamp-1">
+                    <p className='text-xs text-gray-500 line-clamp-1'>
                       {isBn ? q.subtitleBn : q.subtitleEn}
                     </p>
                   </button>
@@ -1108,16 +1140,20 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
             </div>
           ) : (
             /* ACTIVE CONVERSATION STREAM (ChatGPT Style) */
-            <div className="max-w-3xl mx-auto w-full space-y-6 pb-6">
+            <div className='max-w-3xl mx-auto w-full space-y-6 pb-6'>
               {messages.map((m) => {
                 const isAssistant = m.role === "assistant";
 
                 if (!isAssistant) {
                   // User Message (Right-aligned, clean dark emerald bubble)
                   return (
-                    <div key={m.id} className="flex justify-end">
-                      <div className="max-w-[85%] sm:max-w-[75%] rounded-[24px] rounded-tr-md bg-[#06513f] text-white px-5 py-3.5 shadow-xs">
-                        <FormattedMessage text={m.text} isAssistant={false} isBn={isBn} />
+                    <div key={m.id} className='flex justify-end'>
+                      <div className='max-w-[85%] sm:max-w-[75%] rounded-[24px] rounded-tr-md bg-[#06513f] text-white px-5 py-3.5 shadow-xs'>
+                        <FormattedMessage
+                          text={m.text}
+                          isAssistant={false}
+                          isBn={isBn}
+                        />
                       </div>
                     </div>
                   );
@@ -1125,21 +1161,28 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
 
                 // Assistant Message (Left-aligned, open canvas with avatar, like ChatGPT)
                 return (
-                  <div key={m.id} className="flex items-start gap-3.5 sm:gap-4 my-2">
+                  <div
+                    key={m.id}
+                    className='flex items-start gap-3.5 sm:gap-4 my-2'
+                  >
                     {/* Bot Avatar */}
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#06513f] to-emerald-800 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs border border-emerald-600/30">
-                      <Sparkles className="w-4 h-4 text-[#e9c46a]" />
+                    <div className='w-8 h-8 rounded-full bg-gradient-to-br from-[#06513f] to-emerald-800 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs border border-emerald-600/30'>
+                      <Sparkles className='w-4 h-4 text-[#e9c46a]' />
                     </div>
 
-                    <div className="flex-1 space-y-2">
+                    <div className='flex-1 space-y-2'>
                       {/* Bot Message Body */}
-                      <FormattedMessage text={m.text} isAssistant={true} isBn={isBn} />
+                      <FormattedMessage
+                        text={m.text}
+                        isAssistant={true}
+                        isBn={isBn}
+                      />
 
                       {/* Sources Pill & ChatGPT-style action icons */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-gray-500">
+                      <div className='flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-gray-500'>
                         {m.source ? (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-[11px] font-medium border border-gray-200/60">
-                            <BookOpen className="w-3.5 h-3.5 text-emerald-700" />
+                          <div className='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-[11px] font-medium border border-gray-200/60'>
+                            <BookOpen className='w-3.5 h-3.5 text-emerald-700' />
                             <span>{m.source}</span>
                           </div>
                         ) : (
@@ -1147,40 +1190,40 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
                         )}
 
                         {/* Action Toolbar */}
-                        <div className="flex items-center gap-1 opacity-80 hover:opacity-100 transition">
+                        <div className='flex items-center gap-1 opacity-80 hover:opacity-100 transition'>
                           <button
                             onClick={() => toggleSpeech(m.id, m.text)}
-                            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition"
+                            className='p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition'
                             title={isBn ? "শুনুন" : "Read aloud"}
                           >
                             {speakingId === m.id ? (
-                              <VolumeX className="w-4 h-4 text-emerald-700" />
+                              <VolumeX className='w-4 h-4 text-emerald-700' />
                             ) : (
-                              <Volume2 className="w-4 h-4" />
+                              <Volume2 className='w-4 h-4' />
                             )}
                           </button>
 
                           <button
                             onClick={() => handleCopy(m.id, m.text)}
-                            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition"
+                            className='p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition'
                             title={isBn ? "কপি" : "Copy"}
                           >
                             {copiedId === m.id ? (
-                              <Check className="w-4 h-4 text-emerald-600" />
+                              <Check className='w-4 h-4 text-emerald-600' />
                             ) : (
-                              <Copy className="w-4 h-4" />
+                              <Copy className='w-4 h-4' />
                             )}
                           </button>
 
                           <button
                             onClick={() => handleBookmark(m.id, m.text)}
-                            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition"
+                            className='p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition'
                             title={isBn ? "সংরক্ষণ" : "Bookmark"}
                           >
                             {bookmarkedId === m.id ? (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              <CheckCircle2 className='w-4 h-4 text-emerald-600' />
                             ) : (
-                              <Bookmark className="w-4 h-4" />
+                              <Bookmark className='w-4 h-4' />
                             )}
                           </button>
                         </div>
@@ -1192,17 +1235,30 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
 
               {/* Typing Loader Indicator */}
               {isTyping && (
-                <div className="flex items-start gap-4 my-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#06513f] to-emerald-800 text-white flex items-center justify-center shrink-0 mt-0.5 animate-pulse">
-                    <Sparkles className="w-4 h-4 text-[#e9c46a]" />
+                <div className='flex items-start gap-4 my-2'>
+                  <div className='w-8 h-8 rounded-full bg-gradient-to-br from-[#06513f] to-emerald-800 text-white flex items-center justify-center shrink-0 mt-0.5 animate-pulse'>
+                    <Sparkles className='w-4 h-4 text-[#e9c46a]' />
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-400 py-2">
-                    <div className="flex gap-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style={{ animationDelay: "0ms" }} />
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style={{ animationDelay: "150ms" }} />
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style={{ animationDelay: "300ms" }} />
+                  <div className='flex items-center gap-2 text-xs text-gray-400 py-2'>
+                    <div className='flex gap-1'>
+                      <span
+                        className='w-2 h-2 rounded-full bg-emerald-600 animate-bounce'
+                        style={{ animationDelay: "0ms" }}
+                      />
+                      <span
+                        className='w-2 h-2 rounded-full bg-emerald-600 animate-bounce'
+                        style={{ animationDelay: "150ms" }}
+                      />
+                      <span
+                        className='w-2 h-2 rounded-full bg-emerald-600 animate-bounce'
+                        style={{ animationDelay: "300ms" }}
+                      />
                     </div>
-                    <span>{isBn ? "উত্তরের দলিল সংগ্রহ করা হচ্ছে..." : "Searching authentic references..."}</span>
+                    <span>
+                      {isBn
+                        ? "উত্তরের দলিল সংগ্রহ করা হচ্ছে..."
+                        : "Searching authentic references..."}
+                    </span>
                   </div>
                 </div>
               )}
@@ -1213,31 +1269,52 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
         </div>
 
         {/* 3. ICONIC CHATGPT FLOATING COMPOSER */}
-        <div className="ai-composer-dock p-3 sm:p-4 bg-gradient-to-t from-white via-white/95 to-transparent shrink-0">
-          <div className="max-w-3xl mx-auto w-full">
+        <div className='p-3 sm:p-4 bg-gradient-to-t from-white via-white/95 to-transparent shrink-0'>
+          <div className='max-w-3xl mx-auto w-full'>
             {errorMessage && (
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2 mb-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 animate-in fade-in">
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+              <div className='flex items-center justify-between gap-2 px-3.5 py-2 mb-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 animate-in fade-in'>
+                <div className='flex items-center gap-2'>
+                  <AlertCircle className='w-4 h-4 text-amber-700 shrink-0' />
                   <span>{errorMessage}</span>
                 </div>
-                
+                {credits <= 0 && (
+                  <button
+                    onClick={addBonusCredits}
+                    className='bg-[#06513f] hover:bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg text-xs font-bold transition shrink-0'
+                  >
+                    +৫ ফ্রি নিন
+                  </button>
+                )}
               </div>
             )}
 
             {/* Quick Contextual Follow-up Chips (When chatting) */}
             {messages.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1 scrollbar-none">
+              <div className='flex items-center gap-1.5 overflow-x-auto pb-2 mb-1 scrollbar-none'>
                 {[
-                  { labelBn: "হাদিসের সম্পূর্ণ সনদ দিন", labelEn: "Provide Hadith citation" },
-                  { labelBn: "সংক্ষেপে ৩ লাইনে সারসংক্ষেপ", labelEn: "3-point summary" },
-                  { labelBn: "বাস্তব জীবনে আমল করার নিয়ম", labelEn: "Practical steps" },
-                  { labelBn: "সংশ্লিষ্ট কুরআনের আয়াত দিন", labelEn: "Cite related Quran verses" },
+                  {
+                    labelBn: "হাদিসের সম্পূর্ণ সনদ দিন",
+                    labelEn: "Provide Hadith citation",
+                  },
+                  {
+                    labelBn: "সংক্ষেপে ৩ লাইনে সারসংক্ষেপ",
+                    labelEn: "3-point summary",
+                  },
+                  {
+                    labelBn: "বাস্তব জীবনে আমল করার নিয়ম",
+                    labelEn: "Practical steps",
+                  },
+                  {
+                    labelBn: "সংশ্লিষ্ট কুরআনের আয়াত দিন",
+                    labelEn: "Cite related Quran verses",
+                  },
                 ].map((chip, idx) => (
                   <button
                     key={idx}
-                    onClick={() => handleSendMessage(isBn ? chip.labelBn : chip.labelEn)}
-                    className="px-3 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-xs text-gray-700 transition shrink-0"
+                    onClick={() =>
+                      handleSendMessage(isBn ? chip.labelBn : chip.labelEn)
+                    }
+                    className='px-3 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-xs text-gray-700 transition shrink-0'
                   >
                     {isBn ? chip.labelBn : chip.labelEn}
                   </button>
@@ -1246,7 +1323,7 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
             )}
 
             {/* The Classic Pill Composer */}
-            <div className="relative flex items-center bg-[#f4f4f4] hover:bg-[#ededed] focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/30 border border-gray-300/80 rounded-[28px] px-4 py-2 shadow-sm transition-all">
+            <div className='relative flex items-center bg-[#f4f4f4] hover:bg-[#ededed] focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/30 border border-gray-300/80 rounded-[28px] px-4 py-2 shadow-sm transition-all'>
               <textarea
                 ref={textareaRef}
                 rows={1}
@@ -1263,10 +1340,10 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
                     ? "আপনার ইসলামিক প্রশ্ন লিখুন (যেমন: তাহাজ্জুদ, ওজুর নিয়ম, রোজা, যাকাত)..."
                     : "Message Deen Islam AI... (e.g. Tahajjud rules, Ghusl steps, Zakat, Duas)"
                 }
-                className="flex-1 bg-transparent text-sm sm:text-[15px] text-gray-900 placeholder-gray-500 outline-none resize-none max-h-40 py-1 font-normal leading-relaxed"
+                className='flex-1 bg-transparent text-sm sm:text-[15px] text-gray-900 placeholder-gray-500 outline-none resize-none max-h-40 py-1 font-normal leading-relaxed'
               />
 
-              <div className="flex items-center gap-1 ml-2 shrink-0">
+              <div className='flex items-center gap-1 ml-2 shrink-0'>
                 {/* Voice Input Button */}
                 <button
                   onClick={toggleVoiceInput}
@@ -1277,23 +1354,27 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
                   }`}
                   title={isBn ? "ভয়েসে বলুন" : "Voice input"}
                 >
-                  {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  {isListening ? (
+                    <MicOff className='w-4 h-4' />
+                  ) : (
+                    <Mic className='w-4 h-4' />
+                  )}
                 </button>
 
                 {/* ChatGPT Signature Circular Send Button */}
                 <button
                   onClick={() => handleSendMessage()}
-                  disabled={credits <= 0 || isTyping || !inputText.trim()}
-                  className="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-[#06513f] hover:bg-emerald-800 disabled:bg-gray-300 text-white disabled:text-gray-400 shadow-2xs"
+                  disabled={isTyping || !inputText.trim()}
+                  className='w-8 h-8 rounded-full flex items-center justify-center transition-all bg-[#06513f] hover:bg-emerald-800 disabled:bg-gray-300 text-white disabled:text-gray-400 shadow-2xs'
                   title={isBn ? "পাঠান" : "Send"}
                 >
-                  <ArrowUp className="w-4 h-4 stroke-[2.5]" />
+                  <ArrowUp className='w-4 h-4 stroke-[2.5]' />
                 </button>
               </div>
             </div>
 
             {/* Subtitle Disclaimer */}
-            <p className="text-center text-[11px] text-gray-400 mt-2 px-4">
+            <p className='text-center text-[11px] text-gray-400 mt-2 px-4'>
               {isBn
                 ? "পবিত্র কুরআন ও সহিহ সুন্নাহ ভিত্তিক সমাধান • জরুরি ফতোয়ার জন্য স্থানীয় বিজ্ঞ আলেমের পরামর্শ নিন।"
                 : "Islamic AI can make mistakes. Verify important religious rulings with a qualified scholar."}

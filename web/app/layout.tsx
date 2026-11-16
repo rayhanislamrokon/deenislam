@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Lora } from "next/font/google";
 import Script from "next/script";
+import WebInsights from "./components/WebInsights";
 import "./globals.css";
 import "../../shared/rich-content.css";
 
@@ -154,6 +155,7 @@ export default function RootLayout({
           />
         </noscript>
         {children}
+        <WebInsights />
         <Script
           src='https://www.googletagmanager.com/gtag/js?id=G-EG5N3GPH9E'
           strategy='afterInteractive'

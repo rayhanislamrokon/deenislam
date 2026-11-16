@@ -1,3 +1,6 @@
+const { createWebGeolocation } = require("./web-geolocation");
+const { createAdminAccess } = require("./admin-access");
+const { createWebInsightsRouter } = require("./web-insights");
 const { createContentApprovalRouter } = require("./content-approval");
 const express = require("express");
 const cors = require("cors");
@@ -129,6 +132,7 @@ let users,
   uiTranslations,
   rewardAccounts,
   rewardedAdEvents,
+  webInsightEvents,
   contentRequests,
   deletionRequests,
   adminAuditLogs,
@@ -1091,10 +1095,12 @@ app.put("/api/tasbih/progress", async (req, res) => {
     res.status(500).json({ message: "Unable to save Tasbih progress." });
   }
 });
+app.use(createAdminAccess(() => adminUsers, jwtSecret, process.env.ADMIN_API_KEY));
 app.use(createContentSyncRouter(() => appSettings));
 app.use(createContentApprovalRouter(() => contentRequests, jwtSecret, port));
 app.use(createContentRevisionMiddleware(() => appSettings));
 app.use(createDeletionApprovalRouter(() => deletionRequests, () => users, jwtSecret, port));
+app.use(createWebInsightsRouter(() => webInsightEvents, () => appSettings, jwtSecret, createWebGeolocation(requestPublicIp, requestCountryCode)));
 app.use(
   createAdminAuditRouter(
     () => adminAuditLogs,
@@ -1830,6 +1836,9 @@ async function start() {
   uiTranslations = db.collection("ui_translations");
   rewardAccounts = db.collection("reward_accounts");
   rewardedAdEvents = db.collection("rewarded_ad_events");
+  webInsightEvents = db.collection("web_insight_events");
+  await webInsightEvents.createIndex({createdAt:1},{expireAfterSeconds:90*86400});
+  await webInsightEvents.createIndex({type:1,createdAt:1});
   contentRequests = db.collection("content_change_requests");
   await contentRequests.createIndex({status:1,createdAt:-1});
   deletionRequests = db.collection("deletion_requests");

@@ -5,6 +5,9 @@
 
 # dependencies
 node_modules/
+.npm-cache/
+desktop/.runtime/
+desktop/renderer-dist/
 **/node_modules/
 
 # Expo

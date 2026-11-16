@@ -159,6 +159,8 @@ export default function LifestyleContentPage() {
           },
         ),
         j = await r.json();
+      if (j.data?.status === "pending") { if (j.data.draft) setForm((current: any) => ({ ...current, ...j.data.draft }));  commitRichTextUploads(); setMessage(j.message || "Change submitted to Super Admin for approval."); return; }
+
       if (!r.ok) throw Error(j.message);
       commitRichTextUploads();
       if (language === "en") {

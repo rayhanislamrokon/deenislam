@@ -148,6 +148,8 @@ export default function HadithAdmin() {
         body: JSON.stringify(bookForm),
       }),
       payload = await response.json();
+      if (payload.data?.status === "pending") { if (payload.data.draft) setBookForm((current: any) => ({ ...current, ...payload.data.draft }));  commitRichTextUploads(); setMessage(payload.message || "Change submitted to Super Admin for approval."); return; }
+
     setMessage(payload.message || "Done");
     if (response.ok) {
       setBookForm(emptyBook);
@@ -212,6 +214,8 @@ export default function HadithAdmin() {
         },
       ),
       j = await r.json();
+      if (j.data?.status === "pending") { if (j.data.draft) setForm((current: any) => ({ ...current, ...j.data.draft }));  commitRichTextUploads(); setMessage(j.message || "Change submitted to Super Admin for approval."); return; }
+
     setMessage(j.message || "Done");
     if (r.ok) {
       commitRichTextUploads();

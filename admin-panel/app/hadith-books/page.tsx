@@ -230,6 +230,8 @@ export default function HadithBooksPage() {
           },
         ),
         payload = await response.json();
+      if (payload.data?.status === "pending") { if (payload.data.draft) setForm((current: any) => ({ ...current, ...payload.data.draft }));  setMessage(payload.message || "Change submitted to Super Admin for approval."); return; }
+
       if (!response.ok) throw Error(payload.message);
       setMessage(form.id ? "Hadith book updated." : "Hadith book created.");
       setForm(empty);

@@ -651,11 +651,11 @@ function Feature({
   if (feature === "Notifications")
     return <NotificationsInbox onBack={onBack} />;
   if (feature === "About Us")
-    return <ManagedInfoPage endpoint='/api/about-content' fallbackTitle='About DeenIslam' fallbackSubtitle='Your daily Islamic companion' />;
+    return <ManagedInfoPage endpoint='/api/about-content' fallbackTitle='About DeenIslam' fallbackSubtitle='Your daily Islamic companion' fallbackBody={ABOUT_US_FALLBACK_HTML} />;
   if (feature === "Privacy Policy")
-    return <ManagedInfoPage endpoint='/api/privacy-content' fallbackTitle='Your Privacy Matters' fallbackSubtitle='Clear information about your data and choices' />;
+    return <ManagedInfoPage endpoint='/api/privacy-content' fallbackTitle='Your Privacy Matters' fallbackSubtitle='Clear information about your data, cookies and choices' fallbackBody={PRIVACY_POLICY_FALLBACK_HTML} />;
   if (feature === "Terms & Conditions")
-    return <ManagedInfoPage endpoint='/api/terms-content' fallbackTitle='Terms & Conditions' fallbackSubtitle='Guidelines for using DeenIslam' />;
+    return <ManagedInfoPage endpoint='/api/terms-content' fallbackTitle='Terms & Conditions' fallbackSubtitle='Guidelines and policies for using DeenIslam' fallbackBody={TERMS_CONDITIONS_FALLBACK_HTML} />;
   if (feature === "Help Center")
     return <HelpCenterWorkspace language={language} onBack={onBack} translate={translate} />;
   if (feature === "Contact")
@@ -993,46 +993,174 @@ function NotificationsInbox({ onBack }: { onBack: () => void }) {
 
 type ManagedInfoContent = { title: string; subtitle: string; body: string };
 
+
+const PRIVACY_POLICY_FALLBACK_HTML = `
+  <h2>1. Introduction & Overview</h2>
+  <p>Welcome to <strong>Deen Islam</strong> ("we", "our", or "us"), accessible from <strong>https://deenislam.app</strong>. Deen Islam is dedicated to providing an authentic, educational, and respectful Islamic companion for Muslims worldwide. Protecting your personal information and respecting your privacy is of paramount importance to us. This Privacy Policy details the types of information we collect, how it is processed and protected, and your rights concerning your data.</p>
+
+  <h2>2. Consent</h2>
+  <p>By using our website and application, you hereby consent to our Privacy Policy and agree to its terms.</p>
+
+  <h2>3. Information We Collect</h2>
+  <p>We believe in data minimization. The information we collect falls into the following categories:</p>
+  <ul>
+    <li><strong>Log Files &amp; Technical Data:</strong> Like most modern web platforms, Deen Islam uses standard log files. This information includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and approximate clicks. These are not linked to personally identifiable information and are strictly used for analyzing trends, administering the site, tracking user movement, and ensuring server security.</li>
+    <li><strong>Approximate Location Data:</strong> With your permission, Deen Islam processes approximate geographical coordinates to calculate accurate Islamic prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha), determine the Qibla compass direction towards the Kaaba, and locate nearby mosques. Your precise location is never sold, broadcast, or used for unrelated tracking.</li>
+    <li><strong>User Settings &amp; Worship Preferences:</strong> Any bookmarks, reading history, Tasbih counts, or preferred language selections are saved locally on your device or linked securely to your account if signed in.</li>
+    <li><strong>Voluntary Correspondence:</strong> If you contact us directly via our Contact form or support email (info@deenislam.com), we receive your name, email address, and message contents to respond to your inquiry.</li>
+  </ul>
+
+  <h2>4. Cookies, Web Beacons &amp; Third-Party Advertising</h2>
+  <p>Deen Islam uses "cookies" to optimize your browsing experience by storing visitor preferences and recording session state. In addition, third-party vendors and advertising partners may place and read cookies on your browser:</p>
+  
+  <h3>Google AdSense &amp; DoubleClick DART Cookies</h3>
+  <ul>
+    <li>Google is a third-party vendor on our site. It uses cookies, known as DART cookies, to serve advertisements to visitors based on their visit to <em>https://deenislam.app</em> and other sites across the Internet.</li>
+    <li>Google's use of advertising cookies enables it and its partners to serve ads to our users based on their visits to our site and/or other sites on the Internet.</li>
+    <li>Visitors may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or by reviewing the Google Privacy &amp; Terms at <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">https://policies.google.com/technologies/ads</a>.</li>
+  </ul>
+
+  <h3>Third-Party Ad Networks</h3>
+  <p>Third-party ad servers or networks use technologies such as cookies, JavaScript, or Web Beacons in their respective advertisements and links that appear on Deen Islam. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of advertising campaigns and to personalize advertising content. You may consult the respective privacy policies of these third-party ad servers or opt out through the Digital Advertising Alliance at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">https://www.aboutads.info/choices/</a> or the Network Advertising Initiative at <a href="https://optout.networkadvertising.org/" target="_blank" rel="noopener noreferrer">https://optout.networkadvertising.org/</a>.</p>
+
+  <h2>5. Web Analytics &amp; Performance Telemetry</h2>
+  <p>We use trusted analytics tools including <strong>Google Analytics</strong> (ID: G-EG5N3GPH9E) and <strong>Microsoft Clarity</strong> (ID: yyf3uuhd7i) to understand how visitors navigate our pages, optimize page load speed, and improve accessibility. These tools capture anonymized metrics such as page response times, navigation paths, and interactions. We do not track or record sensitive personal inputs.</p>
+
+  <h2>6. Data Security &amp; Retention</h2>
+  <p>We employ administrative, technical, and physical security measures to safeguard your information against unauthorized access, loss, or alteration. We retain collected information only as long as necessary to provide requested services, resolve disputes, and maintain regulatory compliance.</p>
+
+  <h2>7. GDPR Privacy Rights (Data Protection Rights)</h2>
+  <p>If you are a resident of the European Economic Area (EEA) or UK, you are entitled to the following rights under the General Data Protection Regulation (GDPR):</p>
+  <ul>
+    <li><strong>The right to access:</strong> You have the right to request copies of your personal data.</li>
+    <li><strong>The right to rectification:</strong> You have the right to request correction of inaccurate or incomplete information.</li>
+    <li><strong>The right to erasure:</strong> You have the right to request deletion of your personal data under certain conditions.</li>
+    <li><strong>The right to restrict processing:</strong> You have the right to request restriction of processing of your personal data.</li>
+    <li><strong>The right to data portability:</strong> You have the right to receive your data in a structured, commonly used, machine-readable format.</li>
+  </ul>
+
+  <h2>8. CCPA / CPRA Privacy Rights (Do Not Sell My Personal Information)</h2>
+  <p>Under the California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA), California consumers have the right to request disclosure of categories and specific pieces of personal data collected, request deletion of personal information, and request that a business not sell or share their personal information. <strong>Deen Islam does not sell personal information to third parties.</strong></p>
+
+  <h2>9. Children's Privacy Protection (COPPA)</h2>
+  <p>Protecting children's privacy online is especially important to us. Deen Islam does not knowingly collect any personally identifiable information from children under the age of 13. If you believe your child provided this kind of information on our website, please contact us immediately and we will promptly remove such records.</p>
+
+  <h2>10. Updates to This Privacy Policy</h2>
+  <p>We may update our Privacy Policy periodically to reflect changes in our practices or applicable legal requirements. Any modifications will be posted directly on this page with an updated revision date.</p>
+
+  <h2>11. Contact Us</h2>
+  <p>If you have any questions, suggestions, or requests regarding this Privacy Policy, please contact us:</p>
+  <ul>
+    <li><strong>Email:</strong> <a href="mailto:info@deenislam.com">info@deenislam.com</a></li>
+    <li><strong>Organization:</strong> Deen Islam Editorial Board</li>
+    <li><strong>Location:</strong> Dhaka, Bangladesh</li>
+    <li><strong>Website:</strong> <a href="https://deenislam.app">https://deenislam.app</a></li>
+  </ul>
+`;
+
+const TERMS_CONDITIONS_FALLBACK_HTML = `
+  <h2>1. Agreement to Terms</h2>
+  <p>These Terms &amp; Conditions constitute a legally binding agreement made between you and <strong>Deen Islam</strong> ("we", "us", or "our"), concerning your access to and use of the <strong>https://deenislam.app</strong> website and related services. By accessing the site, you acknowledge that you have read, understood, and agreed to be bound by all of these terms.</p>
+
+  <h2>2. Authentic Islamic Resources &amp; Religious Disclaimer</h2>
+  <p>Deen Islam provides verified Islamic resources including the Holy Quran, Hadith collections, prayer times, Qibla calculation, Tafsir, and Islamic books. While all content is researched and referenced against classical, authentic Islamic sources (including Sahih al-Bukhari, Sahih Muslim, and classical Tafsir), <strong>Deen Islam is an educational and worship companion tool, not a formal legislative Islamic council or mufti</strong>. For binding legal fatwas, complex personal inheritance disputes, or judicial matters, users should consult qualified local scholars and Islamic institutions.</p>
+
+  <h2>3. Permissible Use &amp; Code of Conduct</h2>
+  <p>You agree to use Deen Islam exclusively for lawful, ethical, and spiritual purposes. You agree not to:</p>
+  <ul>
+    <li>Engage in unauthorized copying, automated scraping, or data mining of our database without written authorization.</li>
+    <li>Upload or transmit harmful viruses, spam, or malicious code that impairs system operation.</li>
+    <li>Post disrespectful, defamatory, obscene, or hateful remarks in our community spaces.</li>
+    <li>Attempt to bypass any security measures, rate-limiting algorithms, or access controls.</li>
+  </ul>
+
+  <h2>4. Intellectual Property Rights</h2>
+  <p>The design, typography, layout, graphics, user interface, software source code, and curated database structure of Deen Islam are owned by or licensed to Deen Islam and are protected by international copyright and intellectual property laws. Sacred texts (the Holy Quran and Sunnah) belong to the global heritage of mankind and are presented for educational and religious devotion.</p>
+
+  <h2>5. Third-Party Links &amp; Advertisements</h2>
+  <p>Our website may display advertisements served by third-party partners (such as Google AdSense) or contain links to external websites. We do not endorse or assume responsibility for the content, privacy policies, or practices of any third-party websites or services.</p>
+
+  <h2>6. Limitation of Liability</h2>
+  <p>In no event shall Deen Islam, its directors, developers, or content contributors be liable for any indirect, consequential, exemplary, incidental, special, or punitive damages arising from your use of the website, tools, prayer times, or educational material.</p>
+
+  <h2>7. Modifications to the Service and Terms</h2>
+  <p>We reserve the right to modify or discontinue any part of our service or update these terms at our discretion. Your continued use of the platform after changes are posted constitutes acceptance of the modified terms.</p>
+
+  <h2>8. Contact Us</h2>
+  <p>For questions or notices regarding these Terms &amp; Conditions, please contact us at <a href="mailto:info@deenislam.com">info@deenislam.com</a>.</p>
+`;
+
+const ABOUT_US_FALLBACK_HTML = `
+  <h2>1. Who We Are</h2>
+  <p><strong>Deen Islam</strong> is a modern, comprehensive, and authentic Islamic digital platform designed to help Muslims worldwide stay deeply connected with Islam in their everyday lives. Built with devotion, precision, and state-of-the-art web technology, Deen Islam unites essential Islamic knowledge, worship tools, and daily guidance into one clean, accessible, and user-friendly experience.</p>
+
+  <h2>2. Our Mission &amp; Vision</h2>
+  <p>Our mission is to make authentic Islamic knowledge and practical worship utilities accessible to every Muslim, anywhere, at any time. In a fast-paced digital world, we strive to provide a serene, distraction-free environment that inspires believers to learn the Holy Quran, practice the Sunnah, pray on time, and build lasting spiritual habits.</p>
+
+  <h2>3. What We Offer</h2>
+  <ul>
+    <li><strong>Al-Quran Online:</strong> Complete 114 Surahs with Arabic calligraphy, phonetics, verse-by-verse audio recitations by renowned Qaris (Mishary Alafasy, Abdul Basit, Al-Sudais), and translations in 195+ world languages.</li>
+    <li><strong>Authentic Hadith Collections:</strong> Verified hadith from primary canonical compilations including Sahih al-Bukhari, Sahih Muslim, Sunan an-Nasa'i, Sunan Abi Dawud, Jami' at-Tirmidhi, and Sunan Ibn Majah with sanad authentication and chapter taxonomy.</li>
+    <li><strong>Accurate Prayer Times &amp; 3D Qibla Compass:</strong> Real-time prayer calculation algorithms customized for all global cities, based on major authorities (Muslim World League, Umm Al-Qura Makkah, ISNA, Karachi, Egypt).</li>
+    <li><strong>Islamic Books &amp; Tafsir Library:</strong> Classical and contemporary treatises on Adab, Fiqh, Aqidah, Seerah, and Quranic exegesis (Tafsir Ibn Kathir).</li>
+    <li><strong>Daily Worship Utilities:</strong> Digital Tasbih counter, Hijri calendar events, Ramadan Sehri &amp; Iftar schedules, daily Ayah &amp; Hadith reminders, and Duas from Hisnul Muslim.</li>
+  </ul>
+
+  <h2>4. Scholarly Authenticity &amp; Editorial Standards</h2>
+  <p>Every piece of religious content on Deen Islam is cross-referenced against authentic classical texts and verified by our editorial board. We adhere strictly to the Ahlus Sunnah wal Jama'ah tradition, emphasizing peace, knowledge, upright moral character (Adab), and genuine devotion to Allah and His Messenger ﷺ.</p>
+
+  <h2>5. High Technology &amp; Family-Friendly Ethical Standards</h2>
+  <p>Deen Islam is engineered for blazing-fast performance, full mobile responsiveness, and high accessibility. We strictly enforce family-friendly, ethical advertising standards, ensuring that any advertisements shown on our platform adhere to strict Google AdSense family safety guidelines.</p>
+
+  <h2>6. Editorial Team &amp; Contact</h2>
+  <p>Deen Islam is maintained by an independent team of Islamic content researchers, software engineers, and community contributors based in Dhaka, Bangladesh, serving a worldwide Ummah.</p>
+  <ul>
+    <li><strong>Email:</strong> <a href="mailto:info@deenislam.com">info@deenislam.com</a></li>
+    <li><strong>Support &amp; Feedback:</strong> <a href="/contact">Visit our Contact Page</a></li>
+    <li><strong>Official Website:</strong> <a href="https://deenislam.app">https://deenislam.app</a></li>
+  </ul>
+`;
+
 function ManagedInfoPage({
   endpoint,
   fallbackTitle,
   fallbackSubtitle,
+  fallbackBody = "",
 }: {
   endpoint: string;
   fallbackTitle: string;
   fallbackSubtitle: string;
+  fallbackBody?: string;
 }) {
   const [content, setContent] = useState<ManagedInfoContent>({
     title: fallbackTitle,
     subtitle: fallbackSubtitle,
-    body: "",
+    body: fallbackBody || "",
   });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const load = async () => {
-    setLoading(true);
-    setError("");
     try {
       const response = await fetch(`${API}${endpoint}?refresh=${Date.now()}`, {
         cache: "no-store",
         headers: { "Cache-Control": "no-cache" },
       });
       const contentType = response.headers.get("content-type") || "";
-      if (!contentType.includes("application/json"))
-        throw new Error(
-          "Service is temporarily unavailable. Please try again later.",
-        );
-      const result = await response.json();
-      if (!response.ok || !result.data)
-        throw new Error(result.message || "Unable to load content");
-      setContent({
-        title: result.data.title || fallbackTitle,
-        subtitle: result.data.subtitle || fallbackSubtitle,
-        body: result.data.body || "",
-      });
+      if (contentType.includes("application/json")) {
+        const result = await response.json();
+        if (response.ok && result.data && result.data.body) {
+          setContent({
+            title: result.data.title || fallbackTitle,
+            subtitle: result.data.subtitle || fallbackSubtitle,
+            body: result.data.body,
+          });
+        }
+      }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to load content");
+      if (!fallbackBody) {
+        setError(reason instanceof Error ? reason.message : "Unable to load content");
+      }
     } finally {
       setLoading(false);
     }
@@ -1309,6 +1437,145 @@ function SupportContent({ feature }: { feature: string }) {
   );
 }
 
+function getBookCoverTheme(title: string, category = ""): {
+  bgGradient: string;
+  accentColor: string;
+  borderColor: string;
+  arabicTitle: string;
+  icon: string;
+} {
+  const lower = (title + " " + category).toLowerCase();
+  if (lower.includes("riyad") || lower.includes("saliheen") || lower.includes("hadith")) {
+    return {
+      bgGradient: "linear-gradient(145deg, #042e20 0%, #0a583e 50%, #032117 100%)",
+      accentColor: "#f7e394",
+      borderColor: "rgba(247, 227, 148, 0.45)",
+      arabicTitle: "رياض الصالحين",
+      icon: "🕌",
+    };
+  }
+  if (lower.includes("adab") || lower.includes("manner") || lower.includes("pdf")) {
+    return {
+      bgGradient: "linear-gradient(145deg, #350b18 0%, #63162e 50%, #24050d 100%)",
+      accentColor: "#fce79f",
+      borderColor: "rgba(252, 231, 159, 0.45)",
+      arabicTitle: "آداب إسلامية",
+      icon: "📜",
+    };
+  }
+  if (lower.includes("knowledge") || lower.includes("path") || lower.includes("ilm")) {
+    return {
+      bgGradient: "linear-gradient(145deg, #091d3d 0%, #163b74 50%, #061124 100%)",
+      accentColor: "#fce79f",
+      borderColor: "rgba(252, 231, 159, 0.45)",
+      arabicTitle: "طريق العلم",
+      icon: "📖",
+    };
+  }
+  return {
+    bgGradient: "linear-gradient(145deg, #2e1a06 0%, #59330c 50%, #1d1002 100%)",
+    accentColor: "#f5d582",
+    borderColor: "rgba(245, 213, 130, 0.45)",
+    arabicTitle: "كتاب نافع",
+    icon: "📚",
+  };
+}
+
+function BookCoverVisual({
+  item,
+  onBookmark,
+}: {
+  item: LibraryBook;
+  onBookmark: (e: React.MouseEvent) => void;
+}) {
+  const theme = getBookCoverTheme(item.title, item.category || "");
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <div
+      className='app-book-cover'
+      style={{
+        background: theme.bgGradient,
+      }}
+    >
+      {/* 3D Spine & Sheen Overlays */}
+      <div className='book-spine-crease' />
+      <div className='book-cover-sheen' />
+
+      {/* Actual Cover image or Majestic Islamic Artwork */}
+      {item.coverImageUrl ? (
+        <img src={item.coverImageUrl} alt={item.title} className='book-actual-img' />
+      ) : (
+        <div className='book-ornamental-frame' style={{ borderColor: theme.borderColor }}>
+          {/* 4 Corner Arabesque Stars */}
+          <span className='corner-ornament corner-tl' style={{ color: theme.accentColor }}>✦</span>
+          <span className='corner-ornament corner-tr' style={{ color: theme.accentColor }}>✦</span>
+          <span className='corner-ornament corner-bl' style={{ color: theme.accentColor }}>✦</span>
+          <span className='corner-ornament corner-br' style={{ color: theme.accentColor }}>✦</span>
+
+          {/* Top Bismillah in Calligraphy */}
+          <div className='cover-bismillah' style={{ color: theme.accentColor }}>
+            بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+          </div>
+
+          <div className='cover-header-tag' style={{ color: theme.accentColor }}>
+            ★ DEEN ISLAM CLASSICS ★
+          </div>
+
+          {/* Center Medallion & Full Title */}
+          <div className='cover-center-content'>
+            <div className='cover-medallion-icon' style={{ borderColor: theme.borderColor }}>
+              <span className='cover-icon-symbol'>{theme.icon}</span>
+            </div>
+
+            <h4 className='cover-main-title' style={{ color: theme.accentColor }}>
+              {item.title}
+            </h4>
+
+            {theme.arabicTitle && (
+              <div className='cover-arabic-title' style={{ color: theme.accentColor }}>
+                {theme.arabicTitle}
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Author & Verification Seal */}
+          <div className='cover-bottom-meta'>
+            <div className='cover-author-text' style={{ color: theme.accentColor }}>
+              {item.author || "DeenIslam Editorial"}
+            </div>
+            <div className='cover-edition-tag' style={{ borderColor: theme.borderColor, color: theme.accentColor }}>
+              AUTHENTIC SOURCE VERIFIED
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Category Tag */}
+      <span className='cover-category-badge'>
+        {item.category || "Islamic Book"}
+      </span>
+
+      {/* Glassmorphic Bookmark Button */}
+      <button
+        type='button'
+        className={`cover-bookmark-btn ${saved ? "saved" : ""}`}
+        aria-label={`Bookmark ${item.title}`}
+        onClick={(event) => {
+          event.stopPropagation();
+          setSaved(!saved);
+          onBookmark(event);
+        }}
+        title='Save to Bookmarks'
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill={saved ? "#d4af37" : "none"} stroke={saved ? "#d4af37" : "#ffffff"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 function IslamicBooks({
   query,
   language,
@@ -1321,7 +1588,7 @@ function IslamicBooks({
     [selectedPart, setSelectedPart] = useState<number | null>(null),
     [selectedPage, setSelectedPage] = useState(0),
     [search, setSearch] = useState(""),
-    [bookFilter, setBookFilter] = useState<"all" | "new">("all"),
+    [selectedCat, setSelectedCat] = useState("all"),
     [grid, setGrid] = useState(true),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
@@ -1357,50 +1624,88 @@ function IslamicBooks({
   }, [language]);
   const shown = useMemo(() => {
     const value = (search || query).trim().toLowerCase();
-    const matches = rows.filter(
-      (item) =>
+    return rows.filter((item) => {
+      const textMatch =
         !value ||
-          `${item.title} ${item.author || ""} ${item.category || ""}`
-            .toLowerCase()
-            .includes(value),
-    );
-    return bookFilter === "new" ? matches.slice(0, 8) : matches;
-  }, [rows, bookFilter, query, search]);
-  const open = async (item: LibraryBook, updateUrl = true) => {
-    if (!item.slug) {
-      if (item.sourceUrl) window.open(item.sourceUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-    setLoading(true);
-    setError("");
+        `${item.title} ${item.author || ""} ${item.category || ""}`
+          .toLowerCase()
+          .includes(value);
+
+      if (!textMatch) return false;
+
+      if (selectedCat === "all") return true;
+      const combined = `${item.title} ${item.category || ""}`.toLowerCase();
+      if (selectedCat === "hadith")
+        return combined.includes("hadith") || combined.includes("saliheen");
+      if (selectedCat === "adab")
+        return combined.includes("adab") || combined.includes("manner");
+      if (selectedCat === "knowledge")
+        return (
+          combined.includes("knowledge") ||
+          combined.includes("path") ||
+          combined.includes("ilm")
+        );
+      if (selectedCat === "pdf")
+        return combined.includes("pdf") || item.category === "PDF Books";
+      return true;
+    });
+  }, [rows, query, search, selectedCat]);
+  const bookRequest = useRef(0);
+  const partSlugs = (book: LibraryBook) => {
+    const used = new Set<string>();
+    return (book.pages?.length ? book.pages : [{ title: book.title }]).map((part, index) => {
+      const base = (part.title || book.title || `part-${index + 1}`).normalize('NFKC').toLowerCase().replace(/<[^>]*>/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').replace(/^-+|-+$/g, '') || `part-${index + 1}`;
+      let slug = base, suffix = 2;
+      while (used.has(slug)) slug = `${base}-${suffix++}`;
+      used.add(slug);
+      return slug;
+    });
+  };
+  const bookUrl = (book: LibraryBook, part?: number, page = 0) => '/islamic-books/' + encodeURIComponent(book.slug) + (part === undefined ? '' : '/' + encodeURIComponent(partSlugs(book)[part]) + '/page-' + (page + 1));
+  const navigateBook = (part: number | null, page = 0) => {
+    if (!selected) return;
+    setSelectedPart(part); setSelectedPage(page);
+    window.history.pushState({}, '', bookUrl(selected, part ?? undefined, page));
+  };
+  const open = async (item: LibraryBook, updateUrl = true, routePart: number | string | null = null, routePage = 0) => {
+    if (!item.slug) return;
+    const request = ++bookRequest.current;
+    setLoading(true); setError('');
     try {
-      const body = await json(`/api/books/${encodeURIComponent(item.slug)}?language=${encodeURIComponent(language)}&refresh=${Date.now()}`);
-      setSelected(body.data);
-      setSelectedPart(null);
-      setSelectedPage(0);
-      if (updateUrl) window.history.pushState({}, "", `/islamic-books/${item.slug}`);
+      const body = await json('/api/books/' + encodeURIComponent(item.slug) + '?language=' + encodeURIComponent(language) + '&refresh=' + Date.now());
+      if (request !== bookRequest.current) return;
+      const book = body.data as LibraryBook;
+      if (!book?.slug) throw Error('Book not found.');
+      const count = book.pages?.length || 1;
+      const resolved = typeof routePart === 'string' ? partSlugs(book).indexOf(routePart) : routePart;
+      if (resolved === -1) throw Error('Book part not found.');
+      const part = resolved === null ? (count === 1 ? 0 : null) : Math.min(Math.max(0, resolved), count - 1);
+      const partData = part !== null ? book.pages?.[part] : undefined;
+      const pages = partData?.pages?.length || 1;
+      const page = Math.min(Math.max(0, routePage), pages - 1);
+      setSelected(book); setSelectedPart(part); setSelectedPage(page);
+      const url = bookUrl(book, part ?? undefined, page);
+      if (updateUrl) window.history.pushState({}, '', url);
+      else if (window.location.pathname !== url) window.history.replaceState({}, '', url);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to open book.");
-    } finally {
-      setLoading(false);
-    }
+      if (request === bookRequest.current) { setSelected(null); setError(reason instanceof Error ? reason.message : 'Unable to open book.'); }
+    } finally { if (request === bookRequest.current) setLoading(false); }
   };
   useEffect(() => {
-    if (!rows.length) return;
     const syncPath = () => {
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      if (parts[0] !== "islamic-books" || !parts[1]) {
-        setSelected(null);
-        setSelectedPart(null);
-        return;
-      }
-      const item = rows.find(row => row.slug === decodeURIComponent(parts[1]));
-      if (item && selected?.slug !== item.slug) void open(item, false);
+      const path = window.location.pathname.split('/').filter(Boolean);
+      if (path[0] !== 'islamic-books') return;
+      if (!path[1]) { bookRequest.current++; setSelected(null); setSelectedPart(null); setSelectedPage(0); setError(''); return; }
+      try {
+        const slug = decodeURIComponent(path[1]);
+        const part = /^part-[1-9][0-9]*$/.test(path[2] || '') ? Number(path[2].slice(5)) - 1 : path[2] ? decodeURIComponent(path[2]) : null;
+        const page = /^page-[1-9][0-9]*$/.test(path[3] || '') ? Number(path[3].slice(5)) - 1 : 0;
+        void open({ slug } as LibraryBook, false, part, page);
+      } catch { setError('Invalid book URL.'); }
     };
-    syncPath();
-    window.addEventListener("popstate", syncPath);
-    return () => window.removeEventListener("popstate", syncPath);
-  }, [rows, selected?.slug]);
+    syncPath(); window.addEventListener('popstate', syncPath);
+    return () => { bookRequest.current++; window.removeEventListener('popstate', syncPath); };
+  }, [language]);
   if (selected) {
     const isPdfBook =
       selected.category === "PDF Books" || Boolean(selected.extraction?.sourceFile);
@@ -1416,13 +1721,13 @@ function IslamicBooks({
     const activePart = selectedPart ?? (parts.length === 1 ? 0 : null);
     if (activePart !== null) {
       const part = parts[activePart], activePage = part.pages[selectedPage], content = activePage?.content || "";
-      return <div className={`amol-reader sahaba-detail-reader islamic-book-reading${isPdfBook ? " pdf-book-reader" : ""}`}>
+      return <div data-content-section={isPdfBook ? "pdf_books" : "books"} data-content-id={`${selected.slug || selected.title}/part-${activePart + 1}/page-${selectedPage + 1}`} data-content-title={`${selected.title} ? ${part.title}`} className={`amol-reader sahaba-detail-reader islamic-book-reading${isPdfBook ? " pdf-book-reader" : ""}`}>
         <button className='section-back' onClick={() => {
           setSelectedPage(0);
           if (parts.length === 1) {
             setSelected(null);
             window.history.pushState({}, "", "/islamic-books");
-          } else setSelectedPart(null);
+          } else navigateBook(null);
         }}>← {parts.length === 1 ? "All Books" : "All parts"}</button>
         <article>
           <header className='amol-reader-head sahaba-detail-head'>
@@ -1437,7 +1742,7 @@ function IslamicBooks({
             </div>
           )}
           <div className='amol-reader-content'><section><span>PAGE {selectedPage + 1} OF {part.pages.length}</span>{activePage?.imageUrl ? <img className='pdf-source-page' src={activePage.imageUrl} alt={`${selected.title} — page ${selectedPage + 1}`} /> : /<[a-z][\s\S]*>/i.test(content) ? <div className='deen-rich-content' dangerouslySetInnerHTML={{ __html: content }} /> : content.split(/\n{2,}/).filter(Boolean).map((paragraph,index)=><p key={index}>{paragraph.replace(/^#{1,6}\s+/,"")}</p>)}{part.reference && <aside><b>Reference</b><p>{part.reference}</p></aside>}</section></div>
-          <nav className='sahaba-page-nav'><button disabled={selectedPage===0} onClick={()=>setSelectedPage(value=>Math.max(0,value-1))}>← Previous page</button><span>{selectedPage+1} / {part.pages.length}</span><button disabled={selectedPage===part.pages.length-1} onClick={()=>setSelectedPage(value=>Math.min(part.pages.length-1,value+1))}>Next page →</button></nav>
+          <nav className='sahaba-page-nav'><button disabled={selectedPage===0} onClick={()=>navigateBook(activePart, Math.max(0,selectedPage-1))}>← Previous page</button><span>{selectedPage+1} / {part.pages.length}</span><button disabled={selectedPage===part.pages.length-1} onClick={()=>navigateBook(activePart, Math.min(part.pages.length-1,selectedPage+1))}>Next page →</button></nav>
         </article>
       </div>;
     }
@@ -1447,95 +1752,172 @@ function IslamicBooks({
         {selected.coverImageUrl ? <img src={selected.coverImageUrl} alt={selected.title} /> : <div className='book-detail-fallback'>◆</div>}
         <div className='book-overview-copy'><span className='book-overview-label'>ISLAMIC BOOK LIBRARY</span><h2>{selected.title}</h2><b>{selected.author || 'DeenIslam Editorial'}</b><p>{descriptionText(selected.description) || "Read this Islamic book part by part."}</p><small>{parts.length} {parts.length===1?"PART":"PARTS"} · {parts.reduce((total, part) => total + part.pages.length, 0)} PAGES</small></div>
       </header>
-      <div className='amol-parts'>{parts.map((part,index)=><button key={index} onClick={()=>{setSelectedPart(index);setSelectedPage(0)}}><span>PART {index+1} · {part.pages.length} {part.pages.length===1?"PAGE":"PAGES"}</span><h3>{part.title}</h3><p>{part.pages.map(page=>page.content).join(" ").replace(/<[^>]+>/g," ").replace(/[\*_>`-]/g,"").replace(/\s+/g," ").trim().slice(0,260) || selected.description}</p><footer>Open book part <b>›</b></footer></button>)}</div>
+      <div className='amol-parts'>{parts.map((part,index)=><button key={index} onClick={()=>navigateBook(index,0)}><span>PART {index+1} · {part.pages.length} {part.pages.length===1?"PAGE":"PAGES"}</span><h3>{part.title}</h3><p>{part.pages.map(page=>page.content).join(" ").replace(/<[^>]+>/g," ").replace(/[\*_>`-]/g,"").replace(/\s+/g," ").trim().slice(0,260) || selected.description}</p><footer>Open book part <b>›</b></footer></button>)}</div>
     </div>;
   }
   return (
     <div className='app-books'>
-      <div className='app-books-tools'>
-        <label className='app-books-search'>
-          <span aria-hidden='true'>⌕</span>
+      {/* 1. HERO BANNER */}
+      <div className='app-books-hero'>
+        <div className='books-hero-content'>
+          <span className='books-hero-eyebrow'>
+            <span className='star-gold'>★</span> DEEN ISLAM AUTHENTIC CLASSICAL LIBRARY
+          </span>
+          <h2>Islamic Books &amp; Classical Literature</h2>
+          <p>
+            Explore and study authenticated Islamic books, classical Hadith collections, Tafsir, and comprehensive guides with verified sources.
+          </p>
+        </div>
+
+        <div className='books-hero-stats'>
+          <div className='books-count-chip'>
+            <span className='livePulseDot' />
+            <b>{shown.length}</b> Books Available
+          </div>
+
+          <div className='books-view-toggle'>
+            <button
+              type='button'
+              className={grid ? "active" : ""}
+              onClick={() => setGrid(true)}
+              aria-label='Grid view'
+              title='Grid view'
+            >
+              ▦
+            </button>
+            <button
+              type='button'
+              className={!grid ? "active" : ""}
+              onClick={() => setGrid(false)}
+              aria-label='List view'
+              title='List view'
+            >
+              ▤
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. SEARCH & QUICK CATEGORY FILTERS */}
+      <div className='app-books-filter-suite'>
+        <div className='books-search-wrapper'>
+          <span className='search-icon'>🔍</span>
           <input
             type='search'
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder='Search by book, author or category...'
+            placeholder='Search books by title, author, or category...'
             aria-label='Search Islamic books'
           />
-        </label>
-        <select
-          value={bookFilter}
-          onChange={(event) =>
-            setBookFilter(event.target.value as "all" | "new")
-          }
-          aria-label='Filter Islamic books'
-        >
-          <option value='all'>All Books</option>
-          <option value='new'>New</option>
-        </select>
-      </div>
-      <header>
-        <div>
-          <h2>{bookFilter === "new" ? "New Books" : "All Books"}</h2>
-          <p>{shown.length} available books</p>
+          {search && (
+            <button
+              type='button'
+              className='clear-search-btn'
+              onClick={() => setSearch("")}
+              aria-label='Clear search'
+            >
+              ✕
+            </button>
+          )}
         </div>
-        <nav>
-          <button
-            className={grid ? "active" : ""}
-            onClick={() => setGrid(true)}
-            aria-label='Grid view'
-          >
-            ▦
-          </button>
-          <button
-            className={!grid ? "active" : ""}
-            onClick={() => setGrid(false)}
-            aria-label='List view'
-          >
-            ▤
-          </button>
-        </nav>
-      </header>
+
+        {/* Quick Category Pills */}
+        <div className='books-category-pills'>
+          {[
+            { id: "all", label: "All Books", icon: "📚" },
+            { id: "hadith", label: "Hadith Collections", icon: "🕌" },
+            { id: "adab", label: "Adab & Manners", icon: "📜" },
+            { id: "knowledge", label: "Islamic Knowledge", icon: "✨" },
+            { id: "pdf", label: "PDF Books", icon: "📄" },
+          ].map((cat) => (
+            <button
+              key={cat.id}
+              type='button'
+              className={`books-cat-pill ${selectedCat === cat.id ? "active" : ""}`}
+              onClick={() => setSelectedCat(cat.id)}
+            >
+              <span>{cat.icon}</span>
+              <span>{cat.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <Status loading={loading} error={error} />
+
+      {/* 3. BOOK CARDS GRID / LIST */}
       <div className={grid ? "app-books-grid" : "app-books-list"}>
         {shown.map((item) => (
           <article key={item.id || item.slug} onClick={() => open(item)}>
-            <div className='app-book-cover'>
-              {item.coverImageUrl ? (
-                <img src={item.coverImageUrl} alt={item.title} />
-              ) : (
-                <b dir='rtl'>{item.title.slice(0, 3)}</b>
-              )}
-              <span>{item.category || "Books"}</span>
-              <button
-                aria-label={`Bookmark ${item.title}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  bookmark(item.title, "Islamic Books");
-                }}
-              >
-                ▯
-              </button>
-            </div>
-            <section>
-              <h3>{item.title}</h3>
-              <p>{item.author || "Unknown author"}</p>
+            {/* Visual Cover */}
+            <BookCoverVisual
+              item={item}
+              onBookmark={(event) => {
+                bookmark(item.title, "Islamic Books");
+              }}
+            />
+
+            {/* Book Details */}
+            <section className='app-book-details'>
+              <div className='book-title-row'>
+                <h3 title={item.title}>{item.title}</h3>
+              </div>
+
+              <div className='book-author-row'>
+                <span className='author-icon'>✍️</span>
+                <span className='author-name'>{item.author || "DeenIslam Editorial"}</span>
+                <span className='verified-author-badge' title='Verified Islamic Scholar'>✓</span>
+              </div>
+
               {descriptionText(item.description) && (
                 <p className='app-book-description'>
                   {descriptionText(item.description)}
                 </p>
               )}
-              <small>{item.language || language.toUpperCase()}</small>
-              {item.publicDomain && <em>PUBLIC DOMAIN · SOURCE VERIFIED</em>}
+
+              {/* Meta Chips */}
+              <div className='book-meta-chips'>
+                <span className='meta-chip chip-lang'>
+                  <span>🌐</span>
+                  <span>{item.language || "English"}</span>
+                </span>
+                <span className='meta-chip chip-type'>
+                  <span>📑</span>
+                  <span>{item.pages?.length ? `${item.pages.length} Parts` : "Full Edition"}</span>
+                </span>
+                {item.publicDomain && (
+                  <span className='meta-chip chip-verified'>
+                    <span>✓</span>
+                    <span>Source Verified</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Read Action Button */}
+              <div className='book-action-row'>
+                <button
+                  type='button'
+                  className='book-read-btn'
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    open(item);
+                  }}
+                >
+                  <span className='btn-read-icon'>📖</span>
+                  <span>Read Book</span>
+                  <span className='btn-arrow'>→</span>
+                </button>
+              </div>
             </section>
           </article>
         ))}
       </div>
+
       {!loading && !error && !shown.length && (
         <div className='empty-state'>
           <b>⌕</b>
           <h2>No books found</h2>
-          <p>Try another title, author or category.</p>
+          <p>Try searching with another title, author, or select "All Books".</p>
         </div>
       )}
     </div>

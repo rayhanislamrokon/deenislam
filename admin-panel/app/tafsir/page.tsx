@@ -526,6 +526,8 @@ export default function TafsirManager() {
         body: JSON.stringify(payload),
       });
       const body = await res.json();
+      if (body.data?.status === "pending") { if (body.data.draft) setForm((current: any) => ({ ...current, ...body.data.draft }));  commitRichTextUploads(); setMessage(body.message || "Change submitted to Super Admin for approval."); return; }
+
       if (!res.ok) throw new Error(body.message);
       commitRichTextUploads();
 

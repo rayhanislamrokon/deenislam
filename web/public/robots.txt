@@ -3,4 +3,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
 Sitemap: https://deenislam.app/sitemap.xml
