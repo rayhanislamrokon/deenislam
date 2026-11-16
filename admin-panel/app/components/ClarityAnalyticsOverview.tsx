@@ -2,40 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import WebInsightsPanels from "./WebInsightsPanels";
-
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
+import { useExecutiveOverview } from './useExecutiveOverview';
+import { OverviewDialog, OverviewFilters } from './OverviewDialogs';
+import OverviewVisitors from './OverviewVisitors';
+import OverviewMetrics from './OverviewMetrics';
+import OverviewInsightDetails, { INSIGHT_LABELS } from './OverviewInsightDetails';
 
 type AudienceRow = { label: string; count: number };
-type Audience = Record<string, AudienceRow[]>;
-
-type DailyAnalytics = {
-  date: string;
-  installs: number;
-  opens: number;
-  webVisitors: number;
-  webVisits: number;
-  activeWebVisitors: number;
-  activeUsers?: number;
-};
-
-type AnalyticsPayload = {
-  daily: DailyAnalytics[];
-  totals: { installs: number; opens: number; webVisitors: number; webVisits: number };
-};
-
-type DeviceItem = {
-  platform: string;
-  countryCode: string;
-  country: string;
-  city: string;
-  region: string;
-  openCount: number;
-};
-
-type CountryItem = {
-  countryCode: string;
-  count: number;
-};
 
 // SVG Donut Slice Helper
 function createDonutSlices(items: { label: string; count: number; color: string }[]) {
@@ -55,120 +28,47 @@ function createDonutSlices(items: { label: string; count: number; color: string 
   });
 }
 
-export default function ClarityAnalyticsOverview() {
-  const [audience, setAudience] = useState<Audience>({});
-  const [audienceError, setAudienceError] = useState("");
-  const [data, setData] = useState<AnalyticsPayload | null>(null);
-  const [devices, setDevices] = useState<DeviceItem[]>([]);
-  const [countries, setCountries] = useState<CountryItem[]>([]);
-  const [contentTotals, setContentTotals] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [rangeDays, setRangeDays] = useState<"today" | 3 | 7 | 30>(7);
-
-  // Active tabs state for deep-dive cards
+export default function ClarityAnalyticsOverview({ onNavigate }: { onNavigate?: (view: 'ads') => void }) {
+  const { rangeDays, setRangeDays, filters, applyFilters, report, error: audienceError, loading, loadAll, activeSegment, chooseSegment, saved, saveSegment, removeSegment, notice, setNotice, query } = useExecutiveOverview();
+  const audience = report?.audience || {};
+  const overview = report?.overview;
   const [geoTab, setGeoTab] = useState<"browsers" | "devices" | "os" | "region">("region");
   const [regionSubTab, setRegionSubTab] = useState<"countries" | "states" | "cities">("countries");
   const [trafficTab, setTrafficTab] = useState<"referrer" | "channel" | "campaign" | "source">("channel");
   const [pagesTab, setPagesTab] = useState<"top" | "entry" | "exit">("top");
   const [showAllPages, setShowAllPages] = useState(false);
-  const [activeSegment, setActiveSegment] = useState<string>("all");
   const [showFiltersModal, setShowFiltersModal] = useState(false);
-
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    try {
-      const token = sessionStorage.getItem("deenislam_admin_token") || "";
-      const days = rangeDays === "today" ? 1 : rangeDays;
-
-      const [analyticsRes, devicesRes, countriesRes, contentRes] = await Promise.all([
-        fetch(`${API}/api/admin/analytics?days=${days}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }).catch(() => null),
-        fetch(`${API}/api/admin/devices`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }).catch(() => null),
-        fetch(`${API}/api/admin/user-countries`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }).catch(() => null),
-        fetch(`${API}/api/admin/content-engagement?days=${days}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }).catch(() => null),
-      ]);
-
-      if (analyticsRes?.ok) {
-        const body = await analyticsRes.json();
-        if (body.data) setData(body.data);
-      }
-      if (devicesRes?.ok) {
-        const body = await devicesRes.json();
-        if (Array.isArray(body.data)) setDevices(body.data);
-      }
-      if (countriesRes?.ok) {
-        const body = await countriesRes.json();
-        if (Array.isArray(body.data)) setCountries(body.data);
-      }
-      if (contentRes?.ok) {
-        const body = await contentRes.json();
-        if (body.data) setContentTotals(body.data);
-      }
-    } catch (e) {
-      console.warn("Analytics fetch error:", e);
-    } finally {
-      setLoading(false);
-    }
-  }, [rangeDays]);
-
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const token = sessionStorage.getItem("deenislam_admin_token") || "";
-        const response = await fetch(`${API}/api/admin/web-insights?days=${rangeDays === "today" ? 1 : rangeDays}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-        if (!response.ok) throw new Error("Unable to load visitor breakdown.");
-        const body = await response.json();
-        if (active) { setAudience(body.data?.audience || {}); setAudienceError(""); }
-      } catch (e) { if (active) setAudienceError(e instanceof Error ? e.message : "Unable to load visitor breakdown."); }
-    };
-    setAudience({}); void load();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, 15000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [rangeDays]);
-
-  // Totals & Computed KPIs
-  const totalSessions = data?.totals.webVisits || 159;
-  const uniqueUsers = data?.totals.webVisitors || 47;
-  const pagesPerSession = (totalSessions / Math.max(1, uniqueUsers)).toFixed(2);
-  const scrollDepth = "56.30%";
-  const activeTimeSpent = "40 sec";
+  const [dialog, setDialog] = useState('');
+  const selectedInsight = dialog.startsWith('insight:') ? dialog.slice(8) : undefined;
+  const [segmentName, setSegmentName] = useState('');
+  const [chartTab, setChartTab] = useState<'channel' | 'source'>('channel');
+  const closeDialog = useCallback(() => setDialog(''), []);
+  const closeFilters = useCallback(() => setShowFiltersModal(false), []);
+  const totalSessions = overview?.sessions ?? 0;
+  const uniqueUsers = overview?.uniqueUsers ?? 0;
+  const pagesPerSession = overview?.pagesPerSession.toFixed(2) ?? '0.00';
+  const scrollDepth = overview?.scrollDepth == null ? '—' : overview.scrollDepth.toFixed(1) + '%';
+  const activeTimeSpent = overview?.activeTime == null ? '—' : Math.round(overview.activeTime) + ' sec';
+  const splitTotal = (overview?.newSessions || 0) + (overview?.returningSessions || 0);
+  const newPercent = splitTotal ? 100 * (overview?.newSessions || 0) / splitTotal : 0;
+  const returningPercent = splitTotal ? 100 - newPercent : 0;
+  const insightPercent = (key: string) => { const value = overview?.insights[key]; return value ? (100 * value.count / Math.max(1,value.measuredSessions)).toFixed(1) + '%' : '—'; };
+  const insightCount = (key: string) => overview?.insights[key] ? overview.insights[key]!.count + ' sessions' : 'Not collected';
+  const campaigns = audience.campaigns || [];
+  const sourcesChart = overview?.sourceMedium || [];
 
   // Daily Chart Curve (SVG spline points)
   const dailyPoints = useMemo(() => {
-    const list = data?.daily || [
-      { date: "Nov 7", webVisits: 49 },
-      { date: "Nov 8", webVisits: 24 },
-      { date: "Nov 9", webVisits: 11 },
-      { date: "Nov 10", webVisits: 11 },
-      { date: "Nov 11", webVisits: 4 },
-      { date: "Nov 12", webVisits: 57 },
-      { date: "Nov 13", webVisits: 3 },
-    ];
+    const list = overview?.daily || [];
     const maxVal = Math.max(1, ...list.map((d) => d.webVisits || 0));
     return list.map((item, idx) => {
-      const x = 30 + idx * 80;
+      const x = 30 + idx * (490 / Math.max(1, list.length - 1));
       const height = 110;
       const y = height - ((item.webVisits || 0) / maxVal) * 85 + 15;
       const label = item.date.slice(5) || item.date;
       return { x, y, visits: item.webVisits, label };
     });
-  }, [data]);
+  }, [overview]);
 
   // Line path d
   const linePathD = useMemo(() => {
@@ -217,16 +117,16 @@ export default function ClarityAnalyticsOverview() {
           ======================================================== */}
       <div className="clarityToolbar">
         <div className="claritySubNav">
-          <button className="claritySubTab active" type="button">
+          <button className="claritySubTab active" type="button" onClick={() => void loadAll()} disabled={loading}>
             Overview
           </button>
-          <button className="claritySubTab" type="button">
+          <button className="claritySubTab" type="button" onClick={() => onNavigate ? onNavigate('ads') : setDialog('advertising')}>
             Advertising
           </button>
-          <button className="claritySubTab" type="button">
+          <button className="claritySubTab" type="button" onClick={() => setDialog('google')}>
             Google Analytics
           </button>
-          <button className="claritySubTab" type="button">
+          <button className="claritySubTab" type="button" onClick={() => setDialog('ai')}>
             AI Visibility
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="ml-1">
               <path d="M6 9l6 6 6-6" />
@@ -249,12 +149,14 @@ export default function ClarityAnalyticsOverview() {
           <div className="clarityDropdown">
             <select
               value={activeSegment}
-              onChange={(e) => setActiveSegment(e.target.value)}
+              onChange={(e) => chooseSegment(e.target.value)}
               className="claritySelect"
             >
               <option value="all">Segments: All Sessions</option>
               <option value="web">Mobile Web Sessions</option>
-              <option value="app">Mobile App Launches</option>
+              <option value="desktop">Desktop Web Sessions</option>
+              <option value="custom" disabled>Custom filters</option>
+              {saved.map(segment => <option key={segment.id} value={segment.id}>{segment.name}</option>)}
               <option value="bd">Bangladesh Traffic</option>
             </select>
           </div>
@@ -290,7 +192,7 @@ export default function ClarityAnalyticsOverview() {
             </button>
           </div>
 
-          <button className="clarityBtnSegment" type="button" onClick={() => void loadAll()}>
+          <button className="clarityBtnSegment" type="button" onClick={() => { setSegmentName(''); setDialog('segment'); }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
               <polyline points="17 21 17 13 7 13 7 21" />
@@ -301,12 +203,14 @@ export default function ClarityAnalyticsOverview() {
         </div>
       </div>
 
+      <div className="overviewReportStatus" role={audienceError ? 'alert' : 'status'}><span>{audienceError || (loading ? 'Refreshing telemetry…' : report ? 'Updated ' + new Date(report.generatedAt).toLocaleTimeString() + ' · Website sessions · Asia/Dhaka' : 'No report loaded')}{report?.limited ? ' · Latest 50,000 events; report is partial.' : ''}</span><button type="button" className="clarityDialogLink" onClick={() => void loadAll()} disabled={loading}>Refresh</button></div>
+      {notice && <div role="status" className="overviewReportStatus">{notice}<button className="clarityDialogLink" onClick={() => setNotice('')}>Dismiss</button></div>}
       {/* ========================================================
           2. TOP ROW: 4 KPI CARDS (Sessions, Pages, Scroll, Time)
           ======================================================== */}
       <div className="clarityKpiGrid">
         {/* Card 1: Sessions */}
-        <div className="clarityKpiCard">
+        <div className="clarityKpiCard" role="button" tabIndex={0} onClick={() => setDialog('metrics')} onKeyDown={e => { if(e.key === 'Enter') setDialog('metrics'); }}>
           <div className="clarityKpiHead">
             <div className="clarityKpiLabel">
               <span>Sessions</span>
@@ -323,11 +227,11 @@ export default function ClarityAnalyticsOverview() {
             </svg>
           </div>
           <div className="clarityKpiValue">{totalSessions}</div>
-          <div className="clarityKpiSub">21 bot sessions excluded</div>
+          <div className="clarityKpiSub">Recorded website sessions</div>
         </div>
 
         {/* Card 2: Pages per session */}
-        <div className="clarityKpiCard">
+        <div className="clarityKpiCard" role="button" tabIndex={0} onClick={() => setDialog('metrics')} onKeyDown={e => { if(e.key === 'Enter') setDialog('metrics'); }}>
           <div className="clarityKpiHead">
             <div className="clarityKpiLabel">
               <span>Pages per session</span>
@@ -343,7 +247,7 @@ export default function ClarityAnalyticsOverview() {
         </div>
 
         {/* Card 3: Scroll depth */}
-        <div className="clarityKpiCard">
+        <div className="clarityKpiCard" role="button" tabIndex={0} onClick={() => setDialog('metrics')} onKeyDown={e => { if(e.key === 'Enter') setDialog('metrics'); }}>
           <div className="clarityKpiHead">
             <div className="clarityKpiLabel">
               <span>Scroll depth</span>
@@ -359,7 +263,7 @@ export default function ClarityAnalyticsOverview() {
         </div>
 
         {/* Card 4: Active time spent */}
-        <div className="clarityKpiCard">
+        <div className="clarityKpiCard" role="button" tabIndex={0} onClick={() => setDialog('metrics')} onKeyDown={e => { if(e.key === 'Enter') setDialog('metrics'); }}>
           <div className="clarityKpiHead">
             <div className="clarityKpiLabel">
               <span>Active time spent</span>
@@ -376,7 +280,7 @@ export default function ClarityAnalyticsOverview() {
             </svg>
           </div>
           <div className="clarityKpiValue">{activeTimeSpent}</div>
-          <div className="clarityKpiSub">out of 1.2 min total time</div>
+          <div className="clarityKpiSub">{overview?.measuredPages ? overview.measuredPages + ' measured pages' : 'Awaiting engagement telemetry'}</div>
         </div>
       </div>
 
@@ -387,13 +291,13 @@ export default function ClarityAnalyticsOverview() {
         {/* Card 1: Users Overview */}
         <div className="clarityCard">
           <div className="clarityCardTabs">
-            <button className="clarityCardTab active" type="button">
+            <button className="clarityCardTab active" type="button" onClick={() => setDialog('users')}>
               Users overview
             </button>
-            <button className="clarityCardTab" type="button">
+            <button className="clarityCardTab" type="button" onClick={() => setDialog('users')}>
               All users
             </button>
-            <button className="clarityCardTab" type="button">
+            <button className="clarityCardTab" type="button" onClick={() => setDialog('intent')}>
               User intent
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" className="ml-1">
                 <circle cx="12" cy="12" r="10" />
@@ -414,7 +318,7 @@ export default function ClarityAnalyticsOverview() {
                   </svg>
                 </div>
                 <div className="clarityLiveText">
-                  <b>1</b>
+                  <b>{overview?.liveUsers ?? 0}</b>
                   <small>Live users &lt; 1 min ago</small>
                 </div>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" className="clarityActionCam">
@@ -432,7 +336,7 @@ export default function ClarityAnalyticsOverview() {
                 </div>
                 <div className="clarityLiveText">
                   <b>{uniqueUsers}</b>
-                  <small>Unique users</small>
+                  <small>{overview?.legacyIdentity ? 'Visitor/session identifiers' : 'Unique visitors'}</small>
                 </div>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" className="clarityActionCam">
                   <path d="M23 7l-7 5 7 5V7z" />
@@ -444,16 +348,16 @@ export default function ClarityAnalyticsOverview() {
             {/* Split Bar: Sessions with new users vs returning */}
             <div className="claritySplitBarWrapper">
               <div className="claritySplitBarTrack">
-                <div className="claritySplitSegment splitNew" style={{ width: "86.11%" }} />
-                <div className="claritySplitSegment splitReturning" style={{ width: "13.89%" }} />
+                <div className="claritySplitSegment splitNew" style={{ width: newPercent + "%" }} />
+                <div className="claritySplitSegment splitReturning" style={{ width: returningPercent + "%" }} />
               </div>
 
               <div className="claritySplitLegend">
                 <div className="splitLegendItem">
                   <span className="dot dotMagenta" />
                   <span className="splitLabel">Sessions with new users</span>
-                  <b className="splitPercent">86.11%</b>
-                  <span className="splitCount">24</span>
+                  <b className="splitPercent">{newPercent.toFixed(1)}%</b>
+                  <span className="splitCount">{overview?.newSessions ?? 0}</span>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2">
                     <path d="M23 7l-7 5 7 5V7z" />
                     <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
@@ -466,8 +370,8 @@ export default function ClarityAnalyticsOverview() {
                 <div className="splitLegendItem">
                   <span className="dot dotPurple" />
                   <span className="splitLabel">Sessions with returning users</span>
-                  <b className="splitPercent">13.89%</b>
-                  <span className="splitCount">3</span>
+                  <b className="splitPercent">{returningPercent.toFixed(1)}%</b>
+                  <span className="splitCount">{overview?.returningSessions ?? 0}</span>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2">
                     <path d="M23 7l-7 5 7 5V7z" />
                     <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
@@ -479,17 +383,18 @@ export default function ClarityAnalyticsOverview() {
               </div>
             </div>
 
+            {!!overview?.unidentifiedSessions && <p className="clarityBreakdownNote">{overview.unidentifiedSessions} older sessions have no new/returning identity. Percentages use identified sessions only.</p>}
             {/* Top User Spotlight */}
             <div className="clarityTopUserBox">
               <span className="topUserSparkle topUserLeft">✨</span>
               <span className="topUserSparkle topUserRight">✨</span>
               <div className="topUserHead">
                 <b>Top user</b>
-                <button type="button" className="topUserSeeAll">See all users</button>
+                <button type="button" className="topUserSeeAll" onClick={() => setDialog('users')}>See all users</button>
               </div>
               <div className="topUserData">
-                <span>3 sessions</span>
-                <span>Bangladesh</span>
+                <span>{overview?.users[0] ? overview.users[0].sessions + " sessions" : "No tracked users"}</span>
+                <span>{overview?.users[0]?.country || "—"}</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2">
                   <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
                   <line x1="12" y1="18" x2="12.01" y2="18" />
@@ -506,7 +411,7 @@ export default function ClarityAnalyticsOverview() {
               <span className="clarityCardGrip">:::</span>
               <b>Insights</b>
             </div>
-            <div className="clarityCardHeaderActions">
+            <div className="clarityCardHeaderActions" role="button" tabIndex={0} aria-label="Insight details" onClick={() => setDialog('insights')} onKeyDown={e => { if(e.key === 'Enter') setDialog('insights'); }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2">
                 <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
                 <polyline points="17 6 23 6 23 12" />
@@ -517,7 +422,7 @@ export default function ClarityAnalyticsOverview() {
 
           <div className="clarityCardBody space-y-3">
             {/* Insight 1: Rage clicks */}
-            <div className="insightRow">
+            <div className="insightRow" role="button" tabIndex={0} onClick={() => setDialog('insight:rageClicks')} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDialog('insight:rageClicks'); } }}>
               <div className="insightIcon iconRage">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2">
                   <circle cx="12" cy="12" r="10" />
@@ -527,14 +432,14 @@ export default function ClarityAnalyticsOverview() {
                 </svg>
               </div>
               <div className="insightText">
-                <b>0%</b>
-                <small>0 sessions</small>
+                <b>{insightPercent("rageClicks")}</b>
+                <small>{insightCount("rageClicks")}</small>
               </div>
               <span className="insightLabel">Rage clicks</span>
             </div>
 
             {/* Insight 2: Dead clicks */}
-            <div className="insightRow">
+            <div className="insightRow" role="button" tabIndex={0} onClick={() => setDialog('insight:deadClicks')} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDialog('insight:deadClicks'); } }}>
               <div className="insightIcon iconDead">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2">
                   <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -542,8 +447,8 @@ export default function ClarityAnalyticsOverview() {
                 </svg>
               </div>
               <div className="insightText">
-                <b>7.41%</b>
-                <small>2 sessions</small>
+                <b>{insightPercent("deadClicks")}</b>
+                <small>{insightCount("deadClicks")}</small>
               </div>
               <span className="insightLabel">Dead clicks</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" className="ml-auto">
@@ -553,7 +458,7 @@ export default function ClarityAnalyticsOverview() {
             </div>
 
             {/* Insight 3: Excessive scrolling */}
-            <div className="insightRow">
+            <div className="insightRow" role="button" tabIndex={0} onClick={() => setDialog('insight:excessiveScrolling')} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDialog('insight:excessiveScrolling'); } }}>
               <div className="insightIcon iconScroll">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2">
                   <rect x="7" y="2" width="10" height="20" rx="5" />
@@ -561,14 +466,14 @@ export default function ClarityAnalyticsOverview() {
                 </svg>
               </div>
               <div className="insightText">
-                <b>0%</b>
-                <small>0 sessions</small>
+                <b>{insightPercent("excessiveScrolling")}</b>
+                <small>{insightCount("excessiveScrolling")}</small>
               </div>
               <span className="insightLabel">Excessive scrolling</span>
             </div>
 
             {/* Insight 4: Quick backs */}
-            <div className="insightRow">
+            <div className="insightRow" role="button" tabIndex={0} onClick={() => setDialog('insight:quickBacks')} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDialog('insight:quickBacks'); } }}>
               <div className="insightIcon iconBacks">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2">
                   <polyline points="9 14 4 9 9 4" />
@@ -576,8 +481,8 @@ export default function ClarityAnalyticsOverview() {
                 </svg>
               </div>
               <div className="insightText">
-                <b>3.70%</b>
-                <small>1 session</small>
+                <b>{insightPercent("quickBacks")}</b>
+                <small>{insightCount("quickBacks")}</small>
               </div>
               <span className="insightLabel">Quick backs</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" className="ml-auto">
@@ -595,7 +500,7 @@ export default function ClarityAnalyticsOverview() {
               <span className="clarityCardGrip">:::</span>
               <b>Google Ads &amp; Campaigns</b>
             </div>
-            <div className="clarityCardHeaderActions">
+            <div className="clarityCardHeaderActions" role="button" tabIndex={0} aria-label="Campaign details" onClick={() => setDialog('campaigns')} onKeyDown={e => { if(e.key === 'Enter') setDialog('campaigns'); }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2">
                 <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
                 <polyline points="17 6 23 6 23 12" />
@@ -604,7 +509,7 @@ export default function ClarityAnalyticsOverview() {
             </div>
           </div>
 
-          <div className="clarityCardBody text-center py-6">
+          <div className="clarityCardBody text-center py-6" role="button" tabIndex={0} onClick={() => setDialog('campaigns')} onKeyDown={e => { if(e.key === 'Enter') setDialog('campaigns'); }}>
             <div className="clarityFoxIllustration">
               <svg width="84" height="60" viewBox="0 0 100 70" fill="none">
                 <path d="M15 50 Q 50 35 85 50 Q 75 62 50 62 Q 25 62 15 50 Z" fill="#e0e7ff" />
@@ -615,9 +520,9 @@ export default function ClarityAnalyticsOverview() {
                 <path d="M78 42 Q 74 46 70 43" stroke="#fff" strokeWidth="2" fill="none" />
               </svg>
             </div>
-            <h5 className="font-bold text-gray-800 text-sm mt-3 mb-1">No active ad campaigns</h5>
+            <h5 className="font-bold text-gray-800 text-sm mt-3 mb-1">{campaigns.length ? campaigns.length + " tracked campaigns" : "No campaign-tagged sessions"}</h5>
             <p className="text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
-              This linked account has verified organic growth. Create an active campaign to view detailed heatmaps, acquisition conversion, and ROI.
+              Campaign attribution comes from tracked utm_campaign links. Google Ads spend, ROI and heatmaps are not connected.
             </p>
           </div>
         </div>
@@ -632,11 +537,11 @@ export default function ClarityAnalyticsOverview() {
           <div className="clarityLineChartHeader">
             <div className="clarityLineHeaderStat">
               <small>Sessions</small>
-              <b>344</b>
+              <b>{totalSessions}</b>
             </div>
             <div className="clarityLineHeaderStat">
               <small>Session duration</small>
-              <b>130s</b>
+              <b>{overview?.duration == null ? "—" : Math.round(overview.duration) + "s"}</b>
             </div>
           </div>
 
@@ -662,9 +567,9 @@ export default function ClarityAnalyticsOverview() {
               {/* Data Dots & X Labels */}
               {dailyPoints.map((pt, i) => (
                 <g key={i}>
-                  <circle cx={pt.x} cy={pt.y} r="4" fill="#ffffff" stroke="#0284c7" strokeWidth="2.5" />
+                  <circle cx={pt.x} cy={pt.y} r="4" fill="#ffffff" stroke="#0284c7" strokeWidth="2.5"><title>{pt.label}: {pt.visits} sessions</title></circle>
                   <text x={pt.x} y="132" textAnchor="middle" fontSize="9" fill="#94a3b8" fontWeight="600">
-                    {pt.label}
+                    {dailyPoints.length <= 7 || i % Math.ceil(dailyPoints.length / 7) === 0 || i === dailyPoints.length - 1 ? pt.label : ''}
                   </text>
                 </g>
               ))}
@@ -675,26 +580,19 @@ export default function ClarityAnalyticsOverview() {
         {/* Stacked Vertical Bar Chart */}
         <div className="clarityCard">
           <div className="clarityCardTabs">
-            <button className="clarityCardTab active" type="button">
+            <button className={`clarityCardTab ${chartTab === "channel" ? "active" : ""}`} type="button" onClick={() => setChartTab("channel")}>
               Traffic channel
             </button>
-            <button className="clarityCardTab" type="button">
+            <button className={`clarityCardTab ${chartTab === "source" ? "active" : ""}`} type="button" onClick={() => setChartTab("source")}>
               Source / Medium
             </button>
           </div>
 
           <div className="clarityCardBody">
             <div className="clarityStackedBarsBox">
-              {[
-                { date: "29 Aug", search: 28, direct: 12, other: 5, total: 45 },
-                { date: "30 Aug", search: 30, direct: 11, other: 6, total: 47 },
-                { date: "31 Aug", search: 27, direct: 13, other: 5, total: 45 },
-                { date: "01 Sep", search: 37, direct: 15, other: 6, total: 58 },
-                { date: "02 Sep", search: 38, direct: 14, other: 7, total: 59 },
-                { date: "03 Sep", search: 43, direct: 17, other: 8, total: 68 },
-                { date: "04 Sep", search: 14, direct: 6, other: 2, total: 22 },
-              ].map((bar, i) => {
-                const max = Math.max(1, ...trafficRows.map(row => row.count));
+              {chartTab === 'source' && <div className="clarityBarRows">{sourcesChart.length ? sourcesChart.map(row => <div className="clarityBarRow" key={row.label}><span>{row.label}</span><b>{row.count}</b></div>) : <p>No source data for this period.</p>}</div>}
+              {(chartTab === 'channel' ? overview?.daily || [] : []).map((bar, i) => {
+                const max = Math.max(1, ...(overview?.daily || []).map(row => row.total));
                 const hSearch = (bar.search / max) * 90;
                 const hDirect = (bar.direct / max) * 90;
                 const hOther = (bar.other / max) * 90;
@@ -707,7 +605,7 @@ export default function ClarityAnalyticsOverview() {
                       <div className="stackedSeg segDirect" style={{ height: `${hDirect}px` }} />
                       <div className="stackedSeg segSearch" style={{ height: `${hSearch}px` }} />
                     </div>
-                    <span className="stackedDate">{bar.date}</span>
+                    <span className="stackedDate">{bar.date.slice(5)}</span>
                   </div>
                 );
               })}
@@ -1106,7 +1004,18 @@ export default function ClarityAnalyticsOverview() {
         </div>
       </div>
 
-      <WebInsightsPanels days={rangeDays === "today" ? 1 : rangeDays} />
+      <WebInsightsPanels days={rangeDays === "today" ? 1 : rangeDays} filterQuery={query} />
+      {showFiltersModal && <OverviewFilters filters={filters} choices={report?.availableFilters || {}} apply={applyFilters} close={closeFilters} />}
+      {dialog && <OverviewDialog title={selectedInsight ? INSIGHT_LABELS[selectedInsight] : dialog === 'metrics' ? 'Overview metrics' : dialog === 'segment' ? 'Save segment' : dialog === 'google' ? 'Google Analytics' : dialog === 'ai' ? 'AI referral visibility' : dialog === 'intent' ? 'User intent' : dialog === 'insights' ? 'Measured insights' : dialog === 'campaigns' ? 'Campaign sessions' : 'Tracked visitors'} close={closeDialog}>
+        {dialog === 'segment' ? <form onSubmit={e => { e.preventDefault(); if(saveSegment(segmentName)) closeDialog(); }}><label>Segment name<input required maxLength={60} value={segmentName} onChange={e => setSegmentName(e.target.value)} /></label><p>Saves current date range and filters in this browser.</p><footer>{saved.some(s => s.id === activeSegment) && <button type="button" onClick={() => { removeSegment(); closeDialog(); }}>Delete saved segment</button>}<button type="submit" className="overviewPrimary">Save segment</button></footer></form>
+        : dialog === 'metrics' ? <OverviewMetrics overview={overview} days={rangeDays === 'today' ? 1 : rangeDays} />
+        : dialog === 'google' ? <><p>Google Analytics reports are not connected to this dashboard. The overview uses first-party website telemetry.</p><a href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer">Open Google Analytics</a></>
+        : dialog === 'ai' ? <><p>Recorded referrals from AI services. This does not measure mentions or search rankings.</p>{(audience.sources || []).filter(r => /chatgpt|openai|perplexity|claude|gemini|copilot/i.test(r.label)).map(r => <p key={r.label}>{r.label}: {r.count} sessions</p>)}{!(audience.sources || []).some(r => /chatgpt|openai|perplexity|claude|gemini|copilot/i.test(r.label)) && <p>No AI referrals recorded for these filters.</p>}</>
+        : dialog === 'intent' ? <><p>{overview?.intent.engaged ?? 0} engaged sessions: at least two pages or 30 seconds of measured active time.</p><p>{overview?.intent.singlePage ?? 0} single-page sessions.</p><p>These are measured behaviours, not inferred personal interests.</p></>
+        : dialog === 'insights' || selectedInsight ? <OverviewInsightDetails overview={overview} metric={selectedInsight} select={key => setDialog('insight:' + key)} />
+        : dialog === 'campaigns' ? <>{campaigns.length ? campaigns.map(r => <p key={r.label}>{r.label}: {r.count} sessions</p>) : <p>No campaign-tagged sessions in this period.</p>}</>
+        : <OverviewVisitors overview={overview} />}
+      </OverviewDialog>}
     </div>
   );
 }

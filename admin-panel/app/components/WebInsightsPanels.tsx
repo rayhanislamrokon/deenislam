@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import "./web-insights.css";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
@@ -24,7 +24,7 @@ async function request(path: string, options?: RequestInit) {
   if (!response.ok) throw new Error(body.message || "Request failed.");
   return body;
 }
-export default function WebInsightsPanels({ days }: { days: number }) {
+export default function WebInsightsPanels({ days, filterQuery = '' }: { days: number; filterQuery?: string }) {
   const [data, setData] = useState<Insights | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,13 +37,15 @@ export default function WebInsightsPanels({ days }: { days: number }) {
   const [paths, setPaths] = useState("/\n/quran");
   const [pendingDraft, setPendingDraft] = useState<Record<string, unknown>>({});
   const [notice, setNotice] = useState("");
+  const sequence = useRef(0);
   const load = useCallback(async () => {
+    const current = ++sequence.current;
     setLoading(true); setError("");
-    try { setData((await request(`/api/admin/web-insights?days=${days}&clickOnly=${clickOnly}`)).data); }
-    catch (e) { setError(e instanceof Error ? e.message : "Unable to load analytics."); }
-    finally { setLoading(false); }
-  }, [days, clickOnly]);
-  useEffect(() => { setData(null); void load(); }, [load]);
+    try { const result = (await request(`/api/admin/web-insights?${filterQuery || `days=${days}`}&clickOnly=${clickOnly}`)).data; if(current === sequence.current) setData(result); }
+    catch (e) { if(current === sequence.current) setError(e instanceof Error ? e.message : "Unable to load analytics."); }
+    finally { if(current === sequence.current) setLoading(false); }
+  }, [days, clickOnly, filterQuery]);
+  useEffect(() => { setData(null); void load(); return () => { sequence.current++; }; }, [load]);
   useEffect(() => {
     const timer = window.setInterval(() => { if (document.visibilityState === "visible" && !busy) void load(); }, 15000);
     const refresh = () => { if (document.visibilityState === "visible") void load(); };

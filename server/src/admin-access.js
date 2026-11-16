@@ -23,12 +23,13 @@ function allowed(user, path, method) {
   const permissions = Array.isArray(user.permissions) ? user.permissions : [];
   const has = p => permissions.includes('*') || permissions.includes(p);
   const root = path.split('/')[3];
+  if(root === 'library-books' && method === 'GET' && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
   if(root === 'session' || root === 'change-password') return true;
   if(root === 'content-requests') return path === '/api/admin/content-requests/mine' && method === 'GET';
   if(root === 'media' || root === 'content-engagement') return permissions.some(p => /\.manage$/.test(p) || p === '*' || p === 'dashboard.view');
   if(root === 'users') return has(/\/premium(?:\/|$)/.test(path) ? 'premium.manage' : method === 'GET' ? 'users.view' : 'users.manage');
   // Shared cover uploads are used by both book editors.
-  if(path === '/api/admin/books/cover-upload') return has('books.manage') || has('pdf_books.manage');
+  if(path === '/api/admin/books/cover-upload') return ['books.manage','pdf_books.manage','sahaba.manage','amol.manage'].some(has);
   return Boolean(sections[root] && has(sections[root]));
 }
 function createAdminAccess(getAdmins, secret, adminKey) {
@@ -53,6 +54,16 @@ function createAdminAccess(getAdmins, secret, adminKey) {
       const refreshed = jwt.sign(current,secret);
       req.headers.authorization = 'Bearer ' + refreshed;
       req.admin = current;
+      if(root === 'library-books' && req.method === 'GET' && ['sahaba.manage','amol.manage'].some(p=>permissions.includes(p)) && !permissions.includes('*') && !permissions.includes('books.manage') && !permissions.includes('pdf_books.manage')) {
+        const sahaba = item => (permissions.includes('sahaba.manage') && ['Sahaba','Male Sahaba','Female Sahabiyat'].includes(item?.category)) || (permissions.includes('amol.manage') && item?.category === 'Amol');
+        const json = res.json.bind(res);
+        res.json = body => {
+          if(res.statusCode >= 400 || !body?.data) return json(body);
+          if(Array.isArray(body.data)) return json({...body,data:body.data.filter(sahaba)});
+          if(!sahaba(body.data)) return res.status(403).json({message:'This account can read only its assigned content categories.'});
+          return json(body);
+        };
+      }
       if(root === 'session' && req.method === 'GET') return res.json({data:{token:refreshed, permissions, adminRole:account.role}});
       next();
     } catch(error) {

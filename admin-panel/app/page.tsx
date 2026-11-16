@@ -45,6 +45,7 @@ import { deleteManagedImage, uploadImageToS3 } from "./lib/imageUpload";
 import VisitorAnalyticsSummary from "./components/VisitorAnalyticsSummary";
 import ContentEngagementSummary from "./components/ContentEngagementSummary";
 import PermissionAwareOverview from "./components/PermissionAwareOverview";
+import OverviewSyncStatus from './components/OverviewSyncStatus';
 import { hasPermission, tokenPermissions } from "./lib/adminPermissions";
 const baseSettings = {
   appName: "DeenIslam",
@@ -2079,7 +2080,7 @@ export default function Home() {
                         : "Administrator"}
                   </span>
                   <small className='overviewSynced'>
-                    ● All services synced
+                    <OverviewSyncStatus />
                   </small>
                 </div>
               </div>
@@ -2467,7 +2468,7 @@ export default function Home() {
             />
           </section>
         )}
-        {view === "overview" && <PermissionAwareOverview />}
+        {view === "overview" && <PermissionAwareOverview onNavigate={setView} />}
         {view === "duas" && (
           <section
             style={{

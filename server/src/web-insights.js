@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
 const { detectClient } = require('./client-detection');
 const { trafficAttribution } = require('./traffic-attribution');
+const { overviewReport, filterOverviewRows } = require('./overview-report');
 function safeErrorMessage(value) {
   return String(value || '').replace(/https?:\/\/[^\s)]+/g, text=>text.split(/[?#]/)[0]).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email]').replace(/((?:password|token|authorization|secret|api[_-]?key)\s*[:=]\s*)[^\s,;]+/gi,'$1[redacted]').replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[token]').slice(0,300);
 }
@@ -34,10 +35,24 @@ function createWebInsightsRouter(getEvents,getSettings,secret,resolveCountry=asy
   const router=express.Router();
   const admin=(req,res,next)=>{try{const actor=jwt.verify(String(req.get('authorization')||'').replace(/^Bearer\s+/i,''),secret);if(actor.role!=='admin'||!(actor.permissions?.includes('*')||actor.permissions?.includes('dashboard.view')))throw Error();req.insightAdmin=actor;next();}catch{return res.status(403).json({message:'Analytics access is required.'});}};
   router.post('/api/web-insights/events',async(req,res)=>{try{
-    const {sessionId,eventId,type}=req.body;if(!/^[a-zA-Z0-9_-]{8,100}$/.test(sessionId||'')||!/^[a-zA-Z0-9_-]{8,100}$/.test(eventId||'')||!['page','vital','error','exit'].includes(type))return res.status(400).json({message:'Invalid event.'});
+    const {sessionId,eventId,type}=req.body;if(!/^[a-zA-Z0-9_-]{8,100}$/.test(sessionId||'')||!/^[a-zA-Z0-9_-]{8,100}$/.test(eventId||'')||!['page','vital','error','exit','engagement'].includes(type))return res.status(400).json({message:'Invalid event.'});
     let path=String(req.body.path||'/').split('?')[0].slice(0,240);if(!path.startsWith('/')||path.startsWith('//'))return res.status(400).json({message:'Invalid path.'});
     const item={sessionId,type,path,updatedAt:new Date()};
+    if(type==='engagement') {
+      for(const [field,max] of Object.entries({activeSeconds:86400,maxScroll:100,rageClicks:10000,quickBacks:10000})) {
+        const value=Number(req.body[field]);
+        if(!Number.isFinite(value)||value<0||value>max)return res.status(400).json({message:'Invalid engagement measurement.'});
+        item[field]=value;
+      }
+      for(const field of ['deadClicks','excessiveScrolling']) {
+        if(req.body[field] === undefined)continue;
+        if(!Number.isInteger(req.body[field])||req.body[field]<0||req.body[field]>10000)return res.status(400).json({message:'Invalid interaction measurement.'});
+        item[field]=req.body[field];
+      }
+    }
     if(type==='page'){
+      if(/^[a-zA-Z0-9_-]{8,100}$/.test(req.body.visitorId||''))item.visitorId=req.body.visitorId;
+      if(typeof req.body.isNewVisitor==='boolean')item.isNewVisitor=req.body.isNewVisitor;
       const clean=value=>String(value||'').replace(/[<>\r\n]/g,'').slice(0,120);
       for(const field of ['browser','device','os','country','region','city','campaign','source','channel'])item[field]=clean(req.body[field]);
       const detected=detectClient(req.get('user-agent'),req.body.clientHints || {});
@@ -58,13 +73,16 @@ function createWebInsightsRouter(getEvents,getSettings,secret,resolveCountry=asy
   }catch(e){res.status(500).json({message:'Unable to record telemetry.'});}});
   router.get('/api/admin/web-insights',admin,async(req,res)=>{try{
     const days=Math.max(1,Math.min(90,Number(req.query.days)||7)),from=new Date(Date.now()+21600000);from.setUTCHours(0,0,0,0);from.setTime(from.getTime()-21600000-(days-1)*86400000);
-    const rows=await getEvents().find({createdAt:{$gte:from}}).sort({createdAt:1}).limit(50000).toArray();
+    const allRows=(await getEvents().find({createdAt:{$gte:from}}).sort({createdAt:-1}).limit(50000).toArray()).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+    const filters=Object.fromEntries(['country','device','browser','channel'].map(key=>[key,String(req.query[key]||'').slice(0,120)]));
+    const rows=filterOverviewRows(allRows,filters);
+    const overview=overviewReport(rows,days);
     const vitals=rows.filter(r=>r.type==='vital'),errors=rows.filter(r=>r.type==='error'),pages=rows.filter(r=>r.type==='page'),sessions=new Set(rows.map(r=>r.sessionId));
     const metrics=Object.fromEntries(['LCP','INP','CLS'].map(name=>{const samples=vitals.filter(v=>v.name===name);return[name,{p75:p75(samples.map(v=>v.value)),samples:samples.length}];}));
     const paths=[...new Set(vitals.map(v=>v.path))].map(path=>({path,...Object.fromEntries(['LCP','INP','CLS'].map(name=>[name,p75(vitals.filter(v=>v.path===path&&v.name===name).map(v=>v.value))]))}));
     const config=await getSettings().findOne({_id:'analytics_funnels'});
     const clickErrors=errors.filter(e=>e.clickRelated);
-    res.set('Cache-Control','no-store').json({data:{days,metrics,paths,audience:audienceReport(pages, rows.filter(r=>r.type==='exit')),errors:(req.query.clickOnly==='true'?clickErrors:errors).slice(-100).reverse(),errorCount:errors.length,clickErrorCount:clickErrors.length,sessionCount:sessions.size,errorSessions:new Set(errors.map(e=>e.sessionId)).size,clickErrorSessions:new Set(clickErrors.map(e=>e.sessionId)).size,pageviews:pages.length,limited:rows.length===50000,funnels:(config?.items||[]).map(f=>({...f,steps:funnelCounts(pages,f.paths)}))}});
+    res.set('Cache-Control','no-store').json({data:{days,metrics,paths,overview,generatedAt:new Date().toISOString(),availableFilters:audienceReport(allRows.filter(r=>r.type==='page')),audience:audienceReport(pages, rows.filter(r=>r.type==='exit')),errors:(req.query.clickOnly==='true'?clickErrors:errors).slice(-100).reverse(),errorCount:errors.length,clickErrorCount:clickErrors.length,sessionCount:sessions.size,errorSessions:new Set(errors.map(e=>e.sessionId)).size,clickErrorSessions:new Set(clickErrors.map(e=>e.sessionId)).size,pageviews:pages.length,limited:allRows.length===50000,funnels:(config?.items||[]).map(f=>({...f,steps:funnelCounts(pages,f.paths)}))}});
   }catch(e){res.status(500).json({message:'Unable to load web insights.'});}});
   router.post('/api/admin/web-insights/funnels',admin,async(req,res)=>{try{const name=String(req.body.name||'').trim().slice(0,80),paths=req.body.paths;if(!name||!Array.isArray(paths)||paths.length<2||paths.length>6||paths.some(p=>typeof p!=='string'||!p.startsWith('/')||p.startsWith('//')||p.includes('?')||p.length>180))return res.status(400).json({message:'Enter a name and 2–6 page paths starting with /.'});
     const item={id:randomUUID(),name,paths,createdAt:new Date()};await getSettings().updateOne({_id:'analytics_funnels'},{$push:{items:item}},{upsert:true});res.status(201).json({data:item});

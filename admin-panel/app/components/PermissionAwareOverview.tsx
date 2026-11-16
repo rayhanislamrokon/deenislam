@@ -5,8 +5,9 @@ import { hasPermission, tokenPermissions } from "../lib/adminPermissions";
 import ClarityAnalyticsOverview from "./ClarityAnalyticsOverview";
 import VisitorAnalyticsSummary from "./VisitorAnalyticsSummary";
 import ContentEngagementSummary from "./ContentEngagementSummary";
+import OverviewSyncStatus from './OverviewSyncStatus';
 
-export default function PermissionAwareOverview() {
+export default function PermissionAwareOverview({ onNavigate }: { onNavigate?: (view: 'ads') => void }) {
   const [showAudience, setShowAudience] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "clarity" | "daily_log" | "content"
@@ -77,12 +78,12 @@ export default function PermissionAwareOverview() {
         <div className="flex items-center gap-2">
           <span className='inline-flex items-center gap-2 text-[11px] font-bold text-emerald-800 bg-emerald-50/90 px-3.5 py-1.5 rounded-full border border-emerald-200/80 shadow-sm'>
             <span className="livePulseDot" />
-            <span>Executive Telemetry Synced</span>
+            {activeTab === 'clarity' ? <OverviewSyncStatus /> : <span>{activeTab === 'daily_log' ? 'Daily activity report' : 'Content engagement report'}</span>}
           </span>
         </div>
       </div>
 
-      {showAudience && activeTab === "clarity" && <ClarityAnalyticsOverview />}
+      {showAudience && activeTab === "clarity" && <ClarityAnalyticsOverview onNavigate={onNavigate} />}
       {showAudience && activeTab === "daily_log" && <VisitorAnalyticsSummary />}
       {activeTab === "content" && <ContentEngagementSummary />}
     </div>

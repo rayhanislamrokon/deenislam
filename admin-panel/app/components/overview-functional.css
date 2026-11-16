@@ -1,0 +1,19 @@
+.overviewDialogBackdrop{position:fixed;inset:0;background:#102c2566;z-index:1000;display:grid;place-items:center;padding:24px}.overviewDialog{width:min(760px,100%);max-height:85vh;overflow:auto;background:white;color:#183a31;border:1px solid #d9e5e1;border-radius:18px;padding:24px;box-shadow:0 24px 80px #001a3340}.overviewDialog header,.overviewDialog footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.overviewDialog h2{font-size:20px;margin:0}.overviewDialog button,.overviewDialog input,.overviewDialog select{border:1px solid #cdded6;border-radius:8px;padding:9px 12px;background:white;color:inherit}.overviewDialog label{display:grid;gap:8px;margin:16px 0;font-size:13px}.overviewDialog input,.overviewDialog select{width:100%}.overviewDialog footer{margin:20px 0 0}.overviewDialog .overviewPrimary{background:#087b52;color:white}.overviewDialog table{width:100%;border-collapse:collapse;font-size:12px}.overviewDialog td,.overviewDialog th{padding:10px;border-bottom:1px solid #edf1f5;text-align:left}.overviewReportStatus{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;padding:8px 0;color:#557468}.overviewReportStatus[role=alert]{color:#9f341c}.overviewUsersTable{max-height:230px;overflow:auto}.overviewUsersTable p{padding:8px;font-size:12px}.clarityOverviewWrapper button:disabled{opacity:.55;cursor:not-allowed}.clarityDialogLink{background:none;border:0;color:#0284c7;cursor:pointer}.clarityStackedBarsBox{overflow:auto}.clarityLiveText small{white-space:normal}.overviewTableWrap{overflow:auto}.clarityOverviewWrapper [role=button]{cursor:pointer}.clarityOverviewWrapper [role=button]:focus-visible{outline:2px solid #0284c7;outline-offset:3px}
+.overviewDialog{font-size:14px;line-height:1.6}
+.overviewDialog>header{padding-bottom:16px;border-bottom:1px solid #e3ece8}
+.overviewDialog h2{font-weight:750;color:#07543e}
+.overviewDialog>header>button{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;font-size:22px;line-height:1}
+.overviewDialog p{margin:0 0 12px;line-height:1.6}
+.overviewMetricsPeriod{color:#637a70;font-size:12px}
+.overviewMetricsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.overviewMetricDetail{padding:16px;border:1px solid #dfeae5;border-radius:12px;background:#f8fbf9}
+.overviewMetricDetail dt{color:#45695b;font-size:12px;font-weight:650}
+.overviewMetricDetail dd{margin:8px 0;color:#073f30;font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.overviewMetricDetail p{margin:0;color:#64786e;font-size:11px;line-height:1.55}
+.overviewMeasurementNote{padding:14px 16px;background:#fff9eb;border:1px solid #f0dfad;border-radius:10px;color:#70591f}
+.overviewMeasurementNote strong{display:block;margin-bottom:5px;font-size:13px}
+.overviewMeasurementNote p{margin:0;font-size:12px}
+.overviewDialog .overviewDurationNote{margin:16px 0 0;color:#667d72;font-size:12px}
+@media(max-width:640px){.overviewMetricsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.overviewDialogBackdrop{padding:12px}.overviewDialog{padding:18px}.overviewMetricDetail{padding:12px}.overviewMetricDetail dd{font-size:24px}}
+@media(max-width:380px){.overviewMetricsGrid{grid-template-columns:1fr}}
+.overviewInsightMenu{display:grid;gap:10px}.overviewInsightMenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;background:#f8fbf9;padding:16px}.overviewInsightMenu button:hover{border-color:#058754;background:#eff9f3}.overviewInsightMenu button span{font-size:12px;color:#64786e}.overviewInsightCoverage,.overviewInsightIntro{color:#597266;font-size:13px}.overviewInsightPagesTitle{font-size:14px;font-weight:750;margin:20px 0 10px}.overviewInsightEmpty{padding:16px;border:1px dashed #d8e5de;border-radius:10px;background:#f9fbfa;color:#657d70}.overviewInsightDetails .overviewMeasurementNote{margin-top:18px}
