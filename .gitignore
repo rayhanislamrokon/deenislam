@@ -3,6 +3,9 @@
 # Mobile app source is kept locally and is not published to this repository
 /app/
 
+# Desktop application is kept locally and is not published to this repository
+/desktop/
+
 # dependencies
 node_modules/
 .npm-cache/
