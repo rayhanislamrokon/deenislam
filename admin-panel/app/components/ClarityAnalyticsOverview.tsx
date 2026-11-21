@@ -109,6 +109,8 @@ export default function ClarityAnalyticsOverview({ onNavigate }: { onNavigate?: 
   const trafficRows = audience[({ channel: "channels", referrer: "referrers", campaign: "campaigns", source: "sources" } as const)[trafficTab]] || [];
   const geoRows = geoTab === "region" ? (audience[regionSubTab] || []).filter(item => item.label !== "Unknown") : audience[geoTab === "os" ? "os" : geoTab] || [];
   const unlocatedSessions = (audience[regionSubTab] || []).filter(item => item.label === "Unknown").reduce((sum, item) => sum + item.count, 0);
+  const metadataKind = geoTab === "os" ? "Operating system" : geoTab === "browsers" ? "Browser" : geoTab === "devices" ? "Device" : null;
+  const unidentifiedMetadataSessions = metadataKind ? geoRows.filter(item => item.label === "Unknown").reduce((sum, item) => sum + item.count, 0) : 0;
 
   return (
     <div className="clarityOverviewWrapper">
@@ -778,6 +780,11 @@ export default function ClarityAnalyticsOverview({ onNavigate }: { onNavigate?: 
             )}
 
             {/* Content: When Operating Systems is selected -> Donut Chart */}
+            {metadataKind && unidentifiedMetadataSessions > 0 && (
+              <p className="text-xs text-gray-400">
+                {metadataKind} not identified for {unidentifiedMetadataSessions} sessions. Some older records have no device information; these sessions remain included in the totals.
+              </p>
+            )}
             {geoTab === "os" && (
               <div className="clarityDonutSection">
                 <div className="clarityDonutGraphic">
@@ -802,7 +809,7 @@ export default function ClarityAnalyticsOverview({ onNavigate }: { onNavigate?: 
                   {osDonutSlices.map((slice, i) => (
                     <div key={i} className="donutRow">
                       <span className="dot" style={{ backgroundColor: slice.color }} />
-                      <span className="donutLabel">{slice.label}</span>
+                      <span className="donutLabel" title={slice.label === "Unknown" ? "Operating system information was unavailable for these sessions." : undefined}>{slice.label === "Unknown" ? "Not identified" : slice.label}</span>
                       <b className="donutPercent">{slice.percent}%</b>
                       <span className="donutCount">{slice.count} sessions</span>
                       
@@ -837,7 +844,7 @@ export default function ClarityAnalyticsOverview({ onNavigate }: { onNavigate?: 
                   {deviceDonutSlices.map((slice, i) => (
                     <div key={i} className="donutRow">
                       <span className="dot" style={{ backgroundColor: slice.color }} />
-                      <span className="donutLabel">{slice.label}</span>
+                      <span className="donutLabel" title={slice.label === "Unknown" ? "Device information was unavailable for these sessions." : undefined}>{slice.label === "Unknown" ? "Not identified" : slice.label}</span>
                       <b className="donutPercent">{slice.percent}%</b>
                       <span className="donutCount">{slice.count} sessions</span>
                       
@@ -872,7 +879,7 @@ export default function ClarityAnalyticsOverview({ onNavigate }: { onNavigate?: 
                   {browserDonutSlices.map((slice, i) => (
                     <div key={i} className="donutRow">
                       <span className="dot" style={{ backgroundColor: slice.color }} />
-                      <span className="donutLabel">{slice.label}</span>
+                      <span className="donutLabel" title={slice.label === "Unknown" ? "Browser information was unavailable for these sessions." : undefined}>{slice.label === "Unknown" ? "Not identified" : slice.label}</span>
                       <b className="donutPercent">{slice.percent}%</b>
                       <span className="donutCount">{slice.count} sessions</span>
                     </div>

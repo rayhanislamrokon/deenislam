@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {compassHeading, coordinateLabel, validCoordinates} from "../lib/qibla-device";
 import {
   Compass,
   Navigation,
@@ -353,10 +354,13 @@ export function QiblaWorkspace({
     lat: 23.8103,
     lng: 90.4125,
   });
-  const [locationName, setLocationName] = useState<string>("Detecting Location...");
+  const [locationName, setLocationName] = useState<string>("Dhaka, Bangladesh");
   const [locationType, setLocationType] = useState<"preset" | "auto" | "gps" | "custom" | "search">("auto");
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
   const [gpsError, setGpsError] = useState<string>("");
+
+  const locationChosen = useRef(false);
+  const locationRequest = useRef(0);
 
   // Compass Heading & Sensors
   const [deviceHeading, setDeviceHeading] = useState<number>(0);
@@ -383,6 +387,7 @@ export function QiblaWorkspace({
   // 1. AUTOMATIC COUNTRY & CITY AUTO-SELECTION ON LOAD
   useEffect(() => {
     let isMounted = true;
+    if (locationChosen.current) return;
 
     const autoDetectCountryAndCity = async () => {
       // Step 1: 0ms Instant Detection from Browser's TimeZone (covers entire globe)
@@ -406,9 +411,10 @@ export function QiblaWorkspace({
 
       // Step 2: High-accuracy IP Geolocation (Detects user's actual Country & City without prompting)
       try {
-        const res = await fetch("https://ipwho.is/").catch(() => null);
+        const res = await fetch("https://ipwho.is/", {signal: AbortSignal.timeout(8000)}).catch(() => null);
         if (res && res.ok) {
           const data = await res.json();
+          if (!isMounted || locationChosen.current) return;
           if (data && data.success && data.latitude && data.longitude && isMounted) {
             const cityName = data.city || data.region || "";
             const countryName = data.country || "";
@@ -433,9 +439,10 @@ export function QiblaWorkspace({
         }
 
         // Secondary fallback IP Service
-        const res2 = await fetch("https://freeipapi.com/api/json").catch(() => null);
+        const res2 = await fetch("https://freeipapi.com/api/json", {signal: AbortSignal.timeout(8000)}).catch(() => null);
         if (res2 && res2.ok) {
           const data2 = await res2.json();
+          if (!isMounted || locationChosen.current) return;
           if (data2 && data2.latitude && data2.longitude && isMounted) {
             const cityName = data2.cityName || "";
             const countryName = data2.countryName || "";
@@ -450,7 +457,7 @@ export function QiblaWorkspace({
         }
       } catch {
         // If offline, default fallback to Dhaka or Timezone
-        if (isMounted && locationName === "Detecting Location...") {
+        if (isMounted && !locationChosen.current && locationName === "Detecting Location...") {
           setLocationName(isBn ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh");
           setCoords({ lat: 23.8103, lng: 90.4125 });
           setLocationType("preset");
@@ -463,9 +470,10 @@ export function QiblaWorkspace({
     // Check if browser permission was already granted previously
     if (typeof navigator !== "undefined" && navigator.permissions?.query) {
       navigator.permissions.query({ name: "geolocation" as PermissionName }).then((p) => {
-        if (p.state === "granted" && isMounted) {
+        if (p.state === "granted" && isMounted && !locationChosen.current) {
           navigator.geolocation.getCurrentPosition((pos) => {
-            if (isMounted) {
+            if (isMounted && !locationChosen.current) {
+              setLocationName(coordinateLabel(pos.coords.latitude, pos.coords.longitude));
               setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
               setLocationType("gps");
             }
@@ -490,7 +498,7 @@ export function QiblaWorkspace({
   // Relative angle: how much the compass needle rotates
   const relativeAngle = normalize(qiblaBearing - currentHeading);
   const signedDiff = ((relativeAngle + 540) % 360) - 180;
-  const isAligned = Math.abs(signedDiff) <= 5;
+  const isAligned = hasCompassSensor && Math.abs(signedDiff) <= 5;
 
   // Debounced Online Geocoding for ANY city or country in the world
   useEffect(() => {
@@ -563,12 +571,16 @@ export function QiblaWorkspace({
       setGpsError(isBn ? "আপনার ব্রাউজারে লোকেশন সুবিধা সমর্থিত নয়।" : "Geolocation is not supported by your browser.");
       return;
     }
+    locationChosen.current = true;
+    const request = ++locationRequest.current;
     setGpsLoading(true);
     setGpsError("");
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        if (request !== locationRequest.current) return;
         const { latitude, longitude } = pos.coords;
+        setLocationName(coordinateLabel(latitude, longitude));
         setCoords({ lat: latitude, lng: longitude });
         setLocationType("gps");
         setSelectedCityId("");
@@ -582,6 +594,7 @@ export function QiblaWorkspace({
           );
           if (res.ok) {
             const data = await res.json();
+            if (request !== locationRequest.current) return;
             const city =
               data.address?.city ||
               data.address?.town ||
@@ -604,6 +617,7 @@ export function QiblaWorkspace({
         }
       },
       (err) => {
+        if (request !== locationRequest.current) return;
         setGpsLoading(false);
         if (err.code === 1) {
           setGpsError(isBn ? "লোকেশন অনুমতি প্রত্যাখ্যান করা হয়েছে। তালিকার শহর থেকে নির্বাচন করুন।" : "Location access was denied. Please select your city from the list.");
@@ -623,7 +637,6 @@ export function QiblaWorkspace({
         const response = await doe.requestPermission();
         if (response === "granted") {
           setSensorPermission("granted");
-          setHasCompassSensor(true);
         } else {
           setSensorPermission("denied");
         }
@@ -642,16 +655,10 @@ export function QiblaWorkspace({
     let sensorFound = false;
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
-      const webkitHeading = (e as unknown as { webkitCompassHeading?: number }).webkitCompassHeading;
-
-      if (typeof webkitHeading === "number" && !isNaN(webkitHeading)) {
+      const heading = compassHeading(e);
+      if (heading !== null) {
         sensorFound = true;
         setHasCompassSensor(true);
-        setDeviceHeading(webkitHeading);
-      } else if (typeof e.alpha === "number" && !isNaN(e.alpha)) {
-        sensorFound = true;
-        setHasCompassSensor(true);
-        const heading = (360 - e.alpha) % 360;
         setDeviceHeading(heading);
       }
     };
@@ -674,6 +681,9 @@ export function QiblaWorkspace({
 
   // Handle Preset City Selection
   const selectPresetCity = (city: CityPreset) => {
+    locationChosen.current = true;
+    locationRequest.current++;
+    setGpsLoading(false);
     setSelectedCityId(city.id);
     setCoords({ lat: city.lat, lng: city.lng });
     setLocationName(`${isBn ? city.nameBn : city.nameEn}, ${isBn ? city.countryBn : city.countryEn}`);
@@ -684,6 +694,9 @@ export function QiblaWorkspace({
 
   // Handle Online Search Result Selection
   const selectOnlineResult = (res: OnlineSearchResult) => {
+    locationChosen.current = true;
+    locationRequest.current++;
+    setGpsLoading(false);
     setSelectedCityId(res.id);
     setCoords({ lat: res.lat, lng: res.lng });
     setLocationName(`${res.name}, ${res.country}`);
@@ -694,12 +707,16 @@ export function QiblaWorkspace({
 
   // Handle Custom Coordinate Apply
   const applyCustomCoords = () => {
-    const latNum = parseFloat(customLat);
-    const lngNum = parseFloat(customLng);
-    if (isNaN(latNum) || isNaN(lngNum) || latNum < -90 || latNum > 90 || lngNum < -180 || lngNum > 180) {
+    const latNum = Number(customLat);
+    const lngNum = Number(customLng);
+    if (!validCoordinates(customLat, customLng)) {
       alert(isBn ? "অনুগ্রহ করে সঠিক অক্ষাংশ (-৯০ থেকে ৯০) এবং দ্রাঘিমাংশ (-১৮০ থেকে ১৮০) দিন।" : "Please enter valid coordinates: Lat (-90 to 90), Lng (-180 to 180).");
       return;
     }
+    locationChosen.current = true;
+    locationRequest.current++;
+    setGpsLoading(false);
+    setGpsError("");
     setCoords({ lat: latNum, lng: lngNum });
     setLocationName(`${latNum.toFixed(4)}° N, ${lngNum.toFixed(4)}° E`);
     setLocationType("custom");

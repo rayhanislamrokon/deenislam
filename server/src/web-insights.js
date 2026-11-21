@@ -1,7 +1,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
-const { detectClient } = require('./client-detection');
+const { detectClient, canonicalBrowser } = require('./client-detection');
 const { trafficAttribution } = require('./traffic-attribution');
 const { overviewReport, filterOverviewRows } = require('./overview-report');
 function safeErrorMessage(value) {
@@ -11,7 +11,8 @@ const p75 = values => { const sorted=values.filter(Number.isFinite).sort((a,b)=>
 function audienceReport(pages, exits = [], now = Date.now()) {
   const sessions=new Map();
   const metadataFields=['browser','os','device','country','region','city','geoSource'];
-  for(const page of pages){
+  for(const sourcePage of pages){
+    const page = {...sourcePage, browser:canonicalBrowser(sourcePage.browser)};
     const session=sessions.get(page.sessionId);
     if(session){
       session.last=page;

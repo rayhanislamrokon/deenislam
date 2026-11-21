@@ -1,9 +1,14 @@
 const { createHash } = require('node:crypto');
+const { canonicalBrowser } = require('./client-detection');
 const localDay = value => new Date(new Date(value).getTime() + 21600000).toISOString().slice(0, 10);
 const average = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 const number = value => Math.max(0, Number(value) || 0);
 
 function filterOverviewRows(rows, filters = {}) {
+  if(filters.browser) {
+    filters={...filters,browser:canonicalBrowser(filters.browser)};
+    rows=rows.map(row => row.type==='page' ? {...row,browser:canonicalBrowser(row.browser)} : row);
+  }
   if (!['country','device','browser','channel'].some(key => filters[key])) return rows;
   const profiles = new Map();
   for (const row of rows.filter(row => row.type === 'page')) {

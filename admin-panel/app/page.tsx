@@ -4,6 +4,7 @@ import AdminLanguagePicker, {
 } from "./components/AdminLanguagePicker";
 import { FormEvent, useEffect, useState } from "react";
 import PasswordInput from "./components/PasswordInput";
+import "./components/grant-premium.css";
 import { createPortal } from "react-dom";
 import BookPageBuilder from "./books/BookPageBuilder";
 const bookDescriptionSummary = (value: string) => {
@@ -325,6 +326,9 @@ export default function Home() {
     [email, setEmail] = useState(""),
     [adminRole, setAdminRole] = useState("admin"),
     [password, setPassword] = useState(""),
+    [loginChallenge, setLoginChallenge] = useState(""),
+    [loginCode, setLoginCode] = useState(""),
+    [loginEmail, setLoginEmail] = useState(""),
     [token, setToken] = useState(""),
     [data, setData] = useState<any>(baseSettings),
     [stats, setStats] = useState({
@@ -610,20 +614,29 @@ export default function Home() {
     setMessage("");
     try {
       const loginResponse = await fetch(
-          api.replace(/\/$/, "") + "/api/admin/login",
+          api.replace(/\/$/, "") + (loginChallenge ? "/api/admin/verify-login-code" : "/api/admin/login"),
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
+            body: JSON.stringify(loginChallenge ? { challengeId: loginChallenge, code: loginCode } : { email, password }),
           },
         ),
         loginBody = await loginResponse.json();
       if (!loginResponse.ok) throw Error(loginBody.message);
+      if (loginBody.data.challengeId) {
+        setLoginChallenge(loginBody.data.challengeId);
+        setLoginEmail(loginBody.data.email);
+        setPassword("");
+        setMessage(loginBody.message);
+        return;
+      }
       const sessionToken = loginBody.data.token;
       sessionStorage.setItem("deenislam_admin_token", sessionToken);
       sessionStorage.setItem("deenislam_admin_email", email);
       await openSession(sessionToken);
       setPassword("");
+      setLoginChallenge("");
+      setLoginCode("");
     } catch (e: any) {
       setMessage(e.message || "Unable to sign in");
     } finally {
@@ -1524,7 +1537,7 @@ export default function Home() {
             <span>SECURE ACCESS</span>
             <h1>
               {recovery === "login"
-                ? "Welcome back"
+                ? (loginChallenge ? "Verify your email" : "Welcome back")
                 : recovery === "request"
                   ? "Forgot password"
                   : recovery === "otp"
@@ -1533,7 +1546,7 @@ export default function Home() {
             </h1>
             <p>
               {recovery === "login"
-                ? "Sign in to manage your DeenIslam application."
+                ? (loginChallenge ? `Enter the 6-digit code sent to ${loginEmail}. The code expires in 5 minutes.` : "Sign in to manage your DeenIslam application.")
                 : recovery === "request"
                   ? "Enter your admin email to receive a reset code."
                   : recovery === "otp"
@@ -1543,6 +1556,7 @@ export default function Home() {
           </div>
           {recovery === "login" ? (
             <form onSubmit={login}>
+              {loginChallenge ? <label>6-digit login code<input autoFocus inputMode='numeric' autoComplete='one-time-code' pattern='[0-9]{6}' maxLength={6} value={loginCode} onChange={e => setLoginCode(e.target.value.replace(/\D/g, '').slice(0,6))} required /></label> : <>
               <label>
                 Email address
                 <input
@@ -1560,19 +1574,21 @@ export default function Home() {
                   required
                 />
               </label>
-              {message && <p className='error'>{message}</p>}
+              </>}
+              {message && <p role='status' className='error'>{message}</p>}
               <button disabled={loading}>
-                {loading ? "Signing in..." : "Open dashboard"}
+                {loading ? "Please wait..." : loginChallenge ? "Confirm & open dashboard" : "Send login code"}
               </button>
               <button
                 type='button'
                 className='textButton'
                 onClick={() => {
                   setMessage("");
-                  setRecovery("request");
+                  if (loginChallenge) { setLoginChallenge(""); setLoginCode(""); }
+                  else setRecovery("request");
                 }}
               >
-                Forgot password?
+                {loginChallenge ? "Back to sign in / request a new code" : "Forgot password?"}
               </button>
             </form>
           ) : recovery === "request" ? (
@@ -2107,7 +2123,7 @@ export default function Home() {
               >
                 OVERVIEW
               </p>
-              <h1>Dashboard</h1>
+              <h1>{view === "premium" ? "Premium Access" : "Dashboard"}</h1>
               <p style={view === "masala" ? { color: "#dfeee5" } : undefined}>
                 Manage your app, content and availability.
               </p>
@@ -2658,7 +2674,7 @@ export default function Home() {
           </section>
         )}
         {view === "premium" && (
-          <section className='usersPanel'>
+          <section className='usersPanel grantPremiumPanel'>
             <div className='usersHead'>
               <div>
                 <span className='eyebrow'>COMPLIMENTARY ACCESS</span>
@@ -2704,14 +2720,7 @@ export default function Home() {
                 {message}
               </p>
             )}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))",
-                gap: 14,
-                marginTop: 18,
-              }}
-            >
+            <div className='premiumMemberGrid'>
               {members
                 .filter((u: any) =>
                   `${u.name || ""} ${u.email || ""}`
@@ -2719,27 +2728,12 @@ export default function Home() {
                     .includes(userSearch.toLowerCase()),
                 )
                 .map((u: any) => (
-                  <article
-                    key={u.id}
-                    style={{
-                      padding: 18,
-                      border:
-                        "1px solid " +
-                        (u.premiumActive ? "#d5b64f" : "#dce8df"),
-                      borderRadius: 16,
-                      background: u.premiumActive
-                        ? "linear-gradient(135deg,#f9f5df,#fff)"
-                        : "#fff",
-                      boxShadow: "0 8px 22px rgba(24,73,52,.06)",
-                    }}
-                  >
-                    <div
-                      style={{ display: "flex", alignItems: "center", gap: 12 }}
-                    >
+                  <article key={u.id} className={`premiumMemberCard ${u.premiumActive ? 'isPremium' : ''}`}>
+                    <div className='premiumMemberIdentity'>
                       <span className='avatar'>
                         {(u.name || u.email || "?").charAt(0).toUpperCase()}
                       </span>
-                      <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className='premiumMemberText'>
                         <b style={{ display: "block", fontSize: 15 }}>
                           {u.name || "No name"}
                         </b>
@@ -2784,7 +2778,7 @@ export default function Home() {
                       className={u.premiumActive ? "unbanButton" : ""}
                       disabled={userAction === u.id}
                       onClick={() => void updateComplimentaryPremium(u)}
-                      style={{ width: "100%", marginTop: 14 }}
+
                     >
                       {userAction === u.id
                         ? "Working..."
@@ -2795,8 +2789,8 @@ export default function Home() {
                   </article>
                 ))}
             </div>
-            {members.length === 0 && (
-              <p className='empty'>No registered users yet.</p>
+            {!members.some((u: any) => `${u.name || ""} ${u.email || ""}`.toLowerCase().includes(userSearch.toLowerCase())) && (
+              <p className='empty'>{members.length ? "No users match your search." : "No registered users yet."}</p>
             )}
           </section>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo, FC } from "react";
+import './islamic-ai-sidebar.css';
 import {
   Sparkles,
   Send,
@@ -16,7 +17,6 @@ import {
   ShieldCheck,
   ArrowLeft,
   CheckCircle2,
-  Coins,
   MessageSquare,
   Trash2,
   X,
@@ -561,37 +561,39 @@ export function IslamicAIWorkspace({
   const [showHistory, setShowHistory] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [showCreditPopup, setShowCreditPopup] = useState(false);
+  const creditCloseRef = useRef<HTMLButtonElement>(null);
+  // No free or locally fabricated credits are available.
+  const credits = 0;
+  useEffect(() => {
+    if (!showCreditPopup) return;
+    const previous = document.activeElement as HTMLElement | null;
+    creditCloseRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowCreditPopup(false);
+      if (event.key === 'Tab') { event.preventDefault(); creditCloseRef.current?.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); previous?.focus(); };
+  }, [showCreditPopup]);
 
-  // Credit Management: Generous Free Daily Credits
-  const [credits, setCredits] = useState<number>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("deen_islamic_ai_credits_v2");
-        const lastDate = localStorage.getItem("deen_islamic_ai_last_date");
-        const todayDate = new Date().toDateString();
-        if (lastDate !== todayDate) {
-          localStorage.setItem("deen_islamic_ai_credits_v2", "10");
-          localStorage.setItem("deen_islamic_ai_last_date", todayDate);
-          return 10;
-        }
-        if (stored !== null) return Math.max(0, Number(stored));
-      } catch {}
-    }
-    return 10;
-  });
-
+  // Keep server HTML and the first browser render identical. Browser-only
+  // saved state is restored after hydration, never while rendering.
   const [chatHistory, setChatHistory] = useState<
     { id: string; title: string; msgs: ChatMessage[]; date: string }[]
-  >(() => {
-    if (typeof window !== "undefined") {
-      try {
-        return JSON.parse(
-          localStorage.getItem("deen_ai_saved_sessions_v2") || "[]",
-        );
-      } catch {}
-    }
-    return [];
-  });
+  >([]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("deen_ai_saved_sessions_v2") || "[]");
+      if (Array.isArray(saved)) setChatHistory(saved.filter(session =>
+        session && typeof session.id === 'string' && typeof session.title === 'string' &&
+        typeof session.date === 'string' && Array.isArray(session.msgs) && session.msgs.every((message: any) =>
+          message && typeof message.id === 'string' && typeof message.text === 'string' &&
+          ['user','assistant'].includes(message.role) && typeof message.timestamp === 'string')
+      ));
+    } catch {}
+  }, []);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -609,29 +611,6 @@ export function IslamicAIWorkspace({
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 180)}px`;
     }
   }, [inputText]);
-
-  // Save credits
-  const deductCredit = () => {
-    setCredits((prev) => {
-      const next = Math.max(0, prev - 1);
-      try {
-        localStorage.setItem("deen_islamic_ai_credits_v2", String(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  // Add bonus credits
-  const addBonusCredits = () => {
-    setCredits((prev) => {
-      const next = prev + 5;
-      try {
-        localStorage.setItem("deen_islamic_ai_credits_v2", String(next));
-      } catch {}
-      return next;
-    });
-    setErrorMessage("");
-  };
 
   // Filter suggested questions
   const filteredQuestions = useMemo(() => {
@@ -720,16 +699,10 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputText).trim();
     if (!text || isTyping) return;
-
     if (credits <= 0) {
-      setErrorMessage(
-        isBn
-          ? "আজকের ফ্রি ক্রেডিট শেষ হয়েছে! সহজে +৫ ফ্রি ক্রেডিট সংগ্রহ করুন।"
-          : "Daily free credits used up! Click to easily claim +5 bonus credits.",
-      );
+      setShowCreditPopup(true);
       return;
     }
-
     // Add user message
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -747,7 +720,6 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
     if (textareaRef.current) textareaRef.current.style.height = "auto";
     setIsTyping(true);
     setErrorMessage("");
-    deductCredit();
 
     // Natural delay for realistic AI research experience
     setTimeout(async () => {
@@ -914,29 +886,70 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
     }
   };
 
-  // Delete individual session
-  const deleteSession = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const next = chatHistory.filter((s) => s.id !== id);
-    setChatHistory(next);
+  const [deleteTarget, setDeleteTarget] = useState<{id: string} | null>(null);
+  const deleteDialogRef = useRef<HTMLElement>(null);
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!deleteTarget) return;
+    const previous = document.activeElement as HTMLElement | null;
+    cancelDeleteRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDeleteTarget(null);
+      if (event.key === 'Tab') {
+        const buttons = deleteDialogRef.current?.querySelectorAll<HTMLButtonElement>('button');
+        if (!buttons?.length) return;
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); previous?.focus(); };
+  }, [deleteTarget]);
+  const deleteSession = (id: string, event: React.MouseEvent) => {
+    event.stopPropagation();
+    setDeleteTarget({id});
+  };
+  const clearHistory = () => setDeleteTarget({id: 'all'});
+  const confirmDeleteHistory = () => {
+    if (!deleteTarget) return;
+    const next = deleteTarget.id === 'all' ? [] : chatHistory.filter(session => session.id !== deleteTarget.id);
     try {
       localStorage.setItem("deen_ai_saved_sessions_v2", JSON.stringify(next));
-    } catch {}
-  };
-
-  // Clear All History
-  const clearHistory = () => {
-    setChatHistory([]);
-    try {
-      localStorage.removeItem("deen_ai_saved_sessions_v2");
-    } catch {}
+      setChatHistory(next);
+      setDeleteTarget(null);
+    } catch {
+      setDeleteTarget(null);
+      setErrorMessage('Unable to delete saved history. Please try again.');
+    }
   };
 
   return (
     <div className='flex h-[calc(100vh-68px)] min-h-[640px] bg-white text-gray-900 overflow-hidden font-sans rounded-2xl border border-gray-200/90 shadow-sm my-1'>
+      {showCreditPopup && <div className='fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 p-5 backdrop-blur-sm' onClick={() => setShowCreditPopup(false)}>
+        <section role='dialog' aria-modal='true' aria-labelledby='ai-credit-title' aria-describedby='ai-credit-description' className='w-full max-w-sm rounded-2xl border border-emerald-100 bg-white p-7 text-center shadow-2xl' onClick={event => event.stopPropagation()}>
+          <AlertCircle className='mx-auto mb-4 h-10 w-10 text-emerald-700' />
+          <h2 id='ai-credit-title' className='text-xl font-bold text-gray-900'>{isBn ? 'ক্রেডিট নেই' : 'No credits available'}</h2>
+          <p id='ai-credit-description' className='mt-3 text-sm leading-relaxed text-gray-600'>{isBn ? 'আপনার ব্যালেন্স ০ ক্রেডিট। চ্যাট করতে ক্রেডিট প্রয়োজন।' : 'Your balance is 0 credits. You need credits to send a message.'}</p>
+          <button ref={creditCloseRef} type='button' onClick={() => setShowCreditPopup(false)} className='mt-6 w-full rounded-xl bg-emerald-800 px-4 py-3 font-bold text-white hover:bg-emerald-900'>{isBn ? 'ঠিক আছে' : 'Okay'}</button>
+        </section>
+      </div>}
+      {deleteTarget && <div className='fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 p-5 backdrop-blur-sm' onClick={() => setDeleteTarget(null)}>
+        <section ref={deleteDialogRef} role='dialog' aria-modal='true' aria-labelledby='ai-delete-title' aria-describedby='ai-delete-description' className='w-full max-w-sm rounded-3xl border border-gray-100 bg-white p-7 text-center shadow-2xl' onClick={event => event.stopPropagation()}>
+          <div className='mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50'><Trash2 className='h-7 w-7 text-red-700'/></div>
+          <h2 id='ai-delete-title' className='text-xl font-bold text-gray-900'>{deleteTarget.id === 'all' ? 'Clear chat history?' : 'Delete this chat?'}</h2>
+          <p id='ai-delete-description' className='mt-3 text-sm leading-relaxed text-gray-500'>{deleteTarget.id === 'all' ? 'All saved conversations will be permanently removed from this browser.' : 'This conversation will be permanently removed from your history.'}</p>
+          {deleteTarget.id !== 'all' && <div className='mt-5 flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 text-left'><MessageSquare className='h-4 w-4 shrink-0 text-gray-500'/><span className='truncate text-sm font-semibold text-gray-700'>{chatHistory.find(session => session.id === deleteTarget.id)?.title}</span></div>}
+          <p className='mb-6 mt-4 text-xs text-gray-400'>This action cannot be undone.</p>
+          <div className='flex gap-3'>
+            <button ref={cancelDeleteRef} type='button' onClick={() => setDeleteTarget(null)} className='flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm font-bold text-gray-700'>Cancel</button>
+            <button type='button' onClick={confirmDeleteHistory} className='flex-1 rounded-xl bg-red-700 px-3 py-3 text-sm font-bold text-white hover:bg-red-800'>{deleteTarget.id === 'all' ? 'Delete all' : 'Delete chat'}</button>
+          </div>
+        </section>
+      </div>}
       {/* 1. CHATGPT STYLE LEFT SIDEBAR */}
       {isSidebarOpen && (
-        <aside className='w-64 sm:w-72 bg-[#f9f9f9] border-r border-gray-200/80 flex flex-col justify-between shrink-0 transition-all duration-300 z-20'>
+        <aside className='ai-history-sidebar w-64 sm:w-72 bg-[#f9f9f9] border-r border-gray-200/80 flex flex-col justify-between shrink-0 transition-all duration-300 z-20'>
           {/* Sidebar Top: New Chat & Close */}
           <div className='p-3 border-b border-gray-200/60 flex items-center justify-between gap-2'>
             <button
@@ -971,11 +984,11 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
                 <div
                   key={s.id}
                   onClick={() => setMessages(s.msgs)}
-                  className='group relative flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gray-200/70 cursor-pointer text-xs font-medium text-gray-700 transition'
+                  className='group relative flex items-center justify-between px-3 py-3 rounded-xl hover:bg-gray-200/70 cursor-pointer text-sm font-bold text-gray-800 transition'
                 >
                   <div className='flex items-center gap-2.5 truncate pr-6'>
-                    <MessageSquare className='w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-700 shrink-0' />
-                    <span className='truncate'>{s.title}</span>
+                    <MessageSquare className='w-4 h-4 text-gray-500 group-hover:text-emerald-700 shrink-0' />
+                    <span className='truncate' title={s.title}>{s.title}</span>
                   </div>
 
                   <button
@@ -990,24 +1003,13 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
             )}
           </div>
 
-          {/* Sidebar Bottom: Credits & Controls */}
+          {/* Sidebar Bottom: History Controls */}
           <div className='p-3 border-t border-gray-200/70 space-y-2 bg-[#f4f4f4]/60'>
-            {/* Free Credits Badge */}
-            <div className='flex items-center justify-between p-2.5 rounded-xl bg-white border border-gray-200 text-xs shadow-2xs'>
-              <div className='flex items-center gap-2'>
-                <Coins className='w-4 h-4 text-amber-500' />
-                <span className='font-bold text-gray-800'>
-                  {credits} {isBn ? "ফ্রি ক্রেডিট" : "Credits"}
-                </span>
-              </div>
-              <button
-                onClick={addBonusCredits}
-                className='text-[10px] font-bold bg-[#06513f] hover:bg-emerald-800 text-white px-2 py-1 rounded-md transition'
-              >
-                +৫ ফ্রি
-              </button>
+            <div className='flex items-center gap-2 p-2.5 rounded-xl bg-white border border-gray-200 text-xs shadow-2xs'>
+              <span className='font-bold text-gray-800'>
+                {credits} {isBn ? "ক্রেডিট" : "Credits"}
+              </span>
             </div>
-
             {/* Clear All History if exists */}
             {chatHistory.length > 0 && (
               <button
@@ -1021,7 +1023,6 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
           </div>
         </aside>
       )}
-      setShowHistory(false);
       {/* 2. CHATGPT STYLE MAIN CHAT CANVAS */}
       <main className='flex-1 flex flex-col h-full bg-white relative overflow-hidden'>
         {/* Minimalist ChatGPT Top Bar */}
@@ -1037,19 +1038,6 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
               </button>
             )}
 
-            {/* Model / Engine Dropdown Pill (Like ChatGPT's GPT-4 selector) */}
-            <div className='flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-gray-100 cursor-pointer transition select-none'>
-              <span className='font-bold text-sm text-gray-900 flex items-center gap-1.5'>
-                <span>Deen Islam AI</span>
-                <span className='text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-md font-semibold'>
-                  4.0
-                </span>
-              </span>
-              <ChevronDown className='w-3.5 h-3.5 text-gray-400' />
-            </div>
-          </div>
-
-          <div className='flex items-center gap-2'>
             {/* Back to Home Button */}
             {onBack && (
               <button
@@ -1061,14 +1049,22 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
               </button>
             )}
 
-            {/* Compact New Chat for mobile or when sidebar closed */}
-            <button
-              onClick={handleNewChat}
-              className='p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition'
-              title={isBn ? "নতুন চ্যাট" : "New chat"}
-            >
-              <PenSquare className='w-4 h-4' />
-            </button>
+
+          </div>
+
+          <div className='flex items-center gap-2'>
+            {/* Model / Engine Dropdown Pill (Like ChatGPT's GPT-4 selector) */}
+            <div className='flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-gray-100 cursor-pointer transition select-none'>
+              <span className='font-bold text-sm text-gray-900 flex items-center gap-1.5'>
+                <span>Deen Islam AI</span>
+                <span className='text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-md font-semibold'>
+                  1.0
+                </span>
+              </span>
+              <ChevronDown className='w-3.5 h-3.5 text-gray-400' />
+            </div>
+
+
           </div>
         </header>
 
@@ -1277,14 +1273,7 @@ Alhamdulillah, Islam provides clear principles for all aspects of faith, worship
                   <AlertCircle className='w-4 h-4 text-amber-700 shrink-0' />
                   <span>{errorMessage}</span>
                 </div>
-                {credits <= 0 && (
-                  <button
-                    onClick={addBonusCredits}
-                    className='bg-[#06513f] hover:bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg text-xs font-bold transition shrink-0'
-                  >
-                    +৫ ফ্রি নিন
-                  </button>
-                )}
+
               </div>
             )}
 

@@ -737,7 +737,8 @@ export default function Home({
       events?.close();
     };
   }, []);
-  const t = (text: string) => translations[text] || text;
+  const t = (text: string) =>
+    translations[text] || (language === "bn" ? bnCopy[text] : undefined) || text;
   const changeLanguage = (value: AppLanguage) => {
     setLanguage(value);
     setLanguageOpen(false);

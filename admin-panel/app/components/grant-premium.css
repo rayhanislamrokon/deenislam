@@ -1,0 +1,30 @@
+.usersPanel.grantPremiumPanel{container:grant-premium / inline-size;overflow:hidden;border:1px solid #dce8df;border-radius:22px;background:#f7faf8;box-shadow:0 10px 32px #173d2e08}
+.grantPremiumPanel .usersHead{display:flex;align-items:center;justify-content:space-between;gap:32px;margin:0;padding:30px;background:linear-gradient(115deg,#064c36,#087d52);border:0;color:#fff}
+.grantPremiumPanel .usersHead>div{min-width:0;max-width:680px}
+.grantPremiumPanel .usersHead .eyebrow{color:#eed385;font-size:11px;letter-spacing:1.5px}
+.grantPremiumPanel .usersHead h2{margin:9px 0 10px;color:#fff;font-size:28px;font-weight:700;line-height:1.2}
+.grantPremiumPanel .usersHead p{margin:0;color:#d7eee1!important;line-height:1.65;font-size:13px}
+.grantPremiumPanel .userSearchField{flex:0 1 320px;min-width:220px;max-width:100%;color:#e2f2e9;font-size:12px}
+.grantPremiumPanel .userSearchField span{display:block;margin-bottom:8px;font-weight:700}
+.grantPremiumPanel .userSearchField input{width:100%;height:46px;padding:12px 15px;border:1px solid #ffffff60;border-radius:11px;background:#fff;color:#173d2e;font-size:13px;outline-offset:3px}
+.grantPremiumPanel .userOverview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:24px 26px;background:transparent;border:0}
+.grantPremiumPanel .userOverview>div{position:relative;min-width:0;padding:20px 22px;border:1px solid #dfebe3;border-radius:14px;background:#fff;box-shadow:0 3px 10px #173d2e04}
+.grantPremiumPanel .userOverview>div:nth-child(2){background:#f1f9f3;border-color:#cbe5d3}
+.grantPremiumPanel .userOverview small{color:#687c70;font-size:11px;font-weight:800;letter-spacing:1px;line-height:1.5}
+.grantPremiumPanel .userOverview b{display:block;margin:9px 0 5px;color:#08784d;font-size:32px;line-height:1.15;font-weight:750}
+.grantPremiumPanel .userOverview span{color:#78877e;font-size:12px;line-height:1.5}
+.grantPremiumPanel .premiumMemberGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;padding:0 26px 26px}
+.grantPremiumPanel .premiumMemberCard{display:flex;flex-direction:column;gap:22px;min-width:0;padding:22px;border:1px solid #dce8df;border-radius:16px;background:#fff;box-shadow:0 5px 18px #173d2e06}
+.grantPremiumPanel .premiumMemberCard.isPremium{border-color:#dfc67b;background:linear-gradient(125deg,#fffcf0,#fff)}
+.grantPremiumPanel .premiumMemberIdentity{display:flex;align-items:center;gap:12px;min-width:0}
+.grantPremiumPanel .premiumMemberIdentity .avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:#e7f4ec;color:#087b4f;font-size:17px;font-weight:800}
+.grantPremiumPanel .premiumMemberText{min-width:0;flex:1}
+.grantPremiumPanel .premiumMemberText b{line-height:1.5;overflow-wrap:anywhere}
+.grantPremiumPanel .premiumMemberText small{margin-top:4px;color:#708177;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.grantPremiumPanel .statusActive,.grantPremiumPanel .statusGuest{flex:none;padding:6px 9px;border-radius:7px;font-size:10px;font-weight:800;line-height:1.4}
+.grantPremiumPanel .premiumMemberCard>button{width:100%;min-height:42px;margin-top:auto;border:0;border-radius:10px;background:#087b4e;color:white;font-size:13px;font-weight:700;cursor:pointer}
+.grantPremiumPanel .premiumMemberCard>button.unbanButton{border:1px solid #e7c5bb;background:#fff1eb;color:#a14430}
+.grantPremiumPanel .premiumMemberCard>button:disabled{opacity:.6;cursor:wait}
+.grantPremiumPanel>.empty,.grantPremiumPanel>.success,.grantPremiumPanel>.error{margin:0 26px 22px;padding:15px;border-radius:10px}
+@container grant-premium (max-width:750px){.grantPremiumPanel .usersHead{align-items:stretch;flex-direction:column;gap:22px;padding:24px}.grantPremiumPanel .userSearchField{flex:auto;width:100%;min-width:0}.grantPremiumPanel .userOverview{gap:10px;padding:18px}.grantPremiumPanel .userOverview>div{padding:16px 12px}.grantPremiumPanel .premiumMemberGrid{padding:0 18px 18px;gap:14px}.grantPremiumPanel .userOverview small{font-size:10px;letter-spacing:.4px}}
+@container grant-premium (max-width:430px){.grantPremiumPanel .userOverview{grid-template-columns:1fr}.grantPremiumPanel .userOverview>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px}.grantPremiumPanel .userOverview b{grid-column:2;grid-row:1/3;margin:0}.grantPremiumPanel .userOverview span{grid-column:1}.grantPremiumPanel .premiumMemberCard{padding:18px}.grantPremiumPanel .premiumMemberIdentity{flex-wrap:wrap}.grantPremiumPanel .usersHead h2{font-size:25px}}

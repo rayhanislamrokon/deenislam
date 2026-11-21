@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Building2, CheckCircle2, ChevronDown, HandHeart, HeartHandshake, HelpCircle, Landmark, Layers, MessageCircleQuestion, MoonStar, Scale, Search, ShieldCheck, X } from "lucide-react";
 import { MASALA_DEFAULTS, masalaCategories, masalaParts, masalaMatches, masalaText, masalaHtml, type MasalaCategory } from "../lib/masala-data";
 import "./masala-reader.css";
+import { withMasalaDemo } from '../lib/masala-demo';
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 const ICONS = { BookOpen, Landmark, MoonStar, HandHeart, Building2, HeartHandshake, Scale };
 export function MasalaWorkspace({ query = "", language = "en" }: { query?: string; language?: string }) {
@@ -14,23 +15,27 @@ export function MasalaWorkspace({ query = "", language = "en" }: { query?: strin
   const [expandedPart, setExpandedPart] = useState("");
   const [pageNumber, setPageNumber] = useState(0);
   const [search, setSearch] = useState("");
+  const [demoEnabled, setDemoEnabled] = useState(false);
   const readLocation = useCallback(() => {
     const params = new URLSearchParams(location.search);
-    setSelectedCategory(params.get("category") || "All");
+    setDemoEnabled(['localhost','127.0.0.1'].includes(location.hostname) || location.protocol === 'deen:' || params.get('demo') === '1');
+    const segments = location.pathname.split('/').filter(Boolean);
+    const category = segments[0] === 'masala' && segments[1] === 'category' ? decodeURIComponent(segments[2] || '') : '';
+    setSelectedCategory(category || params.get("category") || "All");
     setExpandedPart(params.get("part") || "");
     setPageNumber(Math.max(0, (Number(params.get("page")) || 1) - 1));
   }, []);
   const navigate = (category: string, part = "", page = 0) => {
     setSelectedCategory(category); setExpandedPart(part); setPageNumber(page);
     const url = new URL(location.href);
+    url.pathname = category === 'All' ? '/masala' : '/masala/category/' + encodeURIComponent(category);
     for (const key of ["category", "part", "page"]) url.searchParams.delete(key);
-    if (category !== "All") url.searchParams.set("category", category);
     if (part) { url.searchParams.set("part", part); if (page > 0) url.searchParams.set("page", String(page + 1)); }
     history.pushState({}, "", url.pathname + url.search + url.hash);
   };
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
-      const response = await fetch(API + "/api/masala", { cache: "no-store", signal });
+      const response = await fetch(API + "/api/masala", { cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error("Unable to load Mas'ala content.");
       const body = await response.json();
       if (!Array.isArray(body.data)) throw new Error("Invalid Mas'ala response.");
@@ -48,15 +53,31 @@ export function MasalaWorkspace({ query = "", language = "en" }: { query?: strin
     events?.addEventListener("content-version", refresh);
     return () => { controller.abort(); window.clearInterval(timer); window.removeEventListener("focus", refresh); window.removeEventListener("popstate", readLocation); events?.close(); };
   }, [load, readLocation]);
-  const categories = useMemo(() => masalaCategories(rows, language), [rows, language]);
+  const categories = useMemo(() => withMasalaDemo(masalaCategories(rows, language), demoEnabled), [rows, language, demoEnabled]);
   const term = (search || query).trim();
   const parts = useMemo(() => categories.flatMap(c => masalaParts(c)).filter(p => (selectedCategory === "All" || p.category.id === selectedCategory) && (!term || masalaMatches(p.category, p, term))), [categories, selectedCategory, term]);
   const displayedCategories = categories.filter(c => !term || masalaText(c.title + " " + (c.description || "")).toLowerCase().includes(term.toLowerCase()) || masalaParts(c).some(p => masalaMatches(c, p, term)));
   const selected = categories.find(c => c.id === selectedCategory);
+  useEffect(() => {
+    if (!demoEnabled || !selected || expandedPart || new URLSearchParams(location.search).has('part')) return;
+    const demo = masalaParts(selected).find(part => part.id === 'demo-part');
+    if (demo) setExpandedPart(`${selected.id}:${demo.id}`);
+  }, [demoEnabled, selected, expandedPart]);
+  const categoryIconName = selected?.icon || MASALA_DEFAULTS.find(item => item.key === selected?.categoryKey)?.icon || 'BookOpen';
+  const CategoryIcon = ICONS[categoryIconName as keyof typeof ICONS] || BookOpen;
   const scrollToQuestions = () => document.getElementById("questions")?.scrollIntoView({ behavior: "smooth" });
-  return <section className="masala-workspace">
+  return <section className={`masala-workspace ${selectedCategory !== 'All' ? 'masala-category-page' : ''}`}>
+      {selectedCategory !== 'All' && <>
+        <div className="masala-category-navigation"><a className="masala-category-back-button" href={demoEnabled ? '/masala?demo=1' : '/masala'}><ArrowLeft size={16}/>{isBn ? 'সব বিষয়ে ফিরুন' : 'Back to topics'}</a></div>
+        <header className="masala-category-hero">
+          <div className="masala-category-hero-copy"><span className="masala-category-eyebrow">{isBn ? 'দ্বীনি জীবন • বিষয়ভিত্তিক নির্দেশনা' : 'FAITH IN PRACTICE · TOPIC LIBRARY'}</span><h1>{selected?.title || (loading ? '…' : (isBn ? 'মাসআলা' : "Mas’ala"))}</h1><p>{selected?.description ? masalaText(selected.description) : isBn ? 'কুরআন ও সুন্নাহর আলোকে দৈনন্দিন জীবনের প্রশ্ন, উত্তর ও প্রয়োজনীয় দিকনির্দেশনা পড়ুন।' : 'Explore everyday questions, thoughtful answers and practical guidance rooted in the Qur’an and Sunnah.'}</p><div className="masala-category-hero-meta"><span><Layers size={15}/>{selected ? masalaParts(selected).length : 0} {isBn ? 'প্রকাশিত পার্ট' : 'published parts'}</span><span><BookOpen size={15}/>{language.toUpperCase()} {isBn ? 'পাঠাগার' : 'library'}</span></div></div>
+          <div className="masala-category-emblem" aria-hidden="true"><div><CategoryIcon size={68} strokeWidth={1.2}/></div><span>بِسْمِ اللَّهِ</span></div>
+        </header>
+        <nav className="masala-category-links" aria-label="Masala topics">{categories.map(category => <a href={'/masala/category/' + encodeURIComponent(category.id)} key={category.id} aria-current={selectedCategory === category.id ? 'page' : undefined}>{category.title}<ArrowRight size={13}/></a>)}</nav>
+        <div className="masala-category-toolbar"><div><span className="masala-category-eyebrow">{isBn ? 'জানুন ও আমল করুন' : 'READ · UNDERSTAND · PRACTISE'}</span><h2>{isBn ? 'প্রশ্ন ও উত্তর' : 'Questions & guidance'}</h2></div><label className="masala-category-search"><Search size={18}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder={isBn ? 'এই বিষয়ে খুঁজুন…' : 'Search within this topic…'} aria-label="Search within topic"/>{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={16}/></button>}</label></div>
+      </>}
       {/* 1. HERO SECTION WITH EMBEDDED SEARCH */}
-      <header className='masala-hero-banner'>
+      {selectedCategory === 'All' && <header className='masala-hero-banner'>
         <p lang='ar' dir='rtl' className='masala-bismillah'>
           بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
         </p>
@@ -122,20 +143,20 @@ export function MasalaWorkspace({ query = "", language = "en" }: { query?: strin
             </span>
           </span>
         </div>
-      </header>
+      </header>}
 
       {error && <div role="alert" className="masala-load-error">{error}<button type="button" onClick={() => void load()}>Retry</button></div>}
       {loading ? <p role="status">{isBn ? "মাসআলা লোড হচ্ছে…" : "Loading Mas'ala…"}</p> : <>
-      <section className="mb-8" aria-labelledby="browse-topics-title">
+      {selectedCategory === 'All' && <section className="mb-8" aria-labelledby="browse-topics-title">
         <div className="mb-5 flex items-center justify-between"><h2 id="browse-topics-title" className="masala-section-heading"><Layers size={22}/>{isBn ? "ক্যাটাগরি অনুযায়ী মাসআলা" : "Browse by Topics"}</h2><span className="masala-topic-badge">{categories.length} {isBn ? "ক্যাটাগরি" : "Categories"}</span></div>
         <div className="masala-topics-grid">{displayedCategories.map(category => {
           const fallback = MASALA_DEFAULTS.find(d => d.key === category.categoryKey);
           const Icon = ICONS[(category.icon || fallback?.icon || "BookOpen") as keyof typeof ICONS] || BookOpen;
           const count = masalaParts(category).length;
           const active = selectedCategory === category.id;
-          return <button type="button" key={category.id} aria-pressed={active} className={`masala-topic-btn ${active ? "selected" : ""}`} onClick={() => { navigate(active ? "All" : category.id); scrollToQuestions(); }}><div className="masala-topic-icon">{category.customIcon ? (category.customIcon.startsWith("https://") || category.customIcon.startsWith("http://")) ? <img src={category.customIcon} alt="" width={26} height={26}/> : <span>{category.customIcon}</span> : <Icon size={24}/>}</div><div className="masala-topic-meta"><h3>{category.title}</h3><p>{isBn ? "পার্ট ও কনটেন্ট দেখুন" : "View parts & content"}</p></div><span className="masala-topic-badge">{count}</span></button>;
+          return <a href={"/masala/category/" + encodeURIComponent(category.id)} key={category.id} className={`masala-topic-btn ${active ? "selected" : ""}`}><div className="masala-topic-icon">{category.customIcon ? (category.customIcon.startsWith("https://") || category.customIcon.startsWith("http://")) ? <img src={category.customIcon} alt="" width={26} height={26}/> : <span>{category.customIcon}</span> : <Icon size={24}/>}</div><div className="masala-topic-meta"><h3>{category.title}</h3><p>{isBn ? "পার্ট ও কনটেন্ট দেখুন" : "View parts & content"}</p></div><span className="masala-topic-badge">{count}</span></a>;
         })}</div>
-      </section>
+      </section>}
       <section id="questions" className="scroll-mt-6 pt-4" aria-labelledby="qa-section-heading">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h2 id="qa-section-heading" className="masala-section-heading"><MessageCircleQuestion size={24}/>{selected?.title || (isBn ? "মাসআলা ও সমাধান" : "Mas'ala Parts & Answers")}</h2><button type="button" className="masala-reset-btn" onClick={() => { navigate("All"); setSearch(""); }}>{isBn ? "সব মাসআলা" : "View all parts"}<ArrowRight size={14}/></button></div>
         {selected?.description && <p className="masala-category-description">{masalaText(selected.description)}</p>}

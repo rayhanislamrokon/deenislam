@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const { default: HomePage } = await import("../page");
-  return <HomePage />;
+  return <HomePage initialFeatureSlug="masala" />;
 }

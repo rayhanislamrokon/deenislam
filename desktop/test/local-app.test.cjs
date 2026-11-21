@@ -6,7 +6,10 @@ const path = require('node:path');
 const { DEFAULT_API, getApiBase, resolveAsset, createAppHandler } = require('../local-app.cjs');
 
 test('API configuration accepts HTTPS and local development only', () => {
-  assert.equal(getApiBase(true, 'http://localhost:6002'), DEFAULT_API);
+  assert.equal(DEFAULT_API, 'https://api.deenislam.app');
+  assert.equal(getApiBase(true), DEFAULT_API);
+  assert.equal(getApiBase(false), 'http://localhost:6002');
+  assert.equal(getApiBase(true, 'http://localhost:6002'), 'http://localhost:6002');
   assert.equal(getApiBase(false, 'http://localhost:6002'), 'http://localhost:6002');
   for (const url of ['http://example.com', 'https://user:password@example.com', 'file:///secret', 'https://example.com/api', 'https://example.com/?token=secret']) assert.throws(() => getApiBase(false, url));
 });
@@ -49,4 +52,10 @@ test('API proxy preserves authentication and body with a fixed backend', async (
   assert.equal(JSON.parse(captured.body.toString()).email, 'test@example.com');
   assert.equal(captured.redirect, 'error');
   assert.deepEqual(await response.json(), { ok: true });
+});
+test('website HTML cannot masquerade as content API JSON', async()=>{
+ const handler=createAppHandler({root:'',apiBase:DEFAULT_API,fetchApi:async()=>new Response('<html>Not found</html>',{status:404,headers:{'Content-Type':'text/html'}})});
+ const response=await handler(new Request('deen://app/api/quran/surahs'));
+ assert.equal(response.status,502);
+ assert.equal((await response.json()).message,'The content server is unavailable. Please try again later.');
 });

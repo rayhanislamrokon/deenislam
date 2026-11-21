@@ -77,3 +77,13 @@ server/secrets/
 .vscode/
 .vercel/
 **/.vercel/
+
+# Generated Microsoft Store upload packages stay local, outside source control.
+/.runtime/
+/Microsoft-Store-Upload/
+*.appx
+*.appxbundle
+*.appxupload
+*.msix
+*.msixbundle
+*.msixupload

@@ -7,6 +7,14 @@ type BundledTranslationPacks = Record<string, WebTranslationTable>;
 // English remains the fallback for languages without a translated value.
 const VERIFIED_WEB_TRANSLATIONS: BundledTranslationPacks = {
   bn: {
+    "About Us": "আমাদের সম্পর্কে",
+    Features: "ফিচারসমূহ",
+    Scholars: "ইসলামিক আলেমগণ",
+    Blogs: "ব্লগ",
+    "Help Center": "সহায়তা কেন্দ্র",
+    Contact: "যোগাযোগ",
+    "Privacy Policy": "গোপনীয়তা নীতি",
+    "Terms & Conditions": "শর্তাবলী",
     "Islamic Books": "ইসলামি বই",
     Masala: "মাসআলা",
     "Prayer Times": "নামাজের সময়",
@@ -98,11 +106,17 @@ export async function loadWebTranslationPack(
       response.ok &&
       body.data?.strings &&
       typeof body.data.strings === "object"
-    )
-      return withVerifiedOverrides(language, {
-        ...bundled,
-        ...body.data.strings,
-      });
+    ) {
+      const merged = { ...bundled };
+      for (const [key, value] of Object.entries(body.data.strings)) {
+        // Older API documents contain English placeholders. Keep the bundled
+        // translation instead of allowing those placeholders to erase it.
+        if (typeof value !== "string" || !value.trim()) continue;
+        if (value.trim() === key && bundled[key] && bundled[key] !== key) continue;
+        merged[key] = value;
+      }
+      return withVerifiedOverrides(language, merged);
+    }
   } catch {}
   return withVerifiedOverrides(language, bundled);
 }

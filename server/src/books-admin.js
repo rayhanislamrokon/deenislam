@@ -53,6 +53,8 @@ function createBooksRouter(getBooks, adminKey) {
     try {
       const filter = { published: true };
       if (req.query.category) filter.category = text(req.query.category, 40);
+      else if (req.query.section === 'sahaba') filter.category = {$in:['Sahaba','Male Sahaba','Female Sahabiyat']};
+      res.set('Cache-Control', 'no-store');
       const language = text(req.query.language, 12).toLowerCase();
       if (language) filter.languageCode = language;
       let items = await getBooks()

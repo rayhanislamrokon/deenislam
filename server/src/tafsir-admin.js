@@ -734,7 +734,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
 
       res.set(
         "Cache-Control",
-        "public, max-age=60, stale-while-revalidate=300",
+        "no-store, max-age=0",
       );
       res.json({ success: true, data: combined });
     } catch (e) {

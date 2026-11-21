@@ -1584,6 +1584,7 @@ function IslamicBooks({
   language: string;
 }) {
   const [rows, setRows] = useState<LibraryBook[]>([]),
+    [reload, setReload] = useState(0),
     [selected, setSelected] = useState<LibraryBook | null>(null),
     [selectedPart, setSelectedPart] = useState<number | null>(null),
     [selectedPage, setSelectedPage] = useState(0),
@@ -1621,7 +1622,7 @@ function IslamicBooks({
     return () => {
       active = false;
     };
-  }, [language]);
+  }, [language, reload]);
   const shown = useMemo(() => {
     const value = (search || query).trim().toLowerCase();
     return rows.filter((item) => {
@@ -1705,7 +1706,7 @@ function IslamicBooks({
     };
     syncPath(); window.addEventListener('popstate', syncPath);
     return () => { bookRequest.current++; window.removeEventListener('popstate', syncPath); };
-  }, [language]);
+  }, [language, reload]);
   if (selected) {
     const isPdfBook =
       selected.category === "PDF Books" || Boolean(selected.extraction?.sourceFile);
@@ -1844,6 +1845,7 @@ function IslamicBooks({
       </div>
 
       <Status loading={loading} error={error} />
+      {error && <button className="section-back" disabled={loading} onClick={() => setReload(value => value + 1)}>Retry loading books</button>}
 
       {/* 3. BOOK CARDS GRID / LIST */}
       <div className={grid ? "app-books-grid" : "app-books-list"}>
@@ -1961,7 +1963,7 @@ function SahabaLibrary({
     setLoading(true);
     setError("");
     json(
-      `/api/books?language=${encodeURIComponent(language)}&refresh=${Date.now()}`,
+      `/api/books?section=sahaba&language=${encodeURIComponent(language)}&refresh=${Date.now()}`,
     )
       .then((body) => {
         if (active)
@@ -3217,11 +3219,9 @@ function Quran({
                     </button>
                   </div>
                   <b dir='rtl'>{s.name}</b>
-                  <small>
-                    {browseMode === "sajdah"
-                      ? translate("Contains a Sajdah verse")
-                      : s.englishNameTranslation}
-                  </small>
+                  {browseMode === "sajdah" && (
+                    <small>{translate("Contains a Sajdah verse")}</small>
+                  )}
                 </div>
               </header>
               <section>

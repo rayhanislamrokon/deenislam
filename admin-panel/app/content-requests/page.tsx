@@ -17,7 +17,8 @@ export default function ContentRequests() {
   async function load() { setLoading(true);setLoadError("");try { const response=await fetch(API+"/api/admin/content-requests",{headers:headers(),cache:'no-store'}); const body=await readResponse(response); setItems(body.data || []); } catch(e:any) { setLoadError(e.message); } finally {setLoading(false);} }
   useEffect(()=>{ void load(); },[]);
   async function decide(id:string, decision:string) {
-    if(!confirm(decision==='approve'?'Publish this change to Web and App?':'Remove this pending change? Existing live content will stay unchanged.')) return;
+    const draft = items.find(item=>item.id===id)?.payload?.published === false;
+    if(!confirm(decision==='approve'?(draft?'Approve and save this draft? It will not appear on Web or App until Published is enabled.':'Approve this change for Web and App?'):'Remove this pending change? Existing live content will stay unchanged.')) return;
     setWorking(id); try { const response=await fetch(API+"/api/admin/content-requests/"+id,{method:'PATCH',headers:headers(),body:JSON.stringify({decision,revision:items.find(item=>item.id===id)?.revision || 1})});const body=await readResponse(response);setMessage(body.message);await load(); }catch(e:any){setMessage(e.message);await load();}finally{setWorking("");}
   }
   return <main className='approvalPage'>
@@ -30,8 +31,9 @@ export default function ContentRequests() {
     {!loading && !loadError && !items.length && <p className='approvalEmpty'>All caught up. No changes awaiting approval.</p>}
     {visibleItems.map(item=><article className={`approvalRequest${open===item.id?' expanded':''}`} key={item.id}>
       <div className='approvalRequestTop'><div className='approvalRequestInfo'><span className='approvalBadge'>{item.action} request / {String(item.resourceType).replaceAll('-',' ')}</span><h3>{item.payload?.title || item.payload?.name || item.path}</h3><p>{item.requestedBy}<br/>{new Date(item.updatedAt || item.createdAt).toLocaleString()}</p></div>
-        <div className='approvalActions'><button className='approvalButton' aria-expanded={open===item.id} onClick={()=>setOpen(open===item.id?'':item.id)}>{open===item.id?'Hide preview':'Review content'}</button><button className='approvalButton approvalReject' disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'reject')}>Reject</button><button className='approvalButton approvalApprove' disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'approve')}>{working===item.id?'Working...':'Approve & Publish'}</button></div>
+        <div className='approvalActions'><button className='approvalButton' aria-expanded={open===item.id} onClick={()=>setOpen(open===item.id?'':item.id)}>{open===item.id?'Hide preview':'Review content'}</button><button className='approvalButton approvalReject' disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'reject')}>Reject</button><button className='approvalButton approvalApprove' disabled={!!working || item.status!=='pending'} onClick={()=>void decide(item.id,'approve')}>{working===item.id?'Working...':item.payload?.published===false?'Approve Draft':'Approve & Publish'}</button></div>
       </div>
+      {item.payload?.published===false&&<p className='approvalNotice'>Draft submission: Published is disabled. Approval will save this change privately.</p>}
       {item.lastError&&<p className='approvalNotice approvalError'>{item.lastError}</p>}
       {open===item.id&&<div className='approvalPreview'><div className='approvalPreviewHeading'><b>Proposed content</b><span>Pending approval · Not published</span></div><PayloadPreview value={item.payload}/><details className='approvalRaw'><summary>Technical details</summary><pre>{JSON.stringify(item.payload,null,2)}</pre></details></div>}
     </article>)}

@@ -5,7 +5,13 @@ export function GET() {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Content-Disposition": "inline",
+      "X-Content-Type-Options": "nosniff",
       "Cache-Control": "public, max-age=3600",
     },
   });
+}
+
+export function HEAD() {
+  const response = GET();
+  return new Response(null, { headers: response.headers });
 }

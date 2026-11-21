@@ -1,4 +1,5 @@
 "use client";
+import "./SiteFooter.css";
 
 import React, { useState } from "react";
 import {
@@ -71,7 +72,7 @@ export function SiteFooter({ navigate, act }: SiteFooterProps) {
     }
   };
   return (
-    <footer className='site-footer footer-live footer-responsive' role='contentinfo'>
+    <footer id='deen-site-footer' className='site-footer footer-live footer-responsive' role='contentinfo'>
       <img
         className='site-footer-original'
         src='/images/deen-islam-footer-background.png?v=blank-clear'

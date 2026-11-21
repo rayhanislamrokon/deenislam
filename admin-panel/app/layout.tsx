@@ -4,6 +4,7 @@ import "./globals.css";
 import "../../shared/rich-content.css";
 import AdminHeaderTools from "./components/AdminHeaderTools";
 import AdminPermissionGuard from "./components/AdminPermissionGuard";
+import AdminScrollControls from "./components/AdminScrollControls";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,6 +39,7 @@ export default function RootLayout({
         {children}
         <AdminHeaderTools />
         <AdminPermissionGuard />
+        <AdminScrollControls />
       </body>
     </html>
   );

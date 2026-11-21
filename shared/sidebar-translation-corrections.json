@@ -1,0 +1,23 @@
+{
+  "bn": {
+    "About Us": "আমাদের সম্পর্কে",
+    "Features": "ফিচারসমূহ",
+    "Scholars": "ইসলামিক আলেমগণ",
+    "Blogs": "ব্লগ",
+    "Help Center": "সহায়তা কেন্দ্র",
+    "Contact": "যোগাযোগ",
+    "Privacy Policy": "গোপনীয়তা নীতি",
+    "Terms & Conditions": "শর্তাবলী"
+  },
+  "ur": { "Scholars": "علمائے اسلام" },
+  "id": { "Scholars": "Ulama Islam" },
+  "ku": { "About Us": "Derbarê me de", "Privacy Policy": "Siyaseta nepenîtiyê" },
+  "la": { "Privacy Policy": "Consilium de secreto" },
+  "tl": { "Help Center": "Sentro ng Tulong" },
+  "ceb": { "Help Center": "Sentro sa Tabang" },
+  "sn": { "About Us": "Pamusoro pedu", "Help Center": "Nzvimbo yekubatsira", "Privacy Policy": "Mutemo wekuvanzika" },
+  "ny": { "Features": "Zomwe pulogalamuyi imachita" },
+  "gn": { "Terms & Conditions": "Ñe’ẽme’ẽ página web jeporu rehegua" },
+  "pam": { "Help Center": "Suporta kareng customer" },
+  "pag": { "Help Center": "Suporta ed kustomer", "Privacy Policy": "Saray totontonen ed proteksion na privacy" }
+}

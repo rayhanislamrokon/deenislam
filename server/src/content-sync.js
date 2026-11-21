@@ -64,7 +64,7 @@ function createContentRevisionMiddleware(getSettings) {
     const isAdminMutation =
       req.path.startsWith("/api/admin/") &&
       !["GET", "HEAD", "OPTIONS"].includes(req.method);
-    if (!isAdminMutation || req.path === "/api/admin/login") return next();
+    if (!isAdminMutation || ['/api/admin/login','/api/admin/verify-login-code'].includes(req.path)) return next();
     res.on("finish", () => {
       if (res.statusCode < 200 || res.statusCode >= 300) return;
       const now = new Date();

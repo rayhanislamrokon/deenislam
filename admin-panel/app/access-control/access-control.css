@@ -1,0 +1,53 @@
+.accessControlPage,.accessControlPage *{box-sizing:border-box}
+.accessControlPage{container:access-control / inline-size;min-height:100vh;padding:28px;background:#f3f8f4;color:#173d2e;font-family:Arial,sans-serif}
+.accessControlPage>header,.accessControlPage>.message,.accessControlPage>.toolbar,.accessControlPage>.members{max-width:1450px;margin-inline:auto}
+.accessControlPage>header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:27px 32px;border-radius:22px;background:linear-gradient(135deg,#064b32,#088154);color:#fff}
+.accessControlPage>header a{color:#def1e4;text-decoration:none}
+.accessControlPage>header small{display:block;margin-top:24px;color:#d9bd65;font-size:11px;font-weight:900;letter-spacing:1.1px}
+.accessControlPage>header h1{margin:6px 0;font-size:28px;line-height:1.2}
+.accessControlPage>header p{margin:0;color:#dfeee5;line-height:1.6}
+.accessControlPage>header>b{flex:none;font-size:30px;text-align:center}
+.accessControlPage>header>b span{display:block;font-size:10px}
+.accessControlPage .message{margin-top:14px;padding:13px;border-radius:10px;background:#def2e5}
+.accessControlPage .toolbar{display:grid;grid-template-columns:minmax(200px,1fr) minmax(180px,280px) minmax(150px,180px) auto;gap:16px;align-items:end;margin-top:17px;padding:20px;border:1px solid #d8e6dc;border-radius:14px;background:#fff}
+.accessControlPage .toolbarTitle b,.accessControlPage .toolbarTitle span{display:block}
+.accessControlPage .toolbarTitle span{margin-top:6px;color:#758179;line-height:1.5}
+.accessControlPage .teamSearch,.accessControlPage .roleFilter{display:block;min-width:0;font-size:12px;font-weight:700}
+.accessControlPage .teamSearch input,.accessControlPage .roleFilter select{display:block;width:100%;min-width:0;height:42px;margin-top:7px;padding:10px 12px;border:1px solid #cbded1;border-radius:9px;background:#fff;color:#173d2e;font:inherit}
+.accessControlPage .toolbar button,.accessControlPage .roleRow button{min-height:42px;padding:11px 16px;border:0;border-radius:9px;background:#087a4d;color:#fff;font-size:12px;font-weight:800;line-height:1.4;cursor:pointer}
+.accessControlPage button:disabled{cursor:default;opacity:.65}
+.accessControlPage .members{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:16px;align-items:start}
+.accessControlPage .members>article{min-width:0;padding:20px;border:1px solid #d8e6dc;border-radius:17px;background:#fff;box-shadow:0 6px 20px #163d2b0b}
+.accessControlPage .members>article.super{border-color:#d8bd68;box-shadow:inset 0 3px #d0ab3c}
+.accessControlPage .memberHead{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center}
+.accessControlPage .memberHead>i{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#e2f3e8;color:#087a4d;font-style:normal;font-size:17px;font-weight:900}
+.accessControlPage .memberHead>div{min-width:0}
+.accessControlPage .memberHead b{display:block;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.accessControlPage .memberHead span{display:block;margin-top:4px;color:#9a7620;font-size:12px;text-transform:capitalize}
+.accessControlPage .status{grid-column:2;display:flex;align-items:center;gap:7px;min-width:0;font-size:12px}
+.accessControlPage .status input{width:17px;height:17px;margin:0;accent-color:#087a4d}
+.accessControlPage .status strong{color:#087a4d}
+.accessControlPage .roleRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,1fr);gap:14px;margin-top:18px;padding:14px;border-radius:12px;background:#f5faf6;align-items:center}
+.accessControlPage .roleRow>label{grid-column:1/-1;min-width:0;font-size:12px;line-height:1.5}
+.accessControlPage .roleRow select{display:block;width:100%;min-width:0;height:42px;margin-top:7px;padding:9px 30px 9px 10px;border:1px solid #cbded1;border-radius:9px;background:#fff;color:#173d2e;font-size:13px}
+.accessControlPage .roleRow select:disabled{opacity:1;color:#4c665a}
+.accessControlPage .roleInfo{grid-column:1/-1;min-width:0}
+.accessControlPage .roleInfo b,.accessControlPage .roleInfo span{display:block;overflow-wrap:anywhere}
+.accessControlPage .roleInfo b{font-size:13px;line-height:1.5}
+.accessControlPage .roleInfo span{margin-top:4px;color:#7a8980;font-size:11px;line-height:1.5}
+.accessControlPage .accountActions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #e1ebe4}
+.accessControlPage .accountActions .editAccess{background:#e2f3e8;color:#087a4d}
+.accessControlPage .accountActions .lockedAccess{background:#087a4d;color:#fff}
+.accessControlPage .accountActions .deleteAccount{background:#fff0ed;color:#ad4335}
+.accessControlPage .permissions{display:grid;gap:12px;margin-top:16px}
+.accessControlPage .permissions fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;margin:0;padding:12px;border:1px solid #e0ebe3;border-radius:11px;background:#f9fbfa}
+.accessControlPage .permissions legend{padding:0 6px;color:#9b7926;font-size:11px;font-weight:900}
+.accessControlPage .permissions label{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:8px;border-radius:7px;background:#fff;font-size:12px;font-weight:700;line-height:1.5}
+.accessControlPage .permissions label span{overflow-wrap:anywhere}
+.accessControlPage .permissions input{flex:none;width:15px;height:15px;margin:2px 0 0;accent-color:#087a4d}
+.accessControlPage .empty{grid-column:1/-1;padding:45px;text-align:center;color:#758179}
+@container access-control (min-width:780px){.accessControlPage .members>article.editing{grid-column:span 2}}
+@container access-control (max-width:1000px){.accessControlPage .toolbar{grid-template-columns:minmax(0,1fr) minmax(150px,1fr) auto}.accessControlPage .toolbarTitle{grid-column:1/-1}}
+@container access-control (max-width:550px){.accessControlPage>header{padding:22px;align-items:flex-start}.accessControlPage>header h1{font-size:24px}.accessControlPage .toolbar{grid-template-columns:1fr}.accessControlPage .toolbarTitle{grid-column:auto}.accessControlPage .permissions fieldset{grid-template-columns:1fr}}
+@container access-control (max-width:380px){.accessControlPage .roleRow{grid-template-columns:1fr}.accessControlPage .members>article{padding:15px}}
+@media(max-width:700px){.accessControlPage{padding:14px}}

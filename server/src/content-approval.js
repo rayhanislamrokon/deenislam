@@ -4,7 +4,7 @@ const { ObjectId } = require('mongodb');
 const { createDraftReadMiddleware, savePending, draftData, owner } = require('./content-drafts');
 // Default to approval for every admin data mutation, including future sections.
 // Authentication, review decisions and upload/extraction preparation do not publish data.
-const OPERATIONAL = new Set(['login','forgot-password','verify-reset-code','reset-password','change-password','content-requests','deletion-requests','user-deletion-requests']);
+const OPERATIONAL = new Set(['login','verify-login-code','forgot-password','verify-reset-code','reset-password','change-password','content-requests','deletion-requests','user-deletion-requests']);
 const CONTENT = { has: root => !!root && !OPERATIONAL.has(root) };
 function requiresApproval(method, path) {
   const clean = String(path).split('?')[0];
@@ -49,7 +49,8 @@ function createContentApprovalRouter(getRequests, secret, port) {
         return res.status(409).json({message:result.message || 'Publishing failed. Live content was not approved.'});
       }
       await getRequests().deleteOne({_id:id,status:'processing'});
-      res.json({message:'Change approved and published.',data:result.data});
+      const isDraft = result.data?.published === false || (result.data?.published == null && item.payload?.published === false);
+      res.json({message:isDraft ? 'Change approved and saved as a draft. Enable Published and submit it for approval to show it on Web and App.' : 'Change approved and saved. Published content is available through the public API.',data:result.data,publicationStatus:isDraft?'draft':'saved'});
     } catch(e) { if(id) await getRequests().updateOne({_id:id,status:'processing'},{$set:{status:'pending',lastError:e.message}}).catch(()=>{}); next(e); }
   });
   router.use(async (req,res,next) => {

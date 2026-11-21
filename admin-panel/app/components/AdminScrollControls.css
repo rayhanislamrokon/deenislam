@@ -1,0 +1,31 @@
+.adminScrollControls {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid #cfe2d7;
+  border-radius: 18px;
+  background: #fffffff2;
+  box-shadow: 0 6px 24px #153c2726;
+}
+.adminScrollControls > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #087a4b;
+  color: #fff;
+}
+.adminScrollControls > button:hover:not(:disabled) { background: #065d3d; }
+.adminScrollControls > button:disabled { background: #e9f1ec; color: #94a69a; cursor: default; }
+.adminScrollControls > button:focus-visible { outline: 3px solid #d5ae48; outline-offset: 3px; }
+.adminScrollControls svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 680px) { .adminScrollControls { right: 10px; bottom: 14px; } }

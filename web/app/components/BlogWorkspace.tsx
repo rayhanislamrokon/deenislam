@@ -841,7 +841,7 @@ export function BlogWorkspace({
   };
 
   const handleShare = async (post: BlogPost) => {
-    const url = `${window.location.origin}/blogs/${encodeURIComponent(post.slug || post.id)}`;
+    const url = `${window.location.protocol === 'deen:' ? 'https://deenislam.app' : window.location.origin}/blogs/${encodeURIComponent(post.slug || post.id)}`;
     if (navigator.clipboard) {
       await navigator.clipboard.writeText(`${post.titleEn}\n${url}`);
       setCopied(true);

@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSeoForSlug, INDEXABLE_SLUGS, NON_INDEXABLE_SLUGS, SITE_URL, VALID_FEATURE_SLUGS } from "../../seo";
+import {
+  getSeoForSlug,
+  INDEXABLE_SLUGS,
+  NON_INDEXABLE_SLUGS,
+  SITE_URL,
+  VALID_FEATURE_SLUGS,
+} from "../../seo";
 
 type DetailPageProps = {
   params: Promise<{ feature: string; detail: string[] }>;
 };
 
-export async function generateMetadata({ params }: DetailPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: DetailPageProps): Promise<Metadata> {
   const { feature, detail } = await params;
   if (!VALID_FEATURE_SLUGS.has(feature)) return {};
   const seo = getSeoForSlug(feature);
   const path = [feature, ...detail].map(encodeURIComponent).join("/");
   const canonical = `${SITE_URL}/${path}`;
-  const indexable = INDEXABLE_SLUGS.has(feature) && !NON_INDEXABLE_SLUGS.has(feature);
+  const indexable =
+    INDEXABLE_SLUGS.has(feature) && !NON_INDEXABLE_SLUGS.has(feature);
   const detailTitle = decodeURIComponent(detail.at(-1) || "")
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, (character) => character.toUpperCase());
@@ -30,7 +39,14 @@ export async function generateMetadata({ params }: DetailPageProps): Promise<Met
       url: canonical,
       title,
       description: seo.description,
-      images: [{ url: "/images/deen-islam-social.png", width: 1200, height: 630, alt: title }],
+      images: [
+        {
+          url: "/images/deen-islam-social.png",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",

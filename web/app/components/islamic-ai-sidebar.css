@@ -1,0 +1,13 @@
+@media(max-width:640px){
+  .ai-history-sidebar{width:140px;min-width:140px}
+  .ai-history-sidebar>div:first-child{flex-wrap:wrap;padding:8px;gap:4px}
+  .ai-history-sidebar>div:first-child>button:first-child{padding:8px;gap:5px;white-space:nowrap}
+  .ai-history-sidebar>div:first-child>button:last-child{padding:5px;margin-left:auto}
+  .ai-history-sidebar>div:nth-child(2){padding:6px}
+  .ai-history-sidebar>div:nth-child(2)>div:first-child{padding:8px 4px;font-size:9px;letter-spacing:.3px}
+  .ai-history-sidebar .group.relative{padding:9px 5px;font-size:12px}
+  .ai-history-sidebar .group.relative>div{gap:5px;padding-right:0;min-width:0}
+  .ai-history-sidebar .group.relative>button{position:absolute;right:0;top:0;background:#f9f9f9}
+  .ai-history-sidebar>div:last-child{padding:8px}
+  .ai-history-sidebar>div:last-child button{font-size:10px;flex-wrap:wrap}
+}

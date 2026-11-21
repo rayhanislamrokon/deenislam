@@ -7,14 +7,14 @@ const {
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const sharp = require("sharp");
+const mediaPrefix = () => String(process.env.AWS_S3_UPLOAD_PREFIX || "uploads")
+  .replace(/^\/+|\/+$/g, "").replace(/[^a-zA-Z0-9/_-]/g, "") || "uploads";
 function config() {
   const region = process.env.AWS_REGION,
     bucket = process.env.AWS_S3_BUCKET || process.env.AWS_S3_BOOKS_BUCKET;
   if (!region || !bucket)
     throw new Error("AWS_REGION and AWS_S3_BUCKET are not configured.");
-  const uploadPrefix = String(process.env.AWS_S3_UPLOAD_PREFIX || "uploads")
-    .replace(/^\/+|\/+$/g, "")
-    .replace(/[^a-zA-Z0-9/_-]/g, "") || "uploads";
+  const uploadPrefix = mediaPrefix();
   return {
     region,
     bucket,
@@ -134,7 +134,7 @@ function managedMediaKey(value) {
   }
   try { candidate = decodeURIComponent(candidate); } catch {}
   candidate = candidate.replace(/^\/+/, "").split(/[?#\s"'<>]/, 1)[0];
-  const { uploadPrefix } = config();
+  const uploadPrefix = mediaPrefix();
   return candidate.startsWith(`${uploadPrefix}/`) || candidate.startsWith("books/covers/") ? candidate : "";
 }
 function collectManagedMediaKeys(value, keys = new Set(), seen = new Set()) {

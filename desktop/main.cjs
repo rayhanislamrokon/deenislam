@@ -17,9 +17,13 @@ if (!app.isPackaged) {
   app.setPath('userData', profilePath);
   app.setPath('sessionData', cachePath);
 }
-app.setAppUserModelId('app.deenislam.desktop');
+const appUserModelId = process.windowsStore
+  ? (() => { const identity = require('./store-identity.json'); return `${identity.packageFamilyName}!${identity.applicationId}`; })()
+  : 'app.deenislam.desktop';
+app.setAppUserModelId(appUserModelId);
 const startUrl = getStartUrl();
 const apiBase = getApiBase(app.isPackaged, process.env.DEEN_DESKTOP_API_URL);
+console.log('[desktop] Content API:', apiBase);
 let mainWindow;
 
 async function openExternal(url) {
@@ -105,11 +109,11 @@ else {
     // Request permission explicitly for the trusted website; deny other origins.
     desktopSession.setPermissionCheckHandler((contents, permission, origin) =>
       Boolean(contents && isInternal(origin, startUrl) &&
-        ['geolocation', 'notifications', 'fullscreen'].includes(permission)));
+        ['geolocation', 'notifications', 'fullscreen', 'clipboard-sanitized-write'].includes(permission)));
     desktopSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
       if (!isInternal(details.requestingUrl || contents.getURL(), startUrl) ||
-          !['geolocation', 'notifications', 'fullscreen'].includes(permission)) return callback(false);
-      if (permission === 'fullscreen') return callback(true);
+          !['geolocation', 'notifications', 'fullscreen', 'clipboard-sanitized-write'].includes(permission)) return callback(false);
+      if (['fullscreen', 'clipboard-sanitized-write'].includes(permission)) return callback(true);
       const result = await dialog.showMessageBox(mainWindow, {
         type: 'question', title: 'Deen Islam',
         message: permission === 'geolocation'

@@ -64,7 +64,7 @@ function createAdminAuditRouter(getLogs, getAdmins, jwtSecret) {
       return next();
     const started = Date.now(),
       p = actor(req),
-      login = req.path === "/api/admin/login",
+      login = ['/api/admin/login','/api/admin/verify-login-code'].includes(req.path),
       email = login
         ? String(req.body?.email || "")
             .trim()
@@ -74,7 +74,7 @@ function createAdminAuditRouter(getLogs, getAdmins, jwtSecret) {
     res.on("finish", () => {
       const action = login
           ? res.statusCode < 400
-            ? "login"
+            ? req.path === '/api/admin/login' ? 'login_code_requested' : "login"
             : "login_failed"
           : req.method === "POST"
             ? "create"
@@ -102,8 +102,8 @@ function createAdminAuditRouter(getLogs, getAdmins, jwtSecret) {
             ? await getAdmins().findOne({ email }, { projection: { role: 1 } })
             : null;
         await getLogs().insertOne({
-          email,
-          adminRole: account?.role || adminRole,
+          email: req.admin?.email || email,
+          adminRole: req.admin?.adminRole || account?.role || adminRole,
           action,
           method: req.method,
           path: req.originalUrl,

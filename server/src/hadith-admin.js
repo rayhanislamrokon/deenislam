@@ -379,7 +379,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
         .toArray();
       res.set(
         "Cache-Control",
-        "public, max-age=60, stale-while-revalidate=300",
+        "no-store, max-age=0",
       );
       res.json({
         data: rows.map((x) => ({
@@ -694,7 +694,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
         data = [...filled, ...managedByNumber.values()];
       res.set(
         "Cache-Control",
-        "public, max-age=300, stale-while-revalidate=3600",
+        "no-store, max-age=0",
       );
       res.json({
         collection: {

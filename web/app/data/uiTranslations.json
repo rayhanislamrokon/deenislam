@@ -186,7 +186,15 @@
     "Daily Worship": "Daily Worship",
     "All Deen Islam services": "All Deen Islam services",
     "View All Prayer Times": "View All Prayer Times",
-    "Starts in": "Starts in"
+    "Starts in": "Starts in",
+    "About Us": "About Us",
+    "Features": "Features",
+    "Scholars": "Scholars",
+    "Blogs": "Blogs",
+    "Help Center": "Help Center",
+    "Contact": "Contact",
+    "Privacy Policy": "Privacy Policy",
+    "Terms & Conditions": "Terms & Conditions"
   },
   "ab": {
     "Next Prayer": "Анаҩстәи аҳәара",
@@ -373,7 +381,15 @@
     "All Deen Islam services": "Дин Ислам амаҵзурақәа зегьы",
     "View All Prayer Times": "Аныҳәара аамҭақәа зегьы рбара",
     "Starts in": "Иалагоит",
-    "Daily Prayer": "Есыҽнытәи амҵахырхәара"
+    "Daily Prayer": "Есыҽнытәи амҵахырхәара",
+    "About Us": "Ҳара ҳазкны",
+    "Features": "Апрограмма аҷыдарақәа",
+    "Scholars": "Аԥсылман ҵарауаа",
+    "Blogs": "Аблогқәа",
+    "Help Center": "Ацхырааратә Центр",
+    "Contact": "Ҳара шәҳацәажәа",
+    "Privacy Policy": "Амаӡаратә политика",
+    "Terms & Conditions": "Аԥҟарақәеи аҭагылазаашьақәеи"
   },
   "ace": {
     "Next Prayer": "Doa Selanjutnya",
@@ -560,7 +576,15 @@
     "All Deen Islam services": "Semua jasa Deen Islam .",
     "View All Prayer Times": "Neukalön Mandum Watèë Seumayang .",
     "Starts in": "Mulai bak thon 2010.",
-    "Daily Prayer": "Ibadah Siuroe-uroe ."
+    "Daily Prayer": "Ibadah Siuroe-uroe .",
+    "About Us": "Teuntang kamoe",
+    "Features": "Fitur aplikasi",
+    "Scholars": "Ulama islam .",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi kamoe",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms & Conditions": "Syarat ngon Ketentuan"
   },
   "ach": {
     "Next Prayer": "Lega ma lubo",
@@ -747,7 +771,15 @@
     "All Deen Islam services": "Tic pa Deen Islam weng",
     "View All Prayer Times": "Nen kare me lega weng",
     "Starts in": "Cakke i",
-    "Daily Prayer": "Woro me nino ducu"
+    "Daily Prayer": "Woro me nino ducu",
+    "About Us": "Ma mako wan",
+    "Features": "Jami ma tye i app",
+    "Scholars": "Lupwonye me Islam",
+    "Blogs": "Karatac",
+    "Help Center": "Kabedo me kony",
+    "Contact": "lok kwedwa",
+    "Privacy Policy": "Cik me gwoko ngec pa ngat moni",
+    "Terms & Conditions": "cik ki jami ma miite"
   },
   "af": {
     "Next Prayer": "Volgende Gebed",
@@ -934,7 +966,15 @@
     "All Deen Islam services": "Alle Deen Islam dienste",
     "View All Prayer Times": "Bekyk alle gebedstye",
     "Starts in": "Begin in",
-    "Daily Prayer": "Daaglikse aanbidding"
+    "Daily Prayer": "Daaglikse aanbidding",
+    "About Us": "Oor ons",
+    "Features": "App kenmerke",
+    "Scholars": "Islamitiese geleerdes",
+    "Blogs": "Blogs",
+    "Help Center": "Hulpsentrum",
+    "Contact": "Kontak ons",
+    "Privacy Policy": "Privaatheidsbeleid",
+    "Terms & Conditions": "Bepalings en Voorwaardes"
   },
   "sq": {
     "Next Prayer": "Lutja e ardhshme",
@@ -1121,7 +1161,15 @@
     "All Deen Islam services": "Të gjitha shërbimet e Dinit Islam",
     "View All Prayer Times": "Shikoni të gjitha kohët e lutjes",
     "Starts in": "Fillon në",
-    "Daily Prayer": "Adhurimi i përditshëm"
+    "Daily Prayer": "Adhurimi i përditshëm",
+    "About Us": "Rreth Nesh",
+    "Features": "Karakteristikat e aplikacionit",
+    "Scholars": "dijetarët islamë",
+    "Blogs": "Blogjet",
+    "Help Center": "Qendra e ndihmës",
+    "Contact": "Na kontaktoni",
+    "Privacy Policy": "Politika e privatësisë",
+    "Terms & Conditions": "Termat dhe Kushtet"
   },
   "alz": {
     "Next Prayer": "Rwo ma lubo",
@@ -1308,7 +1356,15 @@
     "All Deen Islam services": "Tic pa Deen Islam zo",
     "View All Prayer Times": "Nen sawa mi rwo zo",
     "Starts in": "Ucaku i",
-    "Daily Prayer": "Woro ma kubang ceng"
+    "Daily Prayer": "Woro ma kubang ceng",
+    "About Us": "I kumwa",
+    "Features": "Kit pa app",
+    "Scholars": "Juponj mi Islam",
+    "Blogs": "Blogs",
+    "Help Center": "Kabedo mi kony",
+    "Contact": "Wec kudwa",
+    "Privacy Policy": "Cik mi gwoko lembe peri giri",
+    "Terms & Conditions": "Cik man cik"
   },
   "am": {
     "Next Prayer": "የሚቀጥለው ጸሎት",
@@ -1495,7 +1551,15 @@
     "All Deen Islam services": "ሁሉም የዲን እስልምና አገልግሎቶች",
     "View All Prayer Times": "ሁሉንም የጸሎት ጊዜያት ተመልከት",
     "Starts in": "ውስጥ ይጀምራል",
-    "Daily Prayer": "ዕለታዊ አምልኮ"
+    "Daily Prayer": "ዕለታዊ አምልኮ",
+    "About Us": "ስለ እኛ",
+    "Features": "የመተግበሪያ ባህሪያት",
+    "Scholars": "የእስልምና ሊቃውንት።",
+    "Blogs": "ብሎጎች",
+    "Help Center": "የእገዛ ማዕከል",
+    "Contact": "ያግኙን",
+    "Privacy Policy": "የግላዊነት ፖሊሲ",
+    "Terms & Conditions": "ውሎች እና ሁኔታዎች"
   },
   "ar": {
     "Next Prayer": "الصلاة التالية",
@@ -1682,7 +1746,15 @@
     "All Deen Islam services": "جميع خدمات دين اسلام",
     "View All Prayer Times": "عرض جميع أوقات الصلاة",
     "Starts in": "يبدأ في",
-    "Daily Prayer": "العبادة اليومية"
+    "Daily Prayer": "العبادة اليومية",
+    "About Us": "معلومات عنا",
+    "Features": "ميزات التطبيق",
+    "Scholars": "علماء الإسلام",
+    "Blogs": "مدونات",
+    "Help Center": "مركز المساعدة",
+    "Contact": "اتصل بنا",
+    "Privacy Policy": "سياسة الخصوصية",
+    "Terms & Conditions": "الشروط والأحكام"
   },
   "hy": {
     "Next Prayer": "Հաջորդ աղոթքը",
@@ -1869,7 +1941,15 @@
     "All Deen Islam services": "Դին իսլամի բոլոր ծառայությունները",
     "View All Prayer Times": "Դիտեք բոլոր աղոթքի ժամանակները",
     "Starts in": "Սկսվում է",
-    "Daily Prayer": "Ամենօրյա երկրպագություն"
+    "Daily Prayer": "Ամենօրյա երկրպագություն",
+    "About Us": "Մեր մասին",
+    "Features": "Հավելվածի առանձնահատկությունները",
+    "Scholars": "Իսլամ գիտնականներ",
+    "Blogs": "Բլոգեր",
+    "Help Center": "Օգնության կենտրոն",
+    "Contact": "Կապ մեզ հետ",
+    "Privacy Policy": "Գաղտնիության քաղաքականություն",
+    "Terms & Conditions": "Պայմաններ և դրույթներ"
   },
   "as": {
     "Next Prayer": "পৰৱৰ্তী প্ৰাৰ্থনা",
@@ -2056,7 +2136,15 @@
     "All Deen Islam services": "সকলো দীন ইছলাম সেৱা",
     "View All Prayer Times": "সকলো প্ৰাৰ্থনাৰ সময় চাওক",
     "Starts in": "আৰম্ভ হয়",
-    "Daily Prayer": "দৈনিক পূজা"
+    "Daily Prayer": "দৈনিক পূজা",
+    "About Us": "আমাৰ বিষয়ে",
+    "Features": "এপৰ বৈশিষ্ট্যসমূহ",
+    "Scholars": "ইছলামিক পণ্ডিতসকল",
+    "Blogs": "ব্লগ",
+    "Help Center": "সহায় কেন্দ্ৰ",
+    "Contact": "আমাৰ সৈতে যোগাযোগ কৰক",
+    "Privacy Policy": "গোপনীয়তা নীতি",
+    "Terms & Conditions": "চৰ্ত আৰু নিয়মসমূহ"
   },
   "awa": {
     "Next Prayer": "अगली प्रार्थना",
@@ -2243,7 +2331,15 @@
     "All Deen Islam services": "सभी दीन इस्लाम सेवा",
     "View All Prayer Times": "सब प्रार्थना समय देखौ",
     "Starts in": "मा शुरू होत है",
-    "Daily Prayer": "नित्य पूजा"
+    "Daily Prayer": "नित्य पूजा",
+    "About Us": "हमरे बारे मा",
+    "Features": "ऐप सुविधा",
+    "Scholars": "इस्लामी विद्वान",
+    "Blogs": "ब्लॉग",
+    "Help Center": "सहायता केंद्र",
+    "Contact": "हमसे संपर्क करा",
+    "Privacy Policy": "गोपनीयता नीति",
+    "Terms & Conditions": "नियम अऊर शर्तें"
   },
   "ay": {
     "Next Prayer": "Jutïr Oración luraña",
@@ -2430,7 +2526,15 @@
     "All Deen Islam services": "Taqi Deen Islam ukan lurawinakapa",
     "View All Prayer Times": "Taqi Oracionanak lurañ horasanak uñakiptʼañamawa",
     "Starts in": "Qalltañataki",
-    "Daily Prayer": "Sapa uru Diosar Yupaychañataki"
+    "Daily Prayer": "Sapa uru Diosar Yupaychañataki",
+    "About Us": "Jiwasat yatiyañataki",
+    "Features": "Aplicación ukan lurawinakapa",
+    "Scholars": "Islámico tuqit yatxatirinakax",
+    "Blogs": "Blogs ukanak uñt’ayaña",
+    "Help Center": "Yanapt’añ Uta",
+    "Contact": "Jiwasampiw aruskipt’apxañäni",
+    "Privacy Policy": "Política de Privacidad ukax mä juk’a pachanakanwa",
+    "Terms & Conditions": "Condiciones ukat Condiciones ukanaka"
   },
   "az": {
     "Next Prayer": "Növbəti Dua",
@@ -2617,7 +2721,15 @@
     "All Deen Islam services": "Bütün Din İslam xidmətləri",
     "View All Prayer Times": "Bütün Namaz Vaxtlarına Baxın",
     "Starts in": "Başlayır",
-    "Daily Prayer": "Gündəlik İbadət"
+    "Daily Prayer": "Gündəlik İbadət",
+    "About Us": "Haqqımızda",
+    "Features": "Proqram xüsusiyyətləri",
+    "Scholars": "İslam alimləri",
+    "Blogs": "Bloqlar",
+    "Help Center": "Yardım Mərkəzi",
+    "Contact": "Bizimlə əlaqə saxlayın",
+    "Privacy Policy": "Məxfilik Siyasəti",
+    "Terms & Conditions": "Qaydalar və Şərtlər"
   },
   "ban": {
     "Next Prayer": "Doa Selanturnyané",
@@ -2804,7 +2916,15 @@
     "All Deen Islam services": "Makasami layanan Deen Islam",
     "View All Prayer Times": "Cingakin Galah Ngastawa Makasami",
     "Starts in": "Kakawitin ring",
-    "Daily Prayer": "Puja Sedina-dina"
+    "Daily Prayer": "Puja Sedina-dina",
+    "About Us": "Gatra indik organisasi Google",
+    "Features": "Fitur apl",
+    "Scholars": "Para sujana Islam",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Wantuan",
+    "Contact": "Hubungi tiang",
+    "Privacy Policy": "Kawicakan Privasi",
+    "Terms & Conditions": "Syarat lan Ketentuan"
   },
   "bm": {
     "Next Prayer": "Delili nata",
@@ -2991,7 +3111,15 @@
     "All Deen Islam services": "Deen silamɛya baarakɛlaw bɛɛ",
     "View All Prayer Times": "Delili waati bɛɛ lajɛ",
     "Starts in": "A bɛ daminɛ san",
-    "Daily Prayer": "Don o don bato"
+    "Daily Prayer": "Don o don bato",
+    "About Us": "Anw ko la",
+    "Features": "App kɔnɔfɛnw",
+    "Scholars": "Silamɛya dɔnnikɛlaw",
+    "Blogs": "Blogw (blogs) ye",
+    "Help Center": "Dɛmɛn yɔrɔ",
+    "Contact": "Aw ye ɲɔgɔn sɔrɔ Anw fɛ",
+    "Privacy Policy": "Kunnafoni dogolenw maracogo",
+    "Terms & Conditions": "Sariyaw ni sariyakolow"
   },
   "ba": {
     "Next Prayer": "Киләһе доға .",
@@ -3178,7 +3306,15 @@
     "All Deen Islam services": "Бөтә Дин Ислам хеҙмәттәре",
     "View All Prayer Times": "Бөтә намаҙ ваҡыттарын ҡарау",
     "Starts in": "Башлана 2016 йылда.",
-    "Daily Prayer": "Көндәлек ғибәҙәт ҡылыу"
+    "Daily Prayer": "Көндәлек ғибәҙәт ҡылыу",
+    "About Us": "Беҙҙең турала",
+    "Features": "Ҡушымта функциялары",
+    "Scholars": "Ислам ғалимдары .",
+    "Blogs": "Блогтар",
+    "Help Center": "Ярҙам үҙәге",
+    "Contact": "Беҙҙең менән бәйләнешкә инегеҙ",
+    "Privacy Policy": "Хосуси сәйәсәт",
+    "Terms & Conditions": "Шарттар һәм шарттар"
   },
   "eu": {
     "Next Prayer": "Hurrengo otoitza",
@@ -3365,7 +3501,15 @@
     "All Deen Islam services": "Deen Islam zerbitzu guztiak",
     "View All Prayer Times": "Ikusi otoitz ordu guztiak",
     "Starts in": "urtean hasten da",
-    "Daily Prayer": "Eguneroko gurtza"
+    "Daily Prayer": "Eguneroko gurtza",
+    "About Us": "Guri buruz",
+    "Features": "Aplikazioaren ezaugarriak",
+    "Scholars": "Islamiar jakintsuak",
+    "Blogs": "Blogak",
+    "Help Center": "Laguntza Zentroa",
+    "Contact": "Jarri gurekin harremanetan",
+    "Privacy Policy": "Pribatutasun-politika",
+    "Terms & Conditions": "Baldintzak"
   },
   "btx": {
     "Next Prayer": "Pertoton selanjutna .",
@@ -3552,7 +3696,15 @@
     "All Deen Islam services": "Kerina jasa Deen Islam .",
     "View All Prayer Times": "Nehen Kerina Waktu Pertoton .",
     "Starts in": "Mulai i bas tahun 2019.",
-    "Daily Prayer": "Ibadah tep-tep wari ."
+    "Daily Prayer": "Ibadah tep-tep wari .",
+    "About Us": "Tentang Kami",
+    "Features": "Fitur-fitur aplikasi .",
+    "Scholars": "Ulama-ulama Islam .",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi kami",
+    "Privacy Policy": "Kebijaken Privasi",
+    "Terms & Conditions": "Syarat ras Ketentuen"
   },
   "bts": {
     "Next Prayer": "Tonggo na mangihut",
@@ -3739,7 +3891,15 @@
     "All Deen Islam services": "Haganup kebaktian Deen Islam",
     "View All Prayer Times": "Tonggor ma ganup panorang martonggo",
     "Starts in": "Ipungkah bani",
-    "Daily Prayer": "Ibadah Ganup Ari"
+    "Daily Prayer": "Ibadah Ganup Ari",
+    "About Us": "Pasal Hanami",
+    "Features": "Fitur aplikasi",
+    "Scholars": "Sarjana Islam",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi Hanami",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms & Conditions": "Syarat pakon Ketentuan"
   },
   "bbc": {
     "Next Prayer": "Tangiang na mangihut .",
@@ -3926,7 +4086,15 @@
     "All Deen Islam services": "Semua jasa Deen Islam .",
     "View All Prayer Times": "Lihat Sude Tingki Tangiang .",
     "Starts in": "Mulai taon 2019 .",
-    "Daily Prayer": "Ibadah siganup ari ."
+    "Daily Prayer": "Ibadah siganup ari .",
+    "About Us": "Taringot Hami .",
+    "Features": "Fitur ni aplikasi",
+    "Scholars": "Ulama Islam .",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi ma Hami .",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms & Conditions": "Syarat dohot Ketentuan ."
   },
   "be": {
     "Next Prayer": "Наступная малітва",
@@ -4113,7 +4281,15 @@
     "All Deen Islam services": "Усе паслугі Deen Islam",
     "View All Prayer Times": "Праглядзець усе часы малітвы",
     "Starts in": "Пачынаецца ў",
-    "Daily Prayer": "Штодзённае набажэнства"
+    "Daily Prayer": "Штодзённае набажэнства",
+    "About Us": "Пра нас",
+    "Features": "Функцыі прыкладання",
+    "Scholars": "ісламскія навукоўцы",
+    "Blogs": "Блогі",
+    "Help Center": "Даведачны цэнтр",
+    "Contact": "Звяжыцеся з намі",
+    "Privacy Policy": "Палітыка прыватнасці",
+    "Terms & Conditions": "Правілы і ўмовы"
   },
   "bem": {
     "Next Prayer": "Ipepo lyakonkapo",
@@ -4300,7 +4476,15 @@
     "All Deen Islam services": "Imilimo yonse iya baIslam ba Deen",
     "View All Prayer Times": "Moneni Inshita shonse isha mapepo",
     "Starts in": "Ukutendeka mu",
-    "Daily Prayer": "Ukupepa kwa Cila Bushiku"
+    "Daily Prayer": "Ukupepa kwa Cila Bushiku",
+    "About Us": "Pa lwa ifwe",
+    "Features": "Imilimo ya cibombelo",
+    "Scholars": "Abasambilila ifya ciIslam",
+    "Blogs": "Amabuula",
+    "Help Center": "Icifulo ca kwafwilisha",
+    "Contact": "Tulanshanyeni",
+    "Privacy Policy": "Ifunde lya Nkama",
+    "Terms & Conditions": "Amafunde ne Fikomo"
   },
   "bn": {
     "Next Prayer": "পরবর্তী প্রার্থনা",
@@ -4489,7 +4673,15 @@
     "Daily Worship": "প্রতিদিনের পূজা",
     "All Deen Islam services": "সকল দ্বীন ইসলাম সেবা",
     "View All Prayer Times": "সমস্ত প্রার্থনার সময় দেখুন",
-    "Starts in": "শুরু হয়"
+    "Starts in": "শুরু হয়",
+    "About Us": "আমাদের সম্পর্কে",
+    "Features": "ফিচারসমূহ",
+    "Scholars": "ইসলামিক আলেমগণ",
+    "Blogs": "ব্লগ",
+    "Help Center": "সহায়তা কেন্দ্র",
+    "Contact": "যোগাযোগ",
+    "Privacy Policy": "গোপনীয়তা নীতি",
+    "Terms & Conditions": "শর্তাবলী"
   },
   "bew": {
     "Next Prayer": "Doa selanjutnye",
@@ -4676,7 +4868,15 @@
     "All Deen Islam services": "Semua layanan Deen Islam",
     "View All Prayer Times": "Liat Semua Waktu Sholat",
     "Starts in": "Mulai di",
-    "Daily Prayer": "Ibadah Sehari-hari"
+    "Daily Prayer": "Ibadah Sehari-hari",
+    "About Us": "Tentang kite",
+    "Features": "Fitur aplikasi",
+    "Scholars": "Ulama Islam",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungin kite",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms & Conditions": "Syarat dan Ketentuan"
   },
   "bho": {
     "Next Prayer": "अगिला प्रार्थना बा",
@@ -4863,7 +5063,15 @@
     "All Deen Islam services": "All Deen Islam services",
     "View All Prayer Times": "सब प्रार्थना के समय देखल जाव",
     "Starts in": "में शुरू हो जाला",
-    "Daily Prayer": "रोजाना के पूजा होला"
+    "Daily Prayer": "रोजाना के पूजा होला",
+    "About Us": "हमनी के बारे में",
+    "Features": "ऐप के फीचर बा",
+    "Scholars": "इस्लामी विद्वान लोग के बा",
+    "Blogs": "ब्लॉग के बारे में बतावल गइल बा",
+    "Help Center": "सहायता केंद्र के बा",
+    "Contact": "हमनी से संपर्क करीं",
+    "Privacy Policy": "गोपनीयता नीति के बारे में बतावल गइल बा",
+    "Terms & Conditions": "नियम आ शर्तन के बारे में बतावल गइल बा"
   },
   "bik": {
     "Next Prayer": "Sunod na Pamibi",
@@ -5050,7 +5258,15 @@
     "All Deen Islam services": "Gabos na serbisyo kan Deen Islam",
     "View All Prayer Times": "Hilingon an Gabos na Oras nin Pamibi",
     "Starts in": "Nagpopoon sa",
-    "Daily Prayer": "Aroaldaw na Pagsamba"
+    "Daily Prayer": "Aroaldaw na Pagsamba",
+    "About Us": "Manungod sa Samuya",
+    "Features": "Mga tampok kan app",
+    "Scholars": "Mga iskolar sa Islam",
+    "Blogs": "Mga Blog",
+    "Help Center": "Sentro nin Tabang",
+    "Contact": "Kontakon Kami",
+    "Privacy Policy": "Patakaran sa Pribasiya",
+    "Terms & Conditions": "Mga Termino asin Kondisyon"
   },
   "bs": {
     "Next Prayer": "Sljedeća molitva",
@@ -5237,7 +5453,15 @@
     "All Deen Islam services": "Sve usluge Deen Islama",
     "View All Prayer Times": "Pogledajte sva vremena molitve",
     "Starts in": "Počinje u",
-    "Daily Prayer": "Daily Worship"
+    "Daily Prayer": "Daily Worship",
+    "About Us": "O nama",
+    "Features": "Funkcije aplikacije",
+    "Scholars": "islamski učenjaci",
+    "Blogs": "Blogovi",
+    "Help Center": "Centar za pomoć",
+    "Contact": "Kontaktirajte nas",
+    "Privacy Policy": "Politika privatnosti",
+    "Terms & Conditions": "Odredbe i uslovi"
   },
   "br": {
     "Next Prayer": "Pedenn da heul",
@@ -5424,7 +5648,15 @@
     "All Deen Islam services": "An holl servijoù Deen Islam",
     "View All Prayer Times": "Gwelet an holl amzerioù pediñ",
     "Starts in": "Kregiñ a ra e",
-    "Daily Prayer": "Azeulerezh pemdeziek"
+    "Daily Prayer": "Azeulerezh pemdeziek",
+    "About Us": "Diwar-benn ac'hanomp",
+    "Features": "Perzhioù an arload",
+    "Scholars": "Skolaerien islamek",
+    "Blogs": "Blogoù",
+    "Help Center": "Kreizenn skoazell",
+    "Contact": "Kit e darempred ganeomp",
+    "Privacy Policy": "Politikerezh prevezded",
+    "Terms & Conditions": "Termenoù ha gwirioù"
   },
   "bg": {
     "Next Prayer": "Следваща молитва",
@@ -5611,7 +5843,15 @@
     "All Deen Islam services": "Всички услуги на Deen Islam",
     "View All Prayer Times": "Вижте всички времена за молитва",
     "Starts in": "Започва в",
-    "Daily Prayer": "Ежедневно богослужение"
+    "Daily Prayer": "Ежедневно богослужение",
+    "About Us": "За нас",
+    "Features": "Функции на приложението",
+    "Scholars": "ислямски учени",
+    "Blogs": "Блогове",
+    "Help Center": "Помощен център",
+    "Contact": "Свържете се с нас",
+    "Privacy Policy": "Политика за поверителност",
+    "Terms & Conditions": "Правила и условия"
   },
   "bua": {
     "Next Prayer": "Удаадахи зальбарал",
@@ -5798,7 +6038,15 @@
     "All Deen Islam services": "Бүхы Дин Исламай албанууд",
     "View All Prayer Times": "Бүхы мүргэлэй сагуудые хараха",
     "Starts in": "ондо эхилнэ",
-    "Daily Prayer": "Үдэр бүриин мүргэл"
+    "Daily Prayer": "Үдэр бүриин мүргэл",
+    "About Us": "Манай тухай",
+    "Features": "Аппын онсо шэнжэнүүд",
+    "Scholars": "Исламай эрдэмтэд",
+    "Blogs": "Блогууд",
+    "Help Center": "Тусламжын түб",
+    "Contact": "Маанадтай холбоо баригты",
+    "Privacy Policy": "Хубиин бодолгын бодолгын",
+    "Terms & Conditions": "Нюур ба дүримүүд"
   },
   "yue": {
     "Next Prayer": "下一個祈禱",
@@ -5985,7 +6233,15 @@
     "All Deen Islam services": "所有迪恩伊斯蘭教服務",
     "View All Prayer Times": "睇返所有祈禱時間",
     "Starts in": "由入面開始",
-    "Daily Prayer": "每日敬拜"
+    "Daily Prayer": "每日敬拜",
+    "About Us": "關於我哋",
+    "Features": "應用程式功能",
+    "Scholars": "伊斯蘭學者",
+    "Blogs": "博客",
+    "Help Center": "用戶支援中心",
+    "Contact": "聯絡我哋",
+    "Privacy Policy": "私隱政策",
+    "Terms & Conditions": "條款同細則"
   },
   "ca": {
     "Next Prayer": "Següent pregària",
@@ -6172,7 +6428,15 @@
     "All Deen Islam services": "Tots els serveis de Deen Islam",
     "View All Prayer Times": "Veure tots els horaris de pregària",
     "Starts in": "Comença en",
-    "Daily Prayer": "Culte diari"
+    "Daily Prayer": "Culte diari",
+    "About Us": "Sobre Nosaltres",
+    "Features": "Característiques de l'aplicació",
+    "Scholars": "Estudiosos islàmics",
+    "Blogs": "Blocs",
+    "Help Center": "Centre d'ajuda",
+    "Contact": "Contacta amb nosaltres",
+    "Privacy Policy": "Política de privadesa",
+    "Terms & Conditions": "Termes i condicions"
   },
   "ceb": {
     "Next Prayer": "Sunod nga Pag-ampo",
@@ -6359,7 +6623,15 @@
     "All Deen Islam services": "Tanan nga serbisyo sa Deen Islam",
     "View All Prayer Times": "Tan-awa ang Tanang Oras sa Pag-ampo",
     "Starts in": "Nagsugod sa",
-    "Daily Prayer": "Adlaw-adlaw nga Pagsimba"
+    "Daily Prayer": "Adlaw-adlaw nga Pagsimba",
+    "About Us": "Mahitungod Kanato",
+    "Features": "Mga bahin sa app",
+    "Scholars": "Mga iskolar sa Islam",
+    "Blogs": "Mga Blog",
+    "Help Center": "Sentro sa Tabang",
+    "Contact": "Kontaka Kami",
+    "Privacy Policy": "Patakaran sa Pagkapribado",
+    "Terms & Conditions": "Mga Termino ug Kondisyon"
   },
   "ny": {
     "Next Prayer": "Pemphero Lotsatira",
@@ -6546,7 +6818,15 @@
     "All Deen Islam services": "Ntchito zonse za Deen Islam",
     "View All Prayer Times": "Onani Nthawi Zonse Zopemphera",
     "Starts in": "Zimayambira mkati",
-    "Daily Prayer": "Kulambira kwa Tsiku Lililonse"
+    "Daily Prayer": "Kulambira kwa Tsiku Lililonse",
+    "About Us": "Za Ife",
+    "Features": "Zomwe pulogalamuyi imachita",
+    "Scholars": "Akatswiri achisilamu",
+    "Blogs": "Mabulogu",
+    "Help Center": "Malo Othandizira",
+    "Contact": "Lumikizanani Nafe",
+    "Privacy Policy": "Mfundo Zazinsinsi",
+    "Terms & Conditions": "Migwirizano ndi Zokwaniritsa"
   },
   "zh": {
     "Next Prayer": "下一次祷告",
@@ -6733,7 +7013,15 @@
     "All Deen Islam services": "所有 Deen Islam 服务",
     "View All Prayer Times": "查看所有祈祷时间",
     "Starts in": "开始于",
-    "Daily Prayer": "每日崇拜"
+    "Daily Prayer": "每日崇拜",
+    "About Us": "关于我们",
+    "Features": "应用程序功能",
+    "Scholars": "伊斯兰学者",
+    "Blogs": "博客",
+    "Help Center": "帮助中心",
+    "Contact": "联系我们",
+    "Privacy Policy": "隐私政策",
+    "Terms & Conditions": "条款和条件"
   },
   "zh-CN": {
     "Next Prayer": "下一次祷告",
@@ -6920,7 +7208,15 @@
     "All Deen Islam services": "所有 Deen Islam 服务",
     "View All Prayer Times": "查看所有祈祷时间",
     "Starts in": "开始于",
-    "Daily Prayer": "每日崇拜"
+    "Daily Prayer": "每日崇拜",
+    "About Us": "关于我们",
+    "Features": "应用程序功能",
+    "Scholars": "伊斯兰学者",
+    "Blogs": "博客",
+    "Help Center": "帮助中心",
+    "Contact": "联系我们",
+    "Privacy Policy": "隐私政策",
+    "Terms & Conditions": "条款和条件"
   },
   "zh-TW": {
     "Next Prayer": "下一次禱告",
@@ -7107,7 +7403,15 @@
     "All Deen Islam services": "所有 Deen Islam 服務",
     "View All Prayer Times": "看所有祈禱時間",
     "Starts in": "開始於",
-    "Daily Prayer": "每日崇拜"
+    "Daily Prayer": "每日崇拜",
+    "About Us": "關於我們",
+    "Features": "應用程式功能",
+    "Scholars": "伊斯蘭學者",
+    "Blogs": "部落格",
+    "Help Center": "幫助中心",
+    "Contact": "聯絡我們",
+    "Privacy Policy": "隱私權政策",
+    "Terms & Conditions": "條款與條件"
   },
   "cv": {
     "Next Prayer": "Тепӗр кӗлӗ",
@@ -7294,7 +7598,15 @@
     "All Deen Islam services": "Пур Дин Ислам службисем",
     "View All Prayer Times": "Пур кӗлӗ вӑхӑтне те пӑхӑр",
     "Starts in": "2019 ҫулта пуҫланать",
-    "Daily Prayer": "Кулленхи пуҫҫапасси"
+    "Daily Prayer": "Кулленхи пуҫҫапасси",
+    "About Us": "Пирӗн ҫинчен",
+    "Features": "Приложени функцийӗсем",
+    "Scholars": "Ислам ӑсчахӗсем",
+    "Blogs": "Блогсем",
+    "Help Center": "Пулӑшу центрӗ",
+    "Contact": "Пирӗнпе ҫыхӑнӑр",
+    "Privacy Policy": "Конфиденциаллӑх политики",
+    "Terms & Conditions": "Условисем"
   },
   "co": {
     "Next Prayer": "Prossima Preghiera",
@@ -7481,7 +7793,15 @@
     "All Deen Islam services": "Tutti i servizii di Deen Islam",
     "View All Prayer Times": "Vede tutti i tempi di preghiera",
     "Starts in": "Accumincia in",
-    "Daily Prayer": "Adorazione di ogni ghjornu"
+    "Daily Prayer": "Adorazione di ogni ghjornu",
+    "About Us": "Circa noi",
+    "Features": "Funzioni di l'app",
+    "Scholars": "studiosi islamici",
+    "Blogs": "Blogs",
+    "Help Center": "Centru d'aiutu",
+    "Contact": "Cuntattateci",
+    "Privacy Policy": "Pulitica di privacy",
+    "Terms & Conditions": "Termini è Cundizioni"
   },
   "crh": {
     "Next Prayer": "Невбеттеки дуа .",
@@ -7668,7 +7988,15 @@
     "All Deen Islam services": "Бутюн Дин Ислям хызметлери .",
     "View All Prayer Times": "Бутюн дуа вакъытларыны корьмек .",
     "Starts in": "2014 сенеси башлай.",
-    "Daily Prayer": "Эр куньки ибадет ."
+    "Daily Prayer": "Эр куньки ибадет .",
+    "About Us": "Биз акъкъымызда .",
+    "Features": "Къулланманынъ хусусиетлери .",
+    "Scholars": "Ислям алимлери .",
+    "Blogs": "Блоглар",
+    "Help Center": "Ярдым меркези",
+    "Contact": "Бизнен багъланынъыз .",
+    "Privacy Policy": "Гизлилик сиясет",
+    "Terms & Conditions": "Шартлар ве къаиделери"
   },
   "hr": {
     "Next Prayer": "Sljedeća molitva",
@@ -7855,7 +8183,15 @@
     "All Deen Islam services": "Sve usluge Deen Islama",
     "View All Prayer Times": "Pogledajte sva vremena molitve",
     "Starts in": "Počinje u",
-    "Daily Prayer": "Svakodnevno bogoslužje"
+    "Daily Prayer": "Svakodnevno bogoslužje",
+    "About Us": "O nama",
+    "Features": "Značajke aplikacije",
+    "Scholars": "islamski učenjaci",
+    "Blogs": "blogovi",
+    "Help Center": "Centar za pomoć",
+    "Contact": "Kontaktirajte nas",
+    "Privacy Policy": "Politika privatnosti",
+    "Terms & Conditions": "Odredbe i uvjeti"
   },
   "cs": {
     "Next Prayer": "Další modlitba",
@@ -8042,7 +8378,15 @@
     "All Deen Islam services": "Všechny služby Deen Islam",
     "View All Prayer Times": "Zobrazit všechny časy modliteb",
     "Starts in": "Začíná v",
-    "Daily Prayer": "Denní bohoslužba"
+    "Daily Prayer": "Denní bohoslužba",
+    "About Us": "O nás",
+    "Features": "Funkce aplikace",
+    "Scholars": "islámští učenci",
+    "Blogs": "Blogy",
+    "Help Center": "Centrum nápovědy",
+    "Contact": "Kontaktujte nás",
+    "Privacy Policy": "Zásady ochrany osobních údajů",
+    "Terms & Conditions": "Smluvní podmínky"
   },
   "da": {
     "Next Prayer": "Næste bøn",
@@ -8229,7 +8573,15 @@
     "All Deen Islam services": "Alle Deen Islam tjenester",
     "View All Prayer Times": "Se alle bedetider",
     "Starts in": "Starter i",
-    "Daily Prayer": "Daglig Gudstjeneste"
+    "Daily Prayer": "Daglig Gudstjeneste",
+    "About Us": "Om os",
+    "Features": "App funktioner",
+    "Scholars": "islamiske lærde",
+    "Blogs": "Blogs",
+    "Help Center": "Hjælpecenter",
+    "Contact": "Kontakt os",
+    "Privacy Policy": "Privatlivspolitik",
+    "Terms & Conditions": "Vilkår og betingelser"
   },
   "dv": {
     "Next Prayer": "ދެން އޮންނަ ދުޢާ",
@@ -8416,7 +8768,15 @@
     "All Deen Islam services": "ހުރިހާ ދީން އިސްލާމް ޚިދުމަތެއް",
     "View All Prayer Times": "ހުރިހާ ނަމާދު ވަގުތުތަކެއް ބަލާށެވެ",
     "Starts in": "ފެށެނީ އިން...",
-    "Daily Prayer": "ދުވަހުން ދުވަހަށް އަޅުކަންކުރުން"
+    "Daily Prayer": "ދުވަހުން ދުވަހަށް އަޅުކަންކުރުން",
+    "About Us": "އަޅުގަނޑުމެންނާ ބެހޭގޮތުން",
+    "Features": "އެޕްގެ ފީޗާސްތަކެވެ",
+    "Scholars": "އިސްލާމީ ޢިލްމުވެރިންނެވެ",
+    "Blogs": "ބްލޮގްސް",
+    "Help Center": "ހެލްޕް ސެންޓަރެވެ",
+    "Contact": "އަޅުގަނޑުމެންނާ ގުޅުން",
+    "Privacy Policy": "ޕްރައިވެސީ ޕޮލިސީ",
+    "Terms & Conditions": "ޝަރުތުތަކާއި ގަވާއިދުތައް"
   },
   "din": {
     "Next Prayer": "Lɔ̈ŋ dɛ̈t",
@@ -8603,7 +8963,15 @@
     "All Deen Islam services": "Käk Deen Islam ëbɛ̈n",
     "View All Prayer Times": "Tïŋ Thɛɛr ke Lɔ̈ŋ kedhiɛ",
     "Starts in": "Jɔɔk në",
-    "Daily Prayer": "Duɔ̈ɔ̈r de Akölriëëc"
+    "Daily Prayer": "Duɔ̈ɔ̈r de Akölriëëc",
+    "About Us": "Këde Wuɔɔk",
+    "Features": "Kä ye App nyuɔɔth",
+    "Scholars": "Kɔc kuen ke Islam",
+    "Blogs": "Blög",
+    "Help Center": "Tëde Kuɔɔny",
+    "Contact": "Cɔl ɣook",
+    "Privacy Policy": "Lööŋ ke Käke Raan",
+    "Terms & Conditions": "Lööŋ ku Käke Luɔɔi"
   },
   "doi": {
     "Next Prayer": "अगली दुआ",
@@ -8790,7 +9158,15 @@
     "All Deen Islam services": "सारे दीन इस्लाम सेवाएं",
     "View All Prayer Times": "सारे प्रार्थना दे समय दिक्खो",
     "Starts in": "में शुरू होंदा ऐ",
-    "Daily Prayer": "नित्य पूजा"
+    "Daily Prayer": "नित्य पूजा",
+    "About Us": "साडे बारे च",
+    "Features": "ऐप दे फीचर",
+    "Scholars": "इस्लामी विद्वान",
+    "Blogs": "ब्लॉग",
+    "Help Center": "मदद केंद्र",
+    "Contact": "साडे नाल संपर्क करो",
+    "Privacy Policy": "गोपनीयता नीति",
+    "Terms & Conditions": "नियम ते शर्तें"
   },
   "dov": {
     "Next Prayer": "Mupailo Uutobela",
@@ -8977,7 +9353,15 @@
     "All Deen Islam services": "milimu yoonse ya Deen Islam",
     "View All Prayer Times": "Langa Ziindi Zyoonse Zyakukomba",
     "Starts in": "Italika mu",
-    "Daily Prayer": "Kukomba kwabuzuba abuzuba"
+    "Daily Prayer": "Kukomba kwabuzuba abuzuba",
+    "About Us": "Aatala andiswe",
+    "Features": "Zibeela zyaapp",
+    "Scholars": "Basyaabusongo bachi Islamu",
+    "Blogs": "Ma blogu",
+    "Help Center": "Busena bwalugwasyo",
+    "Contact": "Kotujata",
+    "Privacy Policy": "Nzila zyakukwabilila makani aabantu",
+    "Terms & Conditions": "Milawu aZyeelelo"
   },
   "nl": {
     "Next Prayer": "Volgende gebed",
@@ -9164,7 +9548,15 @@
     "All Deen Islam services": "Alle Deen Islam-diensten",
     "View All Prayer Times": "Bekijk alle gebedstijden",
     "Starts in": "Begint binnen",
-    "Daily Prayer": "Dagelijkse aanbidding"
+    "Daily Prayer": "Dagelijkse aanbidding",
+    "About Us": "Over ons",
+    "Features": "App-functies",
+    "Scholars": "Islamitische geleerden",
+    "Blogs": "Blogs",
+    "Help Center": "Helpcentrum",
+    "Contact": "Neem contact met ons op",
+    "Privacy Policy": "Privacybeleid",
+    "Terms & Conditions": "Algemene voorwaarden"
   },
   "dz": {
     "Next Prayer": "སྨོན་ལམ་རྗེས་མ།",
@@ -9351,7 +9743,15 @@
     "All Deen Islam services": "ཌིན་ཨིསི་ལམ་གྱི་ཞབས་ཏོག་ཆ་མཉམ།",
     "View All Prayer Times": "སྨོན་ལམ་དུས་ཚོད་ཆ་མཉམ་བལྟ།",
     "Starts in": "2016 ལོར་འགོ་བཙུགས།",
-    "Daily Prayer": "ཉིན་བསྟར་ཕྱག་འཚལ།"
+    "Daily Prayer": "ཉིན་བསྟར་ཕྱག་འཚལ།",
+    "About Us": "ང་བཅས་ཀྱི་སྐོར།",
+    "Features": "མཉེན་ཆས་ཀྱི་ཁྱད་ཆོས།",
+    "Scholars": "ཁ་ཆེའི་མཁས་པ།",
+    "Blogs": "དྲ་ངོས།",
+    "Help Center": "གྲོགས་རམ་ལྟེ་བ།",
+    "Contact": "འབྲེལ་བ་འཐབ།",
+    "Privacy Policy": "སྒེར་དོན་སྲིད་བྱུས།",
+    "Terms & Conditions": "ཆ་རྐྱེན་དང་ཆ་རྐྱེན།"
   },
   "eo": {
     "Next Prayer": "Sekva Preĝo",
@@ -9538,7 +9938,15 @@
     "All Deen Islam services": "Ĉiuj Deen Islam-servoj",
     "View All Prayer Times": "Rigardu Ĉiujn Preĝajn Tempojn",
     "Starts in": "Komencas en",
-    "Daily Prayer": "Ĉiutaga Adoro"
+    "Daily Prayer": "Ĉiutaga Adoro",
+    "About Us": "Pri Ni",
+    "Features": "Funkcioj de la aplikaĵo",
+    "Scholars": "Islamaj akademiuloj",
+    "Blogs": "Blogoj",
+    "Help Center": "Helpcentro",
+    "Contact": "Kontaktu Nin",
+    "Privacy Policy": "Privateca Politiko",
+    "Terms & Conditions": "Kondiĉoj kaj Kondiĉoj"
   },
   "et": {
     "Next Prayer": "Järgmine palve",
@@ -9725,7 +10133,15 @@
     "All Deen Islam services": "Kõik Deen Islami teenused",
     "View All Prayer Times": "Vaadake kõiki palveaegu",
     "Starts in": "Algab sisse",
-    "Daily Prayer": "Igapäevane jumalateenistus"
+    "Daily Prayer": "Igapäevane jumalateenistus",
+    "About Us": "Meie kohta",
+    "Features": "Rakenduse funktsioonid",
+    "Scholars": "Islami õpetlased",
+    "Blogs": "Blogid",
+    "Help Center": "Abikeskus",
+    "Contact": "Võtke meiega ühendust",
+    "Privacy Policy": "Privaatsuspoliitika",
+    "Terms & Conditions": "Tingimused"
   },
   "ee": {
     "Next Prayer": "Gbedodoɖa si kplɔe ɖo",
@@ -9912,7 +10328,15 @@
     "All Deen Islam services": "Deen Islam ƒe subɔsubɔdɔwo katã",
     "View All Prayer Times": "Kpɔ Gbedodoɖa Ɣeyiɣiwo Katã",
     "Starts in": "Edzea egɔme tso",
-    "Daily Prayer": "Gbesiagbe Tadedeagu"
+    "Daily Prayer": "Gbesiagbe Tadedeagu",
+    "About Us": "Mía Ŋu Nya",
+    "Features": "App ƒe nɔnɔmewo",
+    "Scholars": "Islamtɔwo ƒe agbalẽnyalagãwo",
+    "Blogs": "Blogwo ƒe nyatakakawo",
+    "Help Center": "Kpekpeɖeŋunaƒe",
+    "Contact": "Te Ðe Mía Ŋu",
+    "Privacy Policy": "Ameŋunyatakakawo Ŋuti Ðoɖo",
+    "Terms & Conditions": "Ðoɖowo Kple Nɔnɔmewo"
   },
   "fj": {
     "Next Prayer": "Masu ka tarava",
@@ -10099,7 +10523,15 @@
     "All Deen Islam services": "Veiqaravi kece ni Isilamu ni Deen",
     "View All Prayer Times": "Raica na Gauna ni Masu kece",
     "Starts in": "Tekivu ena 2018.",
-    "Daily Prayer": "Sokalou ena Veisiga"
+    "Daily Prayer": "Sokalou ena Veisiga",
+    "About Us": "Me baleti keda",
+    "Features": "Cakacaka ni ivolakerekere",
+    "Scholars": "Na vuku vaka-Isireli",
+    "Blogs": "Blog",
+    "Help Center": "Valenivolavola ni Veivuke",
+    "Contact": "Veitaratara kei keda",
+    "Privacy Policy": "iTuvatuva ni itukutuku",
+    "Terms & Conditions": "Na ivakarau kei na ituvatuva"
   },
   "tl": {
     "Next Prayer": "Susunod na Panalangin",
@@ -10286,7 +10718,15 @@
     "All Deen Islam services": "Lahat ng serbisyo ng Deen Islam",
     "View All Prayer Times": "Tingnan ang Lahat ng Oras ng Panalangin",
     "Starts in": "Magsisimula sa",
-    "Daily Prayer": "Araw-araw na Pagsamba"
+    "Daily Prayer": "Araw-araw na Pagsamba",
+    "About Us": "Tungkol sa Amin",
+    "Features": "Mga tampok ng app",
+    "Scholars": "mga iskolar ng Islam",
+    "Blogs": "Mga Blog",
+    "Help Center": "Sentro ng Tulong",
+    "Contact": "Makipag-ugnayan sa Amin",
+    "Privacy Policy": "Patakaran sa Privacy",
+    "Terms & Conditions": "Mga Tuntunin at Kundisyon"
   },
   "fi": {
     "Next Prayer": "Seuraava rukous",
@@ -10473,7 +10913,15 @@
     "All Deen Islam services": "Kaikki Deen Islam -palvelut",
     "View All Prayer Times": "Näytä kaikki rukousajat",
     "Starts in": "Alkaa sisään",
-    "Daily Prayer": "Päivittäinen jumalanpalvelus"
+    "Daily Prayer": "Päivittäinen jumalanpalvelus",
+    "About Us": "Tietoja meistä",
+    "Features": "Sovelluksen ominaisuudet",
+    "Scholars": "islamilaiset tutkijat",
+    "Blogs": "Blogit",
+    "Help Center": "Ohjekeskus",
+    "Contact": "Ota yhteyttä",
+    "Privacy Policy": "Tietosuojakäytäntö",
+    "Terms & Conditions": "Ehdot"
   },
   "fr": {
     "Next Prayer": "Prière suivante",
@@ -10660,7 +11108,15 @@
     "All Deen Islam services": "Tous les services Deen Islam",
     "View All Prayer Times": "Voir toutes les heures de prière",
     "Starts in": "Commence dans",
-    "Daily Prayer": "Culte quotidien"
+    "Daily Prayer": "Culte quotidien",
+    "About Us": "À propos de nous",
+    "Features": "Fonctionnalités de l'application",
+    "Scholars": "érudits islamiques",
+    "Blogs": "Blogues",
+    "Help Center": "Centre d'aide",
+    "Contact": "Contactez-nous",
+    "Privacy Policy": "Politique de confidentialité",
+    "Terms & Conditions": "Conditions générales"
   },
   "fr-CA": {
     "Next Prayer": "Prière suivante",
@@ -10847,7 +11303,15 @@
     "All Deen Islam services": "Tous les services Deen Islam",
     "View All Prayer Times": "Voir toutes les heures de prière",
     "Starts in": "Commence dans",
-    "Daily Prayer": "Culte quotidien"
+    "Daily Prayer": "Culte quotidien",
+    "About Us": "À propos de nous",
+    "Features": "Fonctionnalités de l'application",
+    "Scholars": "érudits islamiques",
+    "Blogs": "Blogues",
+    "Help Center": "Centre d'aide",
+    "Contact": "Contactez-nous",
+    "Privacy Policy": "Politique de confidentialité",
+    "Terms & Conditions": "Conditions générales"
   },
   "fy": {
     "Next Prayer": "Folgjende gebed",
@@ -11034,7 +11498,15 @@
     "All Deen Islam services": "Alle Deen Islam tsjinsten",
     "View All Prayer Times": "Besjoch alle gebedstiden",
     "Starts in": "Begjint yn",
-    "Daily Prayer": "Deistich oanbidding"
+    "Daily Prayer": "Deistich oanbidding",
+    "About Us": "Oer Us",
+    "Features": "App funksjes",
+    "Scholars": "Islamityske gelearden",
+    "Blogs": "Blogs",
+    "Help Center": "Help Sintrum",
+    "Contact": "Nim kontakt mei ús op",
+    "Privacy Policy": "Privacybelied",
+    "Terms & Conditions": "Betingsten en Kondysjes"
   },
   "ff": {
     "Next Prayer": "Duwaawu garoowo",
@@ -11221,7 +11693,15 @@
     "All Deen Islam services": "Denndaangal golle Deen Lislaam",
     "View All Prayer Times": "Yiylo Wakkatiiji Du'aawu fuu",
     "Starts in": "Fuɗɗotoo ko e...",
-    "Daily Prayer": "Dewal ñalnde kala"
+    "Daily Prayer": "Dewal ñalnde kala",
+    "About Us": "Ko fayti e Men",
+    "Features": "Feere app",
+    "Scholars": "Annduɓe Lislaam",
+    "Blogs": "Bloguuji",
+    "Help Center": "Nokku ballal",
+    "Contact": "Jokkondir e amen",
+    "Privacy Policy": "Politik sirlu",
+    "Terms & Conditions": "Sarɗiiji e sarɗiiji"
   },
   "gaa": {
     "Next Prayer": "Sɔlemɔ ni nyiɛ sɛɛ",
@@ -11408,7 +11888,15 @@
     "All Deen Islam services": "Deen Islam nitsumɔi fɛɛ",
     "View All Prayer Times": "Kwɛmɔ Sɔlemɔ Bei Fɛɛ",
     "Starts in": "Jeɔ shishi yɛ",
-    "Daily Prayer": "Daa Gbi Jamɔ"
+    "Daily Prayer": "Daa Gbi Jamɔ",
+    "About Us": "Wɔhe Saji",
+    "Features": "App lɛ mli nibii",
+    "Scholars": "Islam woloŋlelɔi",
+    "Blogs": "Blɔgi",
+    "Help Center": "Yelikɛbuamɔ He",
+    "Contact": "Na Wɔ",
+    "Privacy Policy": "Teemɔŋ Saji Ahe Mlai",
+    "Terms & Conditions": "Mlai kɛ Shihilɛi"
   },
   "gl": {
     "Next Prayer": "Próxima oración",
@@ -11595,7 +12083,15 @@
     "All Deen Islam services": "Todos os servizos de Deen Islam",
     "View All Prayer Times": "Ver todos os tempos de oración",
     "Starts in": "Comeza en",
-    "Daily Prayer": "Adoración Diaria"
+    "Daily Prayer": "Adoración Diaria",
+    "About Us": "Sobre Nós",
+    "Features": "Funcións da aplicación",
+    "Scholars": "Eruditos islámicos",
+    "Blogs": "Blogs",
+    "Help Center": "Centro de axuda",
+    "Contact": "Contacta connosco",
+    "Privacy Policy": "Política de privacidade",
+    "Terms & Conditions": "Termos e condicións"
   },
   "ka": {
     "Next Prayer": "შემდეგი ლოცვა",
@@ -11782,7 +12278,15 @@
     "All Deen Islam services": "ყველა Deen Islam მომსახურება",
     "View All Prayer Times": "იხილეთ ყველა ლოცვის დრო",
     "Starts in": "იწყება",
-    "Daily Prayer": "ყოველდღიური ღვთისმსახურება"
+    "Daily Prayer": "ყოველდღიური ღვთისმსახურება",
+    "About Us": "ჩვენს შესახებ",
+    "Features": "აპლიკაციის მახასიათებლები",
+    "Scholars": "ისლამის მეცნიერები",
+    "Blogs": "ბლოგები",
+    "Help Center": "დახმარების ცენტრი",
+    "Contact": "დაგვიკავშირდით",
+    "Privacy Policy": "კონფიდენციალურობის პოლიტიკა",
+    "Terms & Conditions": "წესები და პირობები"
   },
   "de": {
     "Next Prayer": "Nächstes Gebet",
@@ -11969,7 +12473,15 @@
     "All Deen Islam services": "Alle Dienste des Deen Islam",
     "View All Prayer Times": "Alle Gebetszeiten anzeigen",
     "Starts in": "Beginnt in",
-    "Daily Prayer": "Täglicher Gottesdienst"
+    "Daily Prayer": "Täglicher Gottesdienst",
+    "About Us": "Über uns",
+    "Features": "App-Funktionen",
+    "Scholars": "Islamische Gelehrte",
+    "Blogs": "Blogs",
+    "Help Center": "Hilfecenter",
+    "Contact": "Kontaktieren Sie uns",
+    "Privacy Policy": "Datenschutzrichtlinie",
+    "Terms & Conditions": "Allgemeine Geschäftsbedingungen"
   },
   "el": {
     "Next Prayer": "Επόμενη Προσευχή",
@@ -12156,7 +12668,15 @@
     "All Deen Islam services": "Όλες οι υπηρεσίες Deen Islam",
     "View All Prayer Times": "Δείτε όλους τους χρόνους προσευχής",
     "Starts in": "Ξεκινά μέσα",
-    "Daily Prayer": "Καθημερινή Λατρεία"
+    "Daily Prayer": "Καθημερινή Λατρεία",
+    "About Us": "Σχετικά με εμάς",
+    "Features": "Λειτουργίες εφαρμογής",
+    "Scholars": "Ισλαμιστές λόγιοι",
+    "Blogs": "Blogs",
+    "Help Center": "Κέντρο βοήθειας",
+    "Contact": "Επικοινωνήστε μαζί μας",
+    "Privacy Policy": "Πολιτική Απορρήτου",
+    "Terms & Conditions": "Όροι και Προϋποθέσεις"
   },
   "gn": {
     "Next Prayer": "Ñembo’e oúva",
@@ -12343,7 +12863,15 @@
     "All Deen Islam services": "Opaite Deen Islam servicio-kuéra",
     "View All Prayer Times": "Ehecha Opaite Ñembo’e Aravo",
     "Starts in": "Oñepyrũ oike",
-    "Daily Prayer": "Ñamombaʼeguasu Ára ha Ára"
+    "Daily Prayer": "Ñamombaʼeguasu Ára ha Ára",
+    "About Us": "Ore rehegua",
+    "Features": "Umi mba’ekuaarã app rehegua",
+    "Scholars": "Umi karai arandu islámico rehegua",
+    "Blogs": "Blogs rehegua",
+    "Help Center": "Centro de Ayuda rehegua",
+    "Contact": "Eñe'ẽ orendive",
+    "Privacy Policy": "Polítika Privasida rehegua",
+    "Terms & Conditions": "Ñe’ẽme’ẽ página web jeporu rehegua"
   },
   "gu": {
     "Next Prayer": "આગામી પ્રાર્થના",
@@ -12530,7 +13058,15 @@
     "All Deen Islam services": "તમામ દીન ઇસ્લામ સેવાઓ",
     "View All Prayer Times": "બધા પ્રાર્થના સમય જુઓ",
     "Starts in": "માં શરૂ થાય છે",
-    "Daily Prayer": "દૈનિક પૂજા"
+    "Daily Prayer": "દૈનિક પૂજા",
+    "About Us": "અમારા વિશે",
+    "Features": "એપ્લિકેશન સુવિધાઓ",
+    "Scholars": "ઇસ્લામિક વિદ્વાનો",
+    "Blogs": "બ્લોગ્સ",
+    "Help Center": "સહાય કેન્દ્ર",
+    "Contact": "અમારો સંપર્ક કરો",
+    "Privacy Policy": "ગોપનીયતા નીતિ",
+    "Terms & Conditions": "નિયમો અને શરતો"
   },
   "ht": {
     "Next Prayer": "Pwochen Priyè a",
@@ -12717,7 +13253,15 @@
     "All Deen Islam services": "Tout sèvis Deen Islam yo",
     "View All Prayer Times": "Gade tout tan lapriyè",
     "Starts in": "Kòmanse nan",
-    "Daily Prayer": "Adorasyon chak jou"
+    "Daily Prayer": "Adorasyon chak jou",
+    "About Us": "Sou nou",
+    "Features": "Karakteristik aplikasyon an",
+    "Scholars": "Entelektyèl Islamik yo",
+    "Blogs": "Blogs",
+    "Help Center": "Sant Èd",
+    "Contact": "Kontakte nou",
+    "Privacy Policy": "Règleman sou enfòmasyon prive",
+    "Terms & Conditions": "Tèm ak Kondisyon yo"
   },
   "cnh": {
     "Next Prayer": "A hnu thlacamnak",
@@ -12904,7 +13448,15 @@
     "All Deen Islam services": "Deen Islam riantuannak vialte",
     "View All Prayer Times": "Thlacamnak Caan Vialte Zoh",
     "Starts in": "2019 ah aa thawk",
-    "Daily Prayer": "Nifatin Pathian Biaknak"
+    "Daily Prayer": "Nifatin Pathian Biaknak",
+    "About Us": "Kan kong",
+    "Features": "App thilri hna",
+    "Scholars": "Islamic mifim hna",
+    "Blogs": "Blogs",
+    "Help Center": "Bawmhnak Zung",
+    "Contact": "Kanmah he pehtlaihnak tuah",
+    "Privacy Policy": "Pumpak konglam phunglam",
+    "Terms & Conditions": "Nawlbia le Riantuannak"
   },
   "ha": {
     "Next Prayer": "Addu'a ta Gaba",
@@ -13091,7 +13643,15 @@
     "All Deen Islam services": "Duk hidimomin addinin Musulunci",
     "View All Prayer Times": "Kalli Duk Lokacin Sallah",
     "Starts in": "Yana farawa a",
-    "Daily Prayer": "Ibada ta Kullum"
+    "Daily Prayer": "Ibada ta Kullum",
+    "About Us": "Game da Mu",
+    "Features": "Fasalolin app",
+    "Scholars": "Malaman Musulunci",
+    "Blogs": "Blogs",
+    "Help Center": "Cibiyar Taimako",
+    "Contact": "Tuntube Mu",
+    "Privacy Policy": "Manufar Keɓantawa",
+    "Terms & Conditions": "Sharuɗɗa da Sharuɗɗa"
   },
   "haw": {
     "Next Prayer": "Pule aʻe",
@@ -13278,7 +13838,15 @@
     "All Deen Islam services": "ʻO nā lawelawe Deen Islam āpau",
     "View All Prayer Times": "Nānā i nā manawa pule a pau",
     "Starts in": "Hoʻomaka i loko",
-    "Daily Prayer": "Hoomana i kela la i keia la"
+    "Daily Prayer": "Hoomana i kela la i keia la",
+    "About Us": "No makou",
+    "Features": "Nā hiʻohiʻona app",
+    "Scholars": "poe naauao Islam",
+    "Blogs": "Blogs",
+    "Help Center": "Kikowaena kokua",
+    "Contact": "Hoʻokaʻaʻike iā mākou",
+    "Privacy Policy": "Kulekele pilikino",
+    "Terms & Conditions": "Nā Kūlana a me nā Kūlana"
   },
   "iw": {
     "Next Prayer": "התפילה הבאה",
@@ -13465,7 +14033,15 @@
     "All Deen Islam services": "כל שירותי דין איסלאם",
     "View All Prayer Times": "צפה בכל זמני התפילה",
     "Starts in": "מתחיל פנימה",
-    "Daily Prayer": "פולחן יומי"
+    "Daily Prayer": "פולחן יומי",
+    "About Us": "אודותינו",
+    "Features": "תכונות האפליקציה",
+    "Scholars": "מלומדים איסלאמיים",
+    "Blogs": "בלוגים",
+    "Help Center": "מרכז העזרה",
+    "Contact": "צור קשר",
+    "Privacy Policy": "מדיניות פרטיות",
+    "Terms & Conditions": "תנאים והגבלות"
   },
   "he": {
     "Next Prayer": "התפילה הבאה",
@@ -13652,7 +14228,15 @@
     "All Deen Islam services": "כל שירותי דין איסלאם",
     "View All Prayer Times": "צפה בכל זמני התפילה",
     "Starts in": "מתחיל פנימה",
-    "Daily Prayer": "פולחן יומי"
+    "Daily Prayer": "פולחן יומי",
+    "About Us": "אודותינו",
+    "Features": "תכונות האפליקציה",
+    "Scholars": "מלומדים איסלאמיים",
+    "Blogs": "בלוגים",
+    "Help Center": "מרכז העזרה",
+    "Contact": "צור קשר",
+    "Privacy Policy": "מדיניות פרטיות",
+    "Terms & Conditions": "תנאים והגבלות"
   },
   "hil": {
     "Next Prayer": "Masunod nga Pangamuyo",
@@ -13839,7 +14423,15 @@
     "All Deen Islam services": "Ang tanan nga serbisyo sa Deen Islam",
     "View All Prayer Times": "Tan-awa ang Tanan nga Oras sang Pangamuyo",
     "Starts in": "Nagasugod sa",
-    "Daily Prayer": "Adlaw-adlaw nga Pagsimba"
+    "Daily Prayer": "Adlaw-adlaw nga Pagsimba",
+    "About Us": "Parte sa Amon",
+    "Features": "Mga bahin sang app",
+    "Scholars": "Mga iskolar sang Islam",
+    "Blogs": "Mga blog",
+    "Help Center": "Sentro sang Bulig",
+    "Contact": "Kontaka Kami",
+    "Privacy Policy": "Patakaran sa Pagkapribado",
+    "Terms & Conditions": "Mga Termino kag Kondisyon"
   },
   "hi": {
     "Next Prayer": "अगली प्रार्थना",
@@ -14026,7 +14618,15 @@
     "All Deen Islam services": "सभी दीन इस्लाम सेवाएं",
     "View All Prayer Times": "सभी प्रार्थना समय देखें",
     "Starts in": "में शुरू होता है",
-    "Daily Prayer": "दैनिक पूजा"
+    "Daily Prayer": "दैनिक पूजा",
+    "About Us": "हमारे बारे में",
+    "Features": "ऐप की विशेषताएं",
+    "Scholars": "इस्लामी विद्वान",
+    "Blogs": "ब्लॉग",
+    "Help Center": "सहायता केंद्र",
+    "Contact": "हमसे संपर्क करें",
+    "Privacy Policy": "गोपनीयता नीति",
+    "Terms & Conditions": "नियम एवं शर्तें"
   },
   "hmn": {
     "Next Prayer": "Kev Thov Vajtswv Tom Ntej",
@@ -14213,7 +14813,15 @@
     "All Deen Islam services": "Txhua qhov kev pabcuam Deen Islam",
     "View All Prayer Times": "Saib Txhua Lub Sijhawm Thov Vajtswv",
     "Starts in": "Pib hauv",
-    "Daily Prayer": "Kev pe hawm txhua hnub"
+    "Daily Prayer": "Kev pe hawm txhua hnub",
+    "About Us": "Txog Peb",
+    "Features": "App nta",
+    "Scholars": "Cov kws tshawb fawb Islamic",
+    "Blogs": "Blogs",
+    "Help Center": "Chaw Pabcuam",
+    "Contact": "Tiv tauj peb",
+    "Privacy Policy": "Txoj Cai Tswjfwm Ntiag Tug",
+    "Terms & Conditions": "Cov Cai thiab Cov Cai"
   },
   "hu": {
     "Next Prayer": "Következő ima",
@@ -14400,7 +15008,15 @@
     "All Deen Islam services": "Minden Deen Islam szolgáltatás",
     "View All Prayer Times": "Az összes imaidő megtekintése",
     "Starts in": "Indul",
-    "Daily Prayer": "Napi Istentisztelet"
+    "Daily Prayer": "Napi Istentisztelet",
+    "About Us": "Rólunk",
+    "Features": "Az alkalmazás jellemzői",
+    "Scholars": "Iszlám tudósok",
+    "Blogs": "Blogok",
+    "Help Center": "Súgó",
+    "Contact": "Lépjen kapcsolatba velünk",
+    "Privacy Policy": "Adatvédelmi szabályzat",
+    "Terms & Conditions": "Általános Szerződési Feltételek"
   },
   "hrx": {
     "Next Prayer": "Neekste kepeet",
@@ -14587,7 +15203,15 @@
     "All Deen Islam services": "Als Deen Islam tiinst",
     "View All Prayer Times": "Siit ale kepeet tsayte",
     "Starts in": "Begint im 2019.",
-    "Daily Prayer": "Taachlich aanpeetung"
+    "Daily Prayer": "Taachlich aanpeetung",
+    "About Us": "Iwer uns",
+    "Features": "App funktsioone",
+    "Scholars": "Islamixe leerer",
+    "Blogs": "Blogs",
+    "Help Center": "Hilfe Centrum",
+    "Contact": "Kontaktiire uns",
+    "Privacy Policy": "Priwatsiteet Politik",
+    "Terms & Conditions": "Terme un Kontitsioone"
   },
   "is": {
     "Next Prayer": "Næsta bæn",
@@ -14774,7 +15398,15 @@
     "All Deen Islam services": "Öll Deen Islam þjónusta",
     "View All Prayer Times": "Skoða alla bænatíma",
     "Starts in": "Byrjar inn",
-    "Daily Prayer": "Dagleg guðsþjónusta"
+    "Daily Prayer": "Dagleg guðsþjónusta",
+    "About Us": "Um okkur",
+    "Features": "App eiginleikar",
+    "Scholars": "Íslamskir fræðimenn",
+    "Blogs": "Blogg",
+    "Help Center": "Hjálparmiðstöð",
+    "Contact": "Hafðu samband",
+    "Privacy Policy": "Persónuverndarstefna",
+    "Terms & Conditions": "Skilmálar og skilyrði"
   },
   "ig": {
     "Next Prayer": "Ekpere Na-esote",
@@ -14961,7 +15593,15 @@
     "All Deen Islam services": "Ọrụ Deen Islam niile",
     "View All Prayer Times": "Lelee Oge Ekpere niile",
     "Starts in": "Malite na",
-    "Daily Prayer": "Ofufe kwa ụbọchị"
+    "Daily Prayer": "Ofufe kwa ụbọchị",
+    "About Us": "Banyere Anyị",
+    "Features": "Njirimara ngwa",
+    "Scholars": "Ndị ọkà mmụta Islam",
+    "Blogs": "Blọọgụ",
+    "Help Center": "Ebe enyemaka",
+    "Contact": "Kpọtụrụ anyị",
+    "Privacy Policy": "Amụma nzuzo",
+    "Terms & Conditions": "Usoro na ọnọdụ"
   },
   "ilo": {
     "Next Prayer": "Sumaruno a Kararag",
@@ -15148,7 +15788,15 @@
     "All Deen Islam services": "Amin a serbisio ti Deen Islam",
     "View All Prayer Times": "Kitaen ti Amin nga Oras ti Kararag",
     "Starts in": "Mangrugi iti",
-    "Daily Prayer": "Inaldaw a Panagdayaw"
+    "Daily Prayer": "Inaldaw a Panagdayaw",
+    "About Us": "Maipapan Kadakami",
+    "Features": "Dagiti tampok ti app",
+    "Scholars": "Dagiti eskolar ti Islam",
+    "Blogs": "Dagiti blog",
+    "Help Center": "Sentro ti Tulong",
+    "Contact": "Kontaken Kadakami",
+    "Privacy Policy": "Pagannurotan iti Kinapribado",
+    "Terms & Conditions": "Dagiti Kondision ken Kondision"
   },
   "id": {
     "Next Prayer": "Doa Selanjutnya",
@@ -15335,7 +15983,15 @@
     "All Deen Islam services": "Semua layanan Deen Islam",
     "View All Prayer Times": "Lihat Semua Waktu Sholat",
     "Starts in": "Mulai masuk",
-    "Daily Prayer": "Ibadah Harian"
+    "Daily Prayer": "Ibadah Harian",
+    "About Us": "Tentang Kami",
+    "Features": "Fitur aplikasi",
+    "Scholars": "Ulama Islam",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi Kami",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms & Conditions": "Syarat dan Ketentuan"
   },
   "ga": {
     "Next Prayer": "An chéad phaidir eile",
@@ -15522,7 +16178,15 @@
     "All Deen Islam services": "Gach seirbhís Deen Ioslam",
     "View All Prayer Times": "Féach ar Gach Uair Urnaí",
     "Starts in": "Tosaíonn i",
-    "Daily Prayer": "Adhradh Laethúil"
+    "Daily Prayer": "Adhradh Laethúil",
+    "About Us": "Maidir Linne",
+    "Features": "Gnéithe app",
+    "Scholars": "Scoláirí Ioslamacha",
+    "Blogs": "Blaganna",
+    "Help Center": "Ionad Cabhrach",
+    "Contact": "Déan Teagmháil Linn",
+    "Privacy Policy": "Beartas Príobháideachta",
+    "Terms & Conditions": "Téarmaí agus Coinníollacha"
   },
   "it": {
     "Next Prayer": "Preghiera successiva",
@@ -15709,7 +16373,15 @@
     "All Deen Islam services": "Tutti i servizi Deen Islam",
     "View All Prayer Times": "Visualizza tutti i tempi di preghiera",
     "Starts in": "Inizia tra",
-    "Daily Prayer": "Culto quotidiano"
+    "Daily Prayer": "Culto quotidiano",
+    "About Us": "Chi siamo",
+    "Features": "Funzionalità dell'app",
+    "Scholars": "Studiosi islamici",
+    "Blogs": "Blog",
+    "Help Center": "Centro assistenza",
+    "Contact": "Contattaci",
+    "Privacy Policy": "Informativa sulla privacy",
+    "Terms & Conditions": "Termini e condizioni"
   },
   "ja": {
     "Next Prayer": "次の祈り",
@@ -15896,7 +16568,15 @@
     "All Deen Islam services": "Deen Islam のすべてのサービス",
     "View All Prayer Times": "View All Prayer Times",
     "Starts in": "Starts in",
-    "Daily Prayer": "Daily Worship"
+    "Daily Prayer": "Daily Worship",
+    "About Us": "私たちについて",
+    "Features": "アプリの機能",
+    "Scholars": "イスラム学者",
+    "Blogs": "ブログ",
+    "Help Center": "ヘルプセンター",
+    "Contact": "お問い合わせ",
+    "Privacy Policy": "プライバシーポリシー",
+    "Terms & Conditions": "利用規約"
   },
   "jw": {
     "Next Prayer": "Pandonga Sabanjure",
@@ -16083,7 +16763,15 @@
     "All Deen Islam services": "Kabeh layanan Deen Islam",
     "View All Prayer Times": "Deleng Kabeh Wektu Sholat",
     "Starts in": "Diwiwiti ing",
-    "Daily Prayer": "Ibadah saben dina"
+    "Daily Prayer": "Ibadah saben dina",
+    "About Us": "Babagan Kita",
+    "Features": "Fitur app",
+    "Scholars": "ulama Islam",
+    "Blogs": "Blogs",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi Kita",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms & Conditions": "Sarat lan Ketentuan"
   },
   "jv": {
     "Next Prayer": "Pandonga Sabanjure",
@@ -16270,7 +16958,15 @@
     "All Deen Islam services": "Kabeh layanan Deen Islam",
     "View All Prayer Times": "Deleng Kabeh Wektu Sholat",
     "Starts in": "Diwiwiti ing",
-    "Daily Prayer": "Ibadah saben dina"
+    "Daily Prayer": "Ibadah saben dina",
+    "About Us": "Babagan Kita",
+    "Features": "Fitur app",
+    "Scholars": "ulama Islam",
+    "Blogs": "Blogs",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi Kita",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms & Conditions": "Sarat lan Ketentuan"
   },
   "kn": {
     "Next Prayer": "ಮುಂದಿನ ಪ್ರಾರ್ಥನೆ",
@@ -16457,7 +17153,15 @@
     "All Deen Islam services": "ಎಲ್ಲಾ ದೀನ್ ಇಸ್ಲಾಂ ಸೇವೆಗಳು",
     "View All Prayer Times": "ಎಲ್ಲಾ ಪ್ರಾರ್ಥನಾ ಸಮಯಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
     "Starts in": "ನಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ",
-    "Daily Prayer": "ದೈನಂದಿನ ಪೂಜೆ"
+    "Daily Prayer": "ದೈನಂದಿನ ಪೂಜೆ",
+    "About Us": "ನಮ್ಮ ಬಗ್ಗೆ",
+    "Features": "ಅಪ್ಲಿಕೇಶನ್ ವೈಶಿಷ್ಟ್ಯಗಳು",
+    "Scholars": "ಇಸ್ಲಾಮಿಕ್ ವಿದ್ವಾಂಸರು",
+    "Blogs": "ಬ್ಲಾಗ್‌ಗಳು",
+    "Help Center": "ಸಹಾಯ ಕೇಂದ್ರ",
+    "Contact": "ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ",
+    "Privacy Policy": "ಗೌಪ್ಯತೆ ನೀತಿ",
+    "Terms & Conditions": "ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು"
   },
   "pam": {
     "Next Prayer": "Susunod a Panalangin",
@@ -16644,7 +17348,15 @@
     "All Deen Islam services": "Deng sablang serbisyung Deen Islam",
     "View All Prayer Times": "Lawen la ngan ding oras ning panalangin",
     "Starts in": "magumpisa ya keng",
-    "Daily Prayer": "Aldo-aldo Pamanyamba"
+    "Daily Prayer": "Aldo-aldo Pamanyamba",
+    "About Us": "tungkul kekami",
+    "Features": "Tampok ning app",
+    "Scholars": "Islamic scholars",
+    "Blogs": "Blogs",
+    "Help Center": "Suporta kareng customer",
+    "Contact": "Makipag ugnayan kekami",
+    "Privacy Policy": "Patakaran king Privacy",
+    "Terms & Conditions": "Terms and Conditions"
   },
   "kk": {
     "Next Prayer": "Келесі дұға",
@@ -16831,7 +17543,15 @@
     "All Deen Islam services": "Барлық Deen Islam қызметтері",
     "View All Prayer Times": "Барлық намаз уақыттарын көру",
     "Starts in": "Басталады",
-    "Daily Prayer": "Күнделікті ғибадат"
+    "Daily Prayer": "Күнделікті ғибадат",
+    "About Us": "Біз туралы",
+    "Features": "Қолданба мүмкіндіктері",
+    "Scholars": "Ислам ғұламалары",
+    "Blogs": "Блогтар",
+    "Help Center": "Анықтама орталығы",
+    "Contact": "Бізбен байланысыңыз",
+    "Privacy Policy": "Құпиялық саясаты",
+    "Terms & Conditions": "Ережелер мен шарттар"
   },
   "km": {
     "Next Prayer": "ការអធិស្ឋានបន្ទាប់",
@@ -17018,7 +17738,15 @@
     "All Deen Islam services": "សេវាកម្ម Deen Islam ទាំងអស់។",
     "View All Prayer Times": "មើលម៉ោងអធិស្ឋានទាំងអស់។",
     "Starts in": "ចាប់ផ្តើមនៅក្នុង",
-    "Daily Prayer": "ការថ្វាយបង្គំប្រចាំថ្ងៃ"
+    "Daily Prayer": "ការថ្វាយបង្គំប្រចាំថ្ងៃ",
+    "About Us": "អំពីពួកយើង",
+    "Features": "លក្ខណៈពិសេសកម្មវិធី",
+    "Scholars": "អ្នកប្រាជ្ញអ៊ីស្លាម",
+    "Blogs": "ប្លុក",
+    "Help Center": "មជ្ឈមណ្ឌលជំនួយ",
+    "Contact": "ទាក់ទងមកយើងខ្ញុំ",
+    "Privacy Policy": "គោលការណ៍ឯកជនភាព",
+    "Terms & Conditions": "លក្ខខណ្ឌ"
   },
   "cgg": {
     "Next Prayer": "Eshaara erikukurataho",
@@ -17205,7 +17933,15 @@
     "All Deen Islam services": "Obuheereza bwa Deen Islam bwona",
     "View All Prayer Times": "Reeba obwire bwona obw'okushaba",
     "Starts in": "Nikitandika omu 2019.",
-    "Daily Prayer": "Okuramya kwa buri izooba"
+    "Daily Prayer": "Okuramya kwa buri izooba",
+    "About Us": "Ebirikutukwataho",
+    "Features": "Ebintu bya app",
+    "Scholars": "Abashomi b'obusiraamu",
+    "Blogs": "Oblog",
+    "Help Center": "Omwanya gw'obuhwezi",
+    "Contact": "Tuhikireho",
+    "Privacy Policy": "Enkora y'ekihama",
+    "Terms & Conditions": "Ebiragiro n'embeera"
   },
   "rw": {
     "Next Prayer": "Isengesho rikurikira",
@@ -17392,7 +18128,15 @@
     "All Deen Islam services": "Serivisi zose za Deen Islam",
     "View All Prayer Times": "Reba Ibihe Byose byamasengesho",
     "Starts in": "Itangira",
-    "Daily Prayer": "Kuramya buri munsi"
+    "Daily Prayer": "Kuramya buri munsi",
+    "About Us": "Ibyerekeye Twebwe",
+    "Features": "Ibiranga porogaramu",
+    "Scholars": "Intiti za kisilamu",
+    "Blogs": "Blog",
+    "Help Center": "Ikigo gifasha",
+    "Contact": "Twandikire",
+    "Privacy Policy": "Politiki Yibanga",
+    "Terms & Conditions": "Amategeko n'amabwiriza"
   },
   "ktu": {
     "Next Prayer": "Kisambu ya ke landa",
@@ -17579,7 +18323,15 @@
     "All Deen Islam services": "Bisalu yonso ya Kiislamu ya Deen",
     "View All Prayer Times": "Tala Bantangu Yonso ya Bisambu",
     "Starts in": "Bandaka na 2019.",
-    "Daily Prayer": "Lusambu ya Konso Kilumbu"
+    "Daily Prayer": "Lusambu ya Konso Kilumbu",
+    "About Us": "Sambu na Beto",
+    "Features": "Bikalulu ya appli",
+    "Scholars": "Bantu ya mayele ya Islam",
+    "Blogs": "Ba blog",
+    "Help Center": "Centre ya Lusadisu",
+    "Contact": "Beno solula ti beto",
+    "Privacy Policy": "Nsiku ya mambu ya kinsweki",
+    "Terms & Conditions": "Bansiku mpi Bansiku"
   },
   "gom": {
     "Next Prayer": "फुडली प्रार्थना",
@@ -17766,7 +18518,15 @@
     "All Deen Islam services": "सगळ्यो दीन इस्लाम सेवा",
     "View All Prayer Times": "सगळे प्रार्थना वेळ पळयात",
     "Starts in": "च्यान सुरू जाता",
-    "Daily Prayer": "दैनिक पुजा"
+    "Daily Prayer": "दैनिक पुजा",
+    "About Us": "आमचे विशीं",
+    "Features": "अॅप वैशिश्ट्यां",
+    "Scholars": "इस्लामी पंडित हांणी केला",
+    "Blogs": "ब्लॉग्स हांचो आस्पाव जाता",
+    "Help Center": "मदत केंद्र",
+    "Contact": "आमकां संपर्क करात",
+    "Privacy Policy": "गुप्तताय धोरण",
+    "Terms & Conditions": "नेम आनी अटी"
   },
   "ko": {
     "Next Prayer": "다음 기도",
@@ -17953,7 +18713,15 @@
     "All Deen Islam services": "모든 Deen 이슬람 서비스",
     "View All Prayer Times": "모든 기도 시간 보기",
     "Starts in": "시작 날짜",
-    "Daily Prayer": "매일 예배"
+    "Daily Prayer": "매일 예배",
+    "About Us": "회사 소개",
+    "Features": "앱 기능",
+    "Scholars": "이슬람 학자",
+    "Blogs": "블로그",
+    "Help Center": "도움말 센터",
+    "Contact": "문의하기",
+    "Privacy Policy": "개인 정보 보호 정책",
+    "Terms & Conditions": "이용약관"
   },
   "kri": {
     "Next Prayer": "Nɛks Prea",
@@ -18140,7 +18908,15 @@
     "All Deen Islam services": "Ɔl di Deen Islam savis dɛn",
     "View All Prayer Times": "Luk Ɔl di Tɛm dɛn we dɛn kin pre",
     "Starts in": "Start insay",
-    "Daily Prayer": "Woship fɔ Wɔship Ɛvride"
+    "Daily Prayer": "Woship fɔ Wɔship Ɛvride",
+    "About Us": "Infɔmeshɔn bɔt wi ɔganayzeshɔn",
+    "Features": "Di tin dɛn we de na di ap",
+    "Scholars": "Islamik masta sabi bukman dɛn",
+    "Blogs": "Blɔg dɛn",
+    "Help Center": "Ɛp Sɛnta",
+    "Contact": "Kɔntakt Wi",
+    "Privacy Policy": "Prayvesi Polisi",
+    "Terms & Conditions": "Di Tɛm ɛn Kɔndishɔn dɛn"
   },
   "ku": {
     "Next Prayer": "Duaya Paşîn",
@@ -18327,7 +19103,15 @@
     "All Deen Islam services": "Hemû xizmetên Deen Islam",
     "View All Prayer Times": "Hemî Demên Nimêjê Binêrin",
     "Starts in": "de dest pê dike",
-    "Daily Prayer": "Îbadeta rojane"
+    "Daily Prayer": "Îbadeta rojane",
+    "About Us": "Derbarê me de",
+    "Features": "taybetmendiyên app",
+    "Scholars": "Alimên Îslamê",
+    "Blogs": "Blogs",
+    "Help Center": "Navenda Alîkariyê",
+    "Contact": "Têkilî Bi me re",
+    "Privacy Policy": "Siyaseta nepenîtiyê",
+    "Terms & Conditions": "Şert û mercên"
   },
   "ckb": {
     "Next Prayer": "نوێژی داهاتوو",
@@ -18514,7 +19298,15 @@
     "All Deen Islam services": "هەموو خزمەتگوزاریەکانی دین ئیسلام",
     "View All Prayer Times": "بینینی هەموو کاتەکانی نوێژ",
     "Starts in": "لە...",
-    "Daily Prayer": "پەرستنی ڕۆژانە"
+    "Daily Prayer": "پەرستنی ڕۆژانە",
+    "About Us": "دەربارەی ئێمە",
+    "Features": "تایبەتمەندیەکانی ئەپەکە",
+    "Scholars": "زانایانی ئیسلامی",
+    "Blogs": "بلۆگەکان",
+    "Help Center": "سەنتەری یارمەتی",
+    "Contact": "پەیوەندیمان پێوە بکەن",
+    "Privacy Policy": "سیاسەتی پاراستنی نهێنی",
+    "Terms & Conditions": "مەرج و ڕێساکان"
   },
   "ky": {
     "Next Prayer": "Кийинки намаз",
@@ -18701,7 +19493,15 @@
     "All Deen Islam services": "Дин Исламдын бардык кызматтары",
     "View All Prayer Times": "Бардык намаз убакыттарын көрүү",
     "Starts in": "башталат",
-    "Daily Prayer": "Күнүмдүк сыйынуу"
+    "Daily Prayer": "Күнүмдүк сыйынуу",
+    "About Us": "Биз жөнүндө",
+    "Features": "Колдонмонун өзгөчөлүктөрү",
+    "Scholars": "Ислам аалымдары",
+    "Blogs": "Блогдор",
+    "Help Center": "Жардам борбору",
+    "Contact": "Биз менен байланышыңыз",
+    "Privacy Policy": "Купуялык саясаты",
+    "Terms & Conditions": "Шарттар жана жоболор"
   },
   "lo": {
     "Next Prayer": "ການອະທິຖານຄັ້ງຕໍ່ໄປ",
@@ -18888,7 +19688,15 @@
     "All Deen Islam services": "ການບໍລິການ Deen Islam ທັງຫມົດ",
     "View All Prayer Times": "ເບິ່ງເວລາອະທິຖານທັງໝົດ",
     "Starts in": "ເລີ່ມໃນ",
-    "Daily Prayer": "ການໄຫວ້ປະຈໍາວັນ"
+    "Daily Prayer": "ການໄຫວ້ປະຈໍາວັນ",
+    "About Us": "ກ່ຽວກັບພວກເຮົາ",
+    "Features": "ຄຸນສົມບັດຂອງແອັບ",
+    "Scholars": "ນັກວິຊາການອິດສະລາມ",
+    "Blogs": "ບລັອກ",
+    "Help Center": "ສູນຊ່ວຍເຫຼືອ",
+    "Contact": "ຕິດຕໍ່ພວກເຮົາ",
+    "Privacy Policy": "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ",
+    "Terms & Conditions": "ຂໍ້ກໍານົດແລະເງື່ອນໄຂ"
   },
   "ltg": {
     "Next Prayer": "Nuokušuo lyugšona .",
@@ -19075,7 +19883,15 @@
     "All Deen Islam services": "100 doc#1159 Vysi Dīna islama pakolpuojumi .",
     "View All Prayer Times": "Skatīt vysus lyugšonu laikus .",
     "Starts in": "Suoc 2011. g.",
-    "Daily Prayer": "Kasdīnys pīlyugsme ."
+    "Daily Prayer": "Kasdīnys pīlyugsme .",
+    "About Us": "Par myusim",
+    "Features": "Lītuotnis funkcejis",
+    "Scholars": "Islama zynuotnīki .",
+    "Blogs": "Blogi",
+    "Help Center": "Paleidzeibys centrs",
+    "Contact": "Sazynojit ar mums",
+    "Privacy Policy": "Privatuma politika",
+    "Terms & Conditions": "Nūsacejumi"
   },
   "la": {
     "Next Prayer": "Precatio Proxima",
@@ -19262,7 +20078,15 @@
     "All Deen Islam services": "Omnes Deen Islam officia",
     "View All Prayer Times": "Omnes Orationis tempora",
     "Starts in": "incipit in",
-    "Daily Prayer": "Adoratio quotidiana"
+    "Daily Prayer": "Adoratio quotidiana",
+    "About Us": "De Us",
+    "Features": "App features",
+    "Scholars": "Islamica scholarium",
+    "Blogs": "Blogs",
+    "Help Center": "Auxilium Center",
+    "Contact": "Contact Us",
+    "Privacy Policy": "Consilium de secreto",
+    "Terms & Conditions": "Terms and Conditions"
   },
   "lv": {
     "Next Prayer": "Nākamā lūgšana",
@@ -19449,7 +20273,15 @@
     "All Deen Islam services": "Visi Deen Islam pakalpojumi",
     "View All Prayer Times": "Skatīt visus lūgšanu laikus",
     "Starts in": "Sākas iekšā",
-    "Daily Prayer": "Ikdienas dievkalpojums"
+    "Daily Prayer": "Ikdienas dievkalpojums",
+    "About Us": "Par mums",
+    "Features": "Lietotņu funkcijas",
+    "Scholars": "Islāma zinātnieki",
+    "Blogs": "Blogi",
+    "Help Center": "Palīdzības centrs",
+    "Contact": "Sazinieties ar mums",
+    "Privacy Policy": "Privātuma politika",
+    "Terms & Conditions": "Noteikumi un nosacījumi"
   },
   "lij": {
     "Next Prayer": "Proscima Preghea",
@@ -19636,7 +20468,15 @@
     "All Deen Islam services": "Tutti i serviçi de l'Islam de Deen",
     "View All Prayer Times": "Vedi tutti i tempi de preghea",
     "Starts in": "Commensa do 2012.",
-    "Daily Prayer": "Adoraçion Quotidiana"
+    "Daily Prayer": "Adoraçion Quotidiana",
+    "About Us": "À propòxito de noi",
+    "Features": "Caratteristiche de l'app",
+    "Scholars": "I studioxi islamichi",
+    "Blogs": "Blog",
+    "Help Center": "Çentro d'ascistensa",
+    "Contact": "Contattâne",
+    "Privacy Policy": "Politica de privacy",
+    "Terms & Conditions": "Termini e condiçioin"
   },
   "li": {
     "Next Prayer": "Volgende gebed",
@@ -19823,7 +20663,15 @@
     "All Deen Islam services": "Alle Deen Islam-deenste",
     "View All Prayer Times": "Alle gebedstieje bekieke",
     "Starts in": "Begint in",
-    "Daily Prayer": "Daagse verere"
+    "Daily Prayer": "Daagse verere",
+    "About Us": "Euver us",
+    "Features": "App-functies",
+    "Scholars": "Islamitische gelierde",
+    "Blogs": "Blogs",
+    "Help Center": "Helpcentrum",
+    "Contact": "Neem contact mit ós op",
+    "Privacy Policy": "Privacybeleid",
+    "Terms & Conditions": "Voorwaardes"
   },
   "ln": {
     "Next Prayer": "Libondeli oyo elandi",
@@ -20010,7 +20858,15 @@
     "All Deen Islam services": "Ba services nionso ya Deen Islam",
     "View All Prayer Times": "Tala Bantango Nyonso ya Mabondeli",
     "Starts in": "Ebandi na",
-    "Daily Prayer": "Losambo ya mokolo na mokolo"
+    "Daily Prayer": "Losambo ya mokolo na mokolo",
+    "About Us": "Na ntina na Biso",
+    "Features": "Makambo ya app",
+    "Scholars": "Bato ya mayele ya Islam",
+    "Blogs": "Ba blogs ya ba blogs",
+    "Help Center": "Centre ya lisungi",
+    "Contact": "Bokutana na Biso",
+    "Privacy Policy": "Politiki ya kobatela makambo ya moto ye moko",
+    "Terms & Conditions": "Mibeko mpe Makambo"
   },
   "lt": {
     "Next Prayer": "Kita malda",
@@ -20197,7 +21053,15 @@
     "All Deen Islam services": "Visos Deen Islam paslaugos",
     "View All Prayer Times": "Peržiūrėti visus maldos laikus",
     "Starts in": "Prasideda",
-    "Daily Prayer": "Kasdienis šlovinimas"
+    "Daily Prayer": "Kasdienis šlovinimas",
+    "About Us": "Apie mus",
+    "Features": "Programėlės funkcijos",
+    "Scholars": "Islamo mokslininkai",
+    "Blogs": "Dienoraščiai",
+    "Help Center": "Pagalbos centras",
+    "Contact": "Susisiekite su mumis",
+    "Privacy Policy": "Privatumo politika",
+    "Terms & Conditions": "Taisyklės ir sąlygos"
   },
   "lmo": {
     "Next Prayer": "Oraziùn sucesiva",
@@ -20384,7 +21248,15 @@
     "All Deen Islam services": "Tüt i servizi de Deen Islam",
     "View All Prayer Times": "Vedi tüt i temp de oraziùn",
     "Starts in": "Cumenza en",
-    "Daily Prayer": "Adoraziun quotidiana"
+    "Daily Prayer": "Adoraziun quotidiana",
+    "About Us": "Sü de noi",
+    "Features": "Funziunalità del aplicaziun",
+    "Scholars": "Studius religius musulman",
+    "Blogs": "Blog",
+    "Help Center": "Centro d'assistenza",
+    "Contact": "Cuntattac",
+    "Privacy Policy": "Politica de privacy",
+    "Terms & Conditions": "Termin e cundiziun"
   },
   "lg": {
     "Next Prayer": "Essaala Eddako",
@@ -20571,7 +21443,15 @@
     "All Deen Islam services": "Empeereza zonna eza Deen Islam",
     "View All Prayer Times": "Laba Ebiseera Byonna By'okusaba",
     "Starts in": "Atandikira mu...",
-    "Daily Prayer": "Okusinza kwa Buli Lunaku"
+    "Daily Prayer": "Okusinza kwa Buli Lunaku",
+    "About Us": "Ebitukwatako",
+    "Features": "Ebikozesebwa mu app",
+    "Scholars": "Abamanyi b’Obusiraamu",
+    "Blogs": "Blogs",
+    "Help Center": "Ekifo eky'obuyambi",
+    "Contact": "Tukwasaganye",
+    "Privacy Policy": "Enkola y’Ebyama",
+    "Terms & Conditions": "Ebiragiro n’Obukwakkulizo"
   },
   "luo": {
     "Next Prayer": "Lamo maluwo",
@@ -20758,7 +21638,15 @@
     "All Deen Islam services": "Tije duto mag Deen Islam",
     "View All Prayer Times": "Neno Seche duto mag Lamo",
     "Starts in": "Ochako higa mar",
-    "Daily Prayer": "Lamo ma pile ka pile"
+    "Daily Prayer": "Lamo ma pile ka pile",
+    "About Us": "Weche motudore gi riwruok marwa",
+    "Features": "Tije mag programno",
+    "Scholars": "Jopuonjre mag Islam",
+    "Blogs": "Blog",
+    "Help Center": "Kidieny mar Kony",
+    "Contact": "Tudri kodwa",
+    "Privacy Policy": "Chik mag weche mag siri",
+    "Terms & Conditions": "Chike kod Chike"
   },
   "lb": {
     "Next Prayer": "Nächst Gebied",
@@ -20945,7 +21833,15 @@
     "All Deen Islam services": "All Deen Islam Servicer",
     "View All Prayer Times": "View All Gebetszäiten",
     "Starts in": "Fänkt un",
-    "Daily Prayer": "Deeglech Gottesdéngscht"
+    "Daily Prayer": "Deeglech Gottesdéngscht",
+    "About Us": "Iwwert eis",
+    "Features": "App Fonctiounen",
+    "Scholars": "Islamesch Geléiert",
+    "Blogs": "Blogs",
+    "Help Center": "Hëllef Zentrum",
+    "Contact": "Kontaktéiert eis",
+    "Privacy Policy": "Privatsphär Politik",
+    "Terms & Conditions": "Konditioune"
   },
   "mk": {
     "Next Prayer": "Следна молитва",
@@ -21132,7 +22028,15 @@
     "All Deen Islam services": "Сите услуги на Дин Ислам",
     "View All Prayer Times": "Прикажи ги сите времиња на молитва",
     "Starts in": "Започнува во",
-    "Daily Prayer": "Секојдневно богослужение"
+    "Daily Prayer": "Секојдневно богослужение",
+    "About Us": "За нас",
+    "Features": "Карактеристики на апликацијата",
+    "Scholars": "исламски научници",
+    "Blogs": "Блогови",
+    "Help Center": "Центар за помош",
+    "Contact": "Контактирајте со нас",
+    "Privacy Policy": "Политика за приватност",
+    "Terms & Conditions": "Услови и правила"
   },
   "mai": {
     "Next Prayer": "अगिला प्रार्थना",
@@ -21319,7 +22223,15 @@
     "All Deen Islam services": "सब दीन इस्लाम सेवा",
     "View All Prayer Times": "सब प्रार्थना समय देखें",
     "Starts in": "में शुरू होइत अछि",
-    "Daily Prayer": "दैनिक पूजा"
+    "Daily Prayer": "दैनिक पूजा",
+    "About Us": "हमरा सब के बारे में",
+    "Features": "ऐप के सुविधा",
+    "Scholars": "इस्लामी विद्वान",
+    "Blogs": "ब्लॉग",
+    "Help Center": "सहायता केन्द्र",
+    "Contact": "हमसे संपर्क करें",
+    "Privacy Policy": "गोपनीयता नीति",
+    "Terms & Conditions": "नियम एवं शर्तें"
   },
   "mak": {
     "Next Prayer": "Doa ribokoangna",
@@ -21506,7 +22418,15 @@
     "All Deen Islam services": "Sikontu layanan Deen Islam",
     "View All Prayer Times": "Ciniki sikontu wattu sambayanga",
     "Starts in": "appakkaramula ri",
-    "Daily Prayer": "Ibadah allo-allo"
+    "Daily Prayer": "Ibadah allo-allo",
+    "About Us": "ri sesena ikatte",
+    "Features": "Fitur aplikasi",
+    "Scholars": "Ulama islam",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi ikatte",
+    "Privacy Policy": "Kebijakan privasi",
+    "Terms & Conditions": "Syarat siagang Ketentuan"
   },
   "mg": {
     "Next Prayer": "Vavaka manaraka",
@@ -21693,7 +22613,15 @@
     "All Deen Islam services": "Ny serivisy Deen Islam rehetra",
     "View All Prayer Times": "Jereo ny Fotoam-bavaka rehetra",
     "Starts in": "Manomboka amin'ny",
-    "Daily Prayer": "Fivavahana isan'andro"
+    "Daily Prayer": "Fivavahana isan'andro",
+    "About Us": "Momba anay",
+    "Features": "Endri-javatra fampiharana",
+    "Scholars": "manam-pahaizana Islamika",
+    "Blogs": "Blogs",
+    "Help Center": "Foibe fanampiana",
+    "Contact": "Mifandraisa aminay",
+    "Privacy Policy": "Politika momba ny fiainana manokana",
+    "Terms & Conditions": "Fepetra sy fepetra"
   },
   "ms": {
     "Next Prayer": "Doa Seterusnya",
@@ -21880,7 +22808,15 @@
     "All Deen Islam services": "Semua perkhidmatan Deen Islam",
     "View All Prayer Times": "Lihat Semua Waktu Solat",
     "Starts in": "Bermula dalam",
-    "Daily Prayer": "Ibadah Harian"
+    "Daily Prayer": "Ibadah Harian",
+    "About Us": "Tentang Kami",
+    "Features": "Ciri apl",
+    "Scholars": "ulama Islam",
+    "Blogs": "Blog",
+    "Help Center": "Pusat Bantuan",
+    "Contact": "Hubungi Kami",
+    "Privacy Policy": "Dasar Privasi",
+    "Terms & Conditions": "Terma dan Syarat"
   },
   "ms-Arab": {
     "Next Prayer": "صلاة ستروسڽ",
@@ -22067,7 +23003,15 @@
     "All Deen Islam services": "سموا خدمت دين اسلام",
     "View All Prayer Times": "ليهت سموا وقتو صلاة",
     "Starts in": "برمولا ڤد",
-    "Daily Prayer": "عباده هارين"
+    "Daily Prayer": "عباده هارين",
+    "About Us": "مڠناءي كامي",
+    "Features": "چيري-چيري اڤليكسي",
+    "Scholars": "علماء اسلام",
+    "Blogs": "بلوڬ",
+    "Help Center": "ڤوست بنتوان",
+    "Contact": "هوبوڠي كامي",
+    "Privacy Policy": "داسر ڤريۏاسي",
+    "Terms & Conditions": "ترما دان شرط"
   },
   "ml": {
     "Next Prayer": "അടുത്ത പ്രാർത്ഥന",
@@ -22254,7 +23198,15 @@
     "All Deen Islam services": "എല്ലാ ദീൻ ഇസ്ലാം സേവനങ്ങളും",
     "View All Prayer Times": "എല്ലാ പ്രാർത്ഥന സമയങ്ങളും കാണുക",
     "Starts in": "ൽ ആരംഭിക്കുന്നു",
-    "Daily Prayer": "ദൈനംദിന ആരാധന"
+    "Daily Prayer": "ദൈനംദിന ആരാധന",
+    "About Us": "ഞങ്ങളെ കുറിച്ച്",
+    "Features": "ആപ്പ് സവിശേഷതകൾ",
+    "Scholars": "ഇസ്ലാമിക പണ്ഡിതന്മാർ",
+    "Blogs": "ബ്ലോഗുകൾ",
+    "Help Center": "സഹായ കേന്ദ്രം",
+    "Contact": "ഞങ്ങളെ ബന്ധപ്പെടുക",
+    "Privacy Policy": "സ്വകാര്യതാ നയം",
+    "Terms & Conditions": "നിബന്ധനകളും വ്യവസ്ഥകളും"
   },
   "mt": {
     "Next Prayer": "It-Talba li Jmiss",
@@ -22441,7 +23393,15 @@
     "All Deen Islam services": "Is-servizzi kollha ta' Deen Islam",
     "View All Prayer Times": "Ara l-Ħinijiet tat-Talb Kollha",
     "Starts in": "Jibda fi",
-    "Daily Prayer": "Qima ta’ Kuljum"
+    "Daily Prayer": "Qima ta’ Kuljum",
+    "About Us": "Dwarna",
+    "Features": "Karatteristiċi tal-app",
+    "Scholars": "studjużi Iżlamiċi",
+    "Blogs": "Blogs",
+    "Help Center": "Ċentru ta' Għajnuna",
+    "Contact": "Ikkuntattjana",
+    "Privacy Policy": "Politika ta' Privatezza",
+    "Terms & Conditions": "Termini u Kundizzjonijiet"
   },
   "mi": {
     "Next Prayer": "Inoi e whai ake nei",
@@ -22628,7 +23588,15 @@
     "All Deen Islam services": "Nga ratonga Deen Islam katoa",
     "View All Prayer Times": "Tirohia nga Wa Inoi Katoa",
     "Starts in": "Ka timata i roto",
-    "Daily Prayer": "Karakia o ia ra"
+    "Daily Prayer": "Karakia o ia ra",
+    "About Us": "Mo Tatou",
+    "Features": "Āhuatanga taupānga",
+    "Scholars": "tohunga Islamic",
+    "Blogs": "Blogs",
+    "Help Center": "Pokapū Awhina",
+    "Contact": "Whakapā mai",
+    "Privacy Policy": "Kaupapahere Tūmataiti",
+    "Terms & Conditions": "Nga Ture me nga Tikanga"
   },
   "mr": {
     "Next Prayer": "पुढील प्रार्थना",
@@ -22815,7 +23783,15 @@
     "All Deen Islam services": "सर्व दीन इस्लाम सेवा",
     "View All Prayer Times": "सर्व प्रार्थना वेळा पहा",
     "Starts in": "मध्ये सुरू होते",
-    "Daily Prayer": "रोजची पूजा"
+    "Daily Prayer": "रोजची पूजा",
+    "About Us": "आमच्याबद्दल",
+    "Features": "ॲप वैशिष्ट्ये",
+    "Scholars": "इस्लामिक विद्वान",
+    "Blogs": "ब्लॉग",
+    "Help Center": "मदत केंद्र",
+    "Contact": "आमच्याशी संपर्क साधा",
+    "Privacy Policy": "गोपनीयता धोरण",
+    "Terms & Conditions": "नियम आणि अटी"
   },
   "chm": {
     "Next Prayer": "Вес кумалтыш",
@@ -23002,7 +23978,15 @@
     "All Deen Islam services": "Чыла Дин Ислам службо",
     "View All Prayer Times": "Чыла кумалме жапым ончалаш",
     "Starts in": "2019 ийыште тӱҥалеш",
-    "Daily Prayer": "Кече еда кумалмаш"
+    "Daily Prayer": "Кече еда кумалмаш",
+    "About Us": "Мемнан нерген",
+    "Features": "Приложенийын функцийже-влак",
+    "Scholars": "Ислам шанчызе-влак",
+    "Blogs": "Блог-влак",
+    "Help Center": "Полыш рӱдер",
+    "Contact": "Мемнан дене кылдалтса",
+    "Privacy Policy": "Конфиденциальность политике",
+    "Terms & Conditions": "Условий ден положений-влак"
   },
   "mni-Mtei": {
     "Next Prayer": "ꯃꯊꯪꯒꯤ ꯄ꯭ꯔꯥꯔꯊꯅꯥ꯫",
@@ -23189,7 +24173,15 @@
     "All Deen Islam services": "ꯗꯤꯟ ꯏꯁ꯭ꯂꯥꯃꯒꯤ ꯁꯔꯚꯤꯁ ꯄꯨꯝꯅꯃꯛ꯫",
     "View All Prayer Times": "ꯄ꯭ꯔꯥꯔꯊꯅꯥꯒꯤ ꯃꯇꯝ ꯄꯨꯝꯅꯃꯛ ꯌꯦꯡꯕꯤꯌꯨ꯫",
     "Starts in": "ꯍꯧꯔꯀꯏ꯫",
-    "Daily Prayer": "ꯅꯨꯃꯤꯠ ꯈꯨꯗꯤꯡꯒꯤ ꯂꯥꯏ ꯈꯨꯔꯨꯝꯕꯥ꯫"
+    "Daily Prayer": "ꯅꯨꯃꯤꯠ ꯈꯨꯗꯤꯡꯒꯤ ꯂꯥꯏ ꯈꯨꯔꯨꯝꯕꯥ꯫",
+    "About Us": "ꯑꯩꯈꯣꯌꯒꯤ ꯃꯔꯃꯗꯥ꯫",
+    "Features": "ꯑꯦꯄꯀꯤ ꯐꯤꯆꯔꯁꯤꯡ꯫",
+    "Scholars": "ꯏꯁ꯭ꯂꯥꯃꯤꯛ ꯁ꯭ꯀꯣꯂꯥꯔꯁꯤꯡ꯫",
+    "Blogs": "ꯕ꯭ꯂꯣꯒꯁꯤꯡ꯫",
+    "Help Center": "ꯍꯦꯜꯄ ꯁꯦꯟꯇꯔ꯫",
+    "Contact": "ꯑꯩꯈꯣꯌꯒꯥ ꯄꯥꯎ ꯐꯥꯑꯣꯅꯕꯤꯌꯨ꯫",
+    "Privacy Policy": "ꯄ꯭ꯔꯥꯏꯚꯦꯁꯤ ꯄꯣꯂꯤꯁꯤ꯫",
+    "Terms & Conditions": "ꯇꯔꯝ ꯑꯃꯁꯨꯡ ꯀꯟꯗꯤꯁꯅꯁꯤꯡ꯫"
   },
   "min": {
     "Next Prayer": "Doa salanjuiknyo",
@@ -23376,7 +24368,15 @@
     "All Deen Islam services": "Sagalo layanan Deen Islam .",
     "View All Prayer Times": "Liek Sagalo Wakatu Sumbayang",
     "Starts in": "Mulai tahun 2019 .",
-    "Daily Prayer": "Ibadah Sahari-hari"
+    "Daily Prayer": "Ibadah Sahari-hari",
+    "About Us": "Tentang Kami",
+    "Features": "Fitur aplikasi",
+    "Scholars": "Ulama Islam .",
+    "Blogs": "Blog",
+    "Help Center": "Pusek Bantuan",
+    "Contact": "Hubungi kami",
+    "Privacy Policy": "Kabijakan privasi",
+    "Terms & Conditions": "Syarat jo Katantuan"
   },
   "lus": {
     "Next Prayer": "Tawngtai leh tur",
@@ -23563,7 +24563,15 @@
     "All Deen Islam services": "Deen Islam rawngbawlna zawng zawng",
     "View All Prayer Times": "Tawngtai Hun zawng zawng en rawh",
     "Starts in": "A tan in",
-    "Daily Prayer": "Nitin Pathian Biak Inkhawm"
+    "Daily Prayer": "Nitin Pathian Biak Inkhawm",
+    "About Us": "Kan chanchin",
+    "Features": "App features te a awm bawk",
+    "Scholars": "Islam sakhua mithiamte",
+    "Blogs": "Blog hrang hrangah a awm",
+    "Help Center": "Ṭanpuina hmunpui",
+    "Contact": "Min rawn biak theih reng e",
+    "Privacy Policy": "Thuruk humhalh dan tur",
+    "Terms & Conditions": "Terms leh Conditions te"
   },
   "mn": {
     "Next Prayer": "Дараагийн залбирал",
@@ -23750,7 +24758,15 @@
     "All Deen Islam services": "Дин Исламын бүх үйлчилгээ",
     "View All Prayer Times": "Бүх залбирлын цагийг харах",
     "Starts in": "Орж эхэлнэ",
-    "Daily Prayer": "Өдөр тутмын мөргөл"
+    "Daily Prayer": "Өдөр тутмын мөргөл",
+    "About Us": "Бидний тухай",
+    "Features": "Аппликешны онцлогууд",
+    "Scholars": "Исламын эрдэмтэд",
+    "Blogs": "Блогууд",
+    "Help Center": "Тусламжийн төв",
+    "Contact": "Бидэнтэй холбоо барина уу",
+    "Privacy Policy": "Нууцлалын бодлого",
+    "Terms & Conditions": "Үйлчилгээний нөхцөл"
   },
   "my": {
     "Next Prayer": "နောက်ဆုတောင်းချက်",
@@ -23937,7 +24953,15 @@
     "All Deen Islam services": "Deen Islam ဝန်ဆောင်မှုအားလုံး",
     "View All Prayer Times": "ဆုတောင်းအချိန်အားလုံးကိုကြည့်ပါ။",
     "Starts in": "စတင်သည်။",
-    "Daily Prayer": "နေ့စဉ်ဝတ်ပြုခြင်း။"
+    "Daily Prayer": "နေ့စဉ်ဝတ်ပြုခြင်း။",
+    "About Us": "ကျွန်ုပ်တို့အကြောင်း",
+    "Features": "အက်ပ်အင်္ဂါရပ်များ",
+    "Scholars": "အစ္စလာမ် ပညာရှင်များ",
+    "Blogs": "ဘလော့များ",
+    "Help Center": "ကူညီရေးဌာန",
+    "Contact": "ကျွန်ုပ်တို့ကို ဆက်သွယ်ပါ။",
+    "Privacy Policy": "ကိုယ်ရေးကိုယ်တာမူဝါဒ",
+    "Terms & Conditions": "စည်းကမ်းသတ်မှတ်ချက်များ"
   },
   "nr": {
     "Next Prayer": "Umthandazo olandelako",
@@ -24124,7 +25148,15 @@
     "All Deen Islam services": "Zoke iinkonzo ze-Deen Islam",
     "View All Prayer Times": "Qala zoke iinkhathi zomthandazo",
     "Starts in": "Ithoma ngo-",
-    "Daily Prayer": "Ukukhonza kwansuku zonke"
+    "Daily Prayer": "Ukukhonza kwansuku zonke",
+    "About Us": "Ilwazi ngehlangano yethu",
+    "Features": "Iimfanelo ze-app",
+    "Scholars": "Izazi zama-Islam",
+    "Blogs": "Iindatjana zebhulogi ze-inthanethi",
+    "Help Center": "Isikhungo sesizo",
+    "Contact": "Sithinte",
+    "Privacy Policy": "UmThethomgomo wemfihlo",
+    "Terms & Conditions": "Imibandela nemibandela"
   },
   "new": {
     "Next Prayer": "मेगु प्रार्थना",
@@ -24311,7 +25343,15 @@
     "All Deen Islam services": "दक्वं दीन इस्लाम सेवा",
     "View All Prayer Times": "दक्वं प्रार्थना ई स्व ।",
     "Starts in": "११३९ स शुरु जुइ ।",
-    "Daily Prayer": "न्हिथंया पूजा ३."
+    "Daily Prayer": "न्हिथंया पूजा ३.",
+    "About Us": "जिमिगु बारे",
+    "Features": "एपया विशेषता",
+    "Scholars": "इस्लामिक विद्वानत",
+    "Blogs": "ब्लग",
+    "Help Center": "ग्वाहालि केन्द्र",
+    "Contact": "जिपिं लिसे स्वापू तयादिसँ ।",
+    "Privacy Policy": "गोपनीयता नीति",
+    "Terms & Conditions": "नियम व शर्तत"
   },
   "ne": {
     "Next Prayer": "अर्को प्रार्थना",
@@ -24498,7 +25538,15 @@
     "All Deen Islam services": "सबै दीन इस्लाम सेवाहरू",
     "View All Prayer Times": "सबै प्रार्थना समय हेर्नुहोस्",
     "Starts in": "मा सुरु हुन्छ",
-    "Daily Prayer": "दैनिक पूजा"
+    "Daily Prayer": "दैनिक पूजा",
+    "About Us": "हाम्रो बारेमा",
+    "Features": "अनुप्रयोग सुविधाहरू",
+    "Scholars": "इस्लामी विद्वानहरू",
+    "Blogs": "ब्लगहरू",
+    "Help Center": "मद्दत केन्द्र",
+    "Contact": "हामीलाई सम्पर्क गर्नुहोस्",
+    "Privacy Policy": "गोपनीयता नीति",
+    "Terms & Conditions": "नियम र सर्तहरू"
   },
   "no": {
     "Next Prayer": "Neste bønn",
@@ -24685,7 +25733,15 @@
     "All Deen Islam services": "Alle Deen Islam-tjenester",
     "View All Prayer Times": "Se alle bønnetider",
     "Starts in": "Starter inn",
-    "Daily Prayer": "Daglig gudstjeneste"
+    "Daily Prayer": "Daglig gudstjeneste",
+    "About Us": "Om oss",
+    "Features": "App funksjoner",
+    "Scholars": "Islamske lærde",
+    "Blogs": "Blogger",
+    "Help Center": "Hjelpesenter",
+    "Contact": "Kontakt oss",
+    "Privacy Policy": "Personvernerklæring",
+    "Terms & Conditions": "Vilkår og betingelser"
   },
   "nus": {
     "Next Prayer": "Pal in dɔ̱ŋ",
@@ -24872,7 +25928,15 @@
     "All Deen Islam services": "Kä lät Deen I̱thla̱m diaal",
     "View All Prayer Times": "Guɛc Gua̱th Palä Diaal",
     "Starts in": "Tuɔk kɛ jɛ kɛ",
-    "Daily Prayer": "Pal kɛ cäŋ kɛl"
+    "Daily Prayer": "Pal kɛ cäŋ kɛl",
+    "About Us": "Kɛ kui̱dan",
+    "Features": "App tin lät",
+    "Scholars": "Gɔ̱a̱a̱r I̱thla̱mik",
+    "Blogs": "Blɔgni̱",
+    "Help Center": "Gua̱a̱th Luäk",
+    "Contact": "Gɔ̱ri nɛy",
+    "Privacy Policy": "Pri̱bai̱thi̱ Puɔlɛthi̱",
+    "Terms & Conditions": "Ruac kɛnɛ ŋuɔ̱t"
   },
   "oc": {
     "Next Prayer": "Pregària seguenta",
@@ -25059,7 +26123,15 @@
     "All Deen Islam services": "Totes los servicis Deen Islam",
     "View All Prayer Times": "Veire totes los tempses de pregària",
     "Starts in": "Comença en",
-    "Daily Prayer": "Cultacion quotidiana"
+    "Daily Prayer": "Cultacion quotidiana",
+    "About Us": "A prepaus de nosautres",
+    "Features": "Foncionalitats de l'aplicacion",
+    "Scholars": "Los erudits islamics",
+    "Blogs": "Blògs",
+    "Help Center": "Centre d'ajuda",
+    "Contact": "Contactatz-nos",
+    "Privacy Policy": "Politica de confidencialitat",
+    "Terms & Conditions": "Tèrmes e condicions"
   },
   "or": {
     "Next Prayer": "ପରବର୍ତ୍ତୀ ପ୍ରାର୍ଥନା",
@@ -25246,7 +26318,15 @@
     "All Deen Islam services": "ସମସ୍ତ ଦେନ୍ ଇସଲାମ ସେବା |",
     "View All Prayer Times": "ସମସ୍ତ ପ୍ରାର୍ଥନା ସମୟ ଦେଖନ୍ତୁ |",
     "Starts in": "ଆରମ୍ଭ ହୁଏ |",
-    "Daily Prayer": "ଦ Daily ନିକ ଉପାସନା |"
+    "Daily Prayer": "ଦ Daily ନିକ ଉପାସନା |",
+    "About Us": "ଆମ ବିଷୟରେ",
+    "Features": "ଆପ୍ ବ features ଶିଷ୍ଟ୍ୟଗୁଡିକ",
+    "Scholars": "ଇସଲାମ ପଣ୍ଡିତମାନେ |",
+    "Blogs": "ବ୍ଲଗ୍",
+    "Help Center": "ସହାୟତା କେନ୍ଦ୍ର",
+    "Contact": "ଆମ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ |",
+    "Privacy Policy": "ଗୋପନୀୟତା ନୀତି",
+    "Terms & Conditions": "ସର୍ତ୍ତାବଳୀ"
   },
   "om": {
     "Next Prayer": "Kadhannaa Itti Aanu",
@@ -25433,7 +26513,15 @@
     "All Deen Islam services": "Tajaajila Islaamummaa Deen hunda",
     "View All Prayer Times": "Yeroo Kadhannaa Hundaa Ilaali",
     "Starts in": "Keessatti jalqaba",
-    "Daily Prayer": "Waaqeffannaa Guyyaa Guyyaa"
+    "Daily Prayer": "Waaqeffannaa Guyyaa Guyyaa",
+    "About Us": "Waa'ee Keenya",
+    "Features": "Amaloota appii",
+    "Scholars": "Hayyoota Islaamaa",
+    "Blogs": "Barreeffamoota biloogii toora interneetii",
+    "Help Center": "Giddugala Gargaarsaa",
+    "Contact": "Nu Qunnamaa",
+    "Privacy Policy": "Imaammata Dhuunfaa",
+    "Terms & Conditions": "Haalawwanii fi Dambiiwwan"
   },
   "pag": {
     "Next Prayer": "Ontumbok a Pikakasi",
@@ -25620,7 +26708,15 @@
     "All Deen Islam services": "Amin ya serbisyo na Deen Islam",
     "View All Prayer Times": "Nengnengen so Amin ya Panaon na Pikakasi",
     "Starts in": "Onggapo ed",
-    "Daily Prayer": "Inagew-agew a Panagdayew"
+    "Daily Prayer": "Inagew-agew a Panagdayew",
+    "About Us": "Nipaakar ed sikami",
+    "Features": "Saray tampok na app",
+    "Scholars": "Saray iskolar na Islam",
+    "Blogs": "Blogs",
+    "Help Center": "Suporta ed kustomer",
+    "Contact": "Kontakin Kami",
+    "Privacy Policy": "Saray totontonen ed proteksion na privacy",
+    "Terms & Conditions": "Saray Kondisyon tan Kondisyon"
   },
   "pap": {
     "Next Prayer": "Siguiente Orashon",
@@ -25807,7 +26903,15 @@
     "All Deen Islam services": "Tur servisio di Deen Islam",
     "View All Prayer Times": "Wak Tur Ora di Orashon",
     "Starts in": "Ta kuminsá na",
-    "Daily Prayer": "Adorashon di tur dia"
+    "Daily Prayer": "Adorashon di tur dia",
+    "About Us": "Tokante Nos",
+    "Features": "Karakterístika di e app",
+    "Scholars": "Eruditonan islamiko",
+    "Blogs": "Blognan",
+    "Help Center": "Sentro di Ayuda",
+    "Contact": "Tuma kontakto ku nos",
+    "Privacy Policy": "Polítika di Privasidat",
+    "Terms & Conditions": "Términonan i Kondishonnan"
   },
   "ps": {
     "Next Prayer": "راتلونکې دعا",
@@ -25994,7 +27098,15 @@
     "All Deen Islam services": "د دین اسلام ټول خدمتونه",
     "View All Prayer Times": "د لمانځه ټول وختونه وګورئ",
     "Starts in": "کې پیل کیږي",
-    "Daily Prayer": "ورځنی عبادت"
+    "Daily Prayer": "ورځنی عبادت",
+    "About Us": "زموږ په اړه",
+    "Features": "د اپلیکیشن ځانګړتیاوې",
+    "Scholars": "اسلامي پوهان",
+    "Blogs": "بلاګونه",
+    "Help Center": "د مرستې مرکز",
+    "Contact": "موږ سره اړیکه ونیسئ",
+    "Privacy Policy": "د محرمیت پالیسي",
+    "Terms & Conditions": "شرایط او شرایط"
   },
   "fa": {
     "Next Prayer": "دعای بعدی",
@@ -26181,7 +27293,15 @@
     "All Deen Islam services": "کلیه خدمات دین اسلام",
     "View All Prayer Times": "مشاهده تمام اوقات نماز",
     "Starts in": "شروع می شود",
-    "Daily Prayer": "عبادت روزانه"
+    "Daily Prayer": "عبادت روزانه",
+    "About Us": "درباره ما",
+    "Features": "ویژگی های برنامه",
+    "Scholars": "علمای اسلامی",
+    "Blogs": "وبلاگ ها",
+    "Help Center": "مرکز راهنمایی",
+    "Contact": "تماس با ما",
+    "Privacy Policy": "سیاست حفظ حریم خصوصی",
+    "Terms & Conditions": "شرایط و ضوابط"
   },
   "pl": {
     "Next Prayer": "Następna modlitwa",
@@ -26368,7 +27488,15 @@
     "All Deen Islam services": "Wszystkie usługi Deen Islam",
     "View All Prayer Times": "Zobacz wszystkie godziny modlitw",
     "Starts in": "Zaczyna się w",
-    "Daily Prayer": "Codzienne nabożeństwo"
+    "Daily Prayer": "Codzienne nabożeństwo",
+    "About Us": "O nas",
+    "Features": "Funkcje aplikacji",
+    "Scholars": "uczeni islamscy",
+    "Blogs": "Blogi",
+    "Help Center": "Centrum pomocy",
+    "Contact": "Skontaktuj się z nami",
+    "Privacy Policy": "Polityka prywatności",
+    "Terms & Conditions": "Regulamin"
   },
   "pt": {
     "Next Prayer": "Próxima oração",
@@ -26555,7 +27683,15 @@
     "All Deen Islam services": "Todos os serviços Deen Islam",
     "View All Prayer Times": "Ver todos os horários de oração",
     "Starts in": "Começa em",
-    "Daily Prayer": "Adoração Diária"
+    "Daily Prayer": "Adoração Diária",
+    "About Us": "Sobre nós",
+    "Features": "Recursos do aplicativo",
+    "Scholars": "Estudiosos islâmicos",
+    "Blogs": "Blogues",
+    "Help Center": "Central de Ajuda",
+    "Contact": "Contate-nos",
+    "Privacy Policy": "Política de Privacidade",
+    "Terms & Conditions": "Termos e Condições"
   },
   "pt-PT": {
     "Next Prayer": "Próxima oração",
@@ -26742,7 +27878,15 @@
     "All Deen Islam services": "Todos os serviços Deen Islam",
     "View All Prayer Times": "Ver todos os horários de oração",
     "Starts in": "Começa em",
-    "Daily Prayer": "Adoração Diária"
+    "Daily Prayer": "Adoração Diária",
+    "About Us": "Sobre nós",
+    "Features": "Recursos do aplicativo",
+    "Scholars": "Estudiosos islâmicos",
+    "Blogs": "Blogues",
+    "Help Center": "Central de Ajuda",
+    "Contact": "Contate-nos",
+    "Privacy Policy": "Política de Privacidade",
+    "Terms & Conditions": "Termos e Condições"
   },
   "pa": {
     "Next Prayer": "ਅਗਲੀ ਪ੍ਰਾਰਥਨਾ",
@@ -26929,7 +28073,15 @@
     "All Deen Islam services": "ਦੀਨ ਇਸਲਾਮ ਦੀਆਂ ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ",
     "View All Prayer Times": "ਸਾਰੇ ਪ੍ਰਾਰਥਨਾ ਦੇ ਸਮੇਂ ਵੇਖੋ",
     "Starts in": "ਵਿੱਚ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ",
-    "Daily Prayer": "ਰੋਜ਼ਾਨਾ ਪੂਜਾ"
+    "Daily Prayer": "ਰੋਜ਼ਾਨਾ ਪੂਜਾ",
+    "About Us": "ਸਾਡੇ ਬਾਰੇ",
+    "Features": "ਐਪ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ",
+    "Scholars": "ਇਸਲਾਮੀ ਵਿਦਵਾਨ",
+    "Blogs": "ਬਲੌਗ",
+    "Help Center": "ਮਦਦ ਕੇਂਦਰ",
+    "Contact": "ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ",
+    "Privacy Policy": "ਗੋਪਨੀਯਤਾ ਨੀਤੀ",
+    "Terms & Conditions": "ਨਿਯਮ ਅਤੇ ਸ਼ਰਤਾਂ"
   },
   "pa-Arab": {
     "Next Prayer": "اگلی دعا",
@@ -27116,7 +28268,15 @@
     "All Deen Islam services": "تمام دین اسلام خدمات",
     "View All Prayer Times": "سارے نماز دے ویلے ویکھو",
     "Starts in": "وچ شروع ہوندا اے",
-    "Daily Prayer": "روز دی عبادت"
+    "Daily Prayer": "روز دی عبادت",
+    "About Us": "ساڈے بارے",
+    "Features": "ایپ دیاں خصوصیات",
+    "Scholars": "اسلامی علماء",
+    "Blogs": "بلاگ",
+    "Help Center": "مدد دا مرکز",
+    "Contact": "ساڈے نال رابطہ کرو",
+    "Privacy Policy": "رازداری دی پالیسی",
+    "Terms & Conditions": "شرائط تے ضوابط"
   },
   "qu": {
     "Next Prayer": "Qatiqnin Mañakuy",
@@ -27303,7 +28463,15 @@
     "All Deen Islam services": "Tukuy Deen Islam serviciokuna",
     "View All Prayer Times": "Llapan mañakuy pachakunata qhaway",
     "Starts in": "Qallarin in",
-    "Daily Prayer": "Sapa punchaw Yupaychana"
+    "Daily Prayer": "Sapa punchaw Yupaychana",
+    "About Us": "Ñoqaykumanta",
+    "Features": "App nisqapi ruwaykuna",
+    "Scholars": "Islammanta yachaqkuna",
+    "Blogs": "Blogs nisqakuna",
+    "Help Center": "Yanapakuy Wasi",
+    "Contact": "Ñoqaykuwan rimanakuy",
+    "Privacy Policy": "Sapanchasqa willakuy",
+    "Terms & Conditions": "Términos y Condiciones nisqakuna"
   },
   "rom": {
     "Next Prayer": "Aver ruđimos",
@@ -27490,7 +28658,15 @@
     "All Deen Islam services": "Sa le Deen Islamoske servisura",
     "View All Prayer Times": "Dikh sa e ruđimaske vràme",
     "Starts in": "Astarda ko",
-    "Daily Prayer": "Sakodivesutno luvudipe"
+    "Daily Prayer": "Sakodivesutno luvudipe",
+    "About Us": "Pa amende",
+    "Features": "App funkcije",
+    "Scholars": "Islamsko sikljovne",
+    "Blogs": "Blogură",
+    "Help Center": "Centro e źutipnasko",
+    "Contact": "Kontaktirinen amen",
+    "Privacy Policy": "Politika pal-i Privatnipe",
+    "Terms & Conditions": "Termini thaj kondicie"
   },
   "ro": {
     "Next Prayer": "Următoarea rugăciune",
@@ -27677,7 +28853,15 @@
     "All Deen Islam services": "Toate serviciile Deen Islam",
     "View All Prayer Times": "Vezi toate orele de rugăciune",
     "Starts in": "Începe în",
-    "Daily Prayer": "Închinare zilnică"
+    "Daily Prayer": "Închinare zilnică",
+    "About Us": "Despre noi",
+    "Features": "Caracteristicile aplicației",
+    "Scholars": "savanții islamici",
+    "Blogs": "Bloguri",
+    "Help Center": "Centrul de ajutor",
+    "Contact": "Contactați-ne",
+    "Privacy Policy": "Politica de confidențialitate",
+    "Terms & Conditions": "Termeni și condiții"
   },
   "rn": {
     "Next Prayer": "Isengesho rikurikira",
@@ -27864,7 +29048,15 @@
     "All Deen Islam services": "Ibikorwa vyose vya Deen ubuyisilamu",
     "View All Prayer Times": "Raba ibihe vyose vy'amasengesho",
     "Starts in": "Gutangura mu 2019.",
-    "Daily Prayer": "Ugusenga kwa misi yose"
+    "Daily Prayer": "Ugusenga kwa misi yose",
+    "About Us": "Ivyacu",
+    "Features": "Ibirango vya porogaramu",
+    "Scholars": "Intiti z'ubuyisilamu",
+    "Blogs": "Ingingo zo kuri interineti",
+    "Help Center": "Ikigo c'imfashanyo",
+    "Contact": "Twandikire",
+    "Privacy Policy": "Amabwirizwa y'ibanga",
+    "Terms & Conditions": "Amabwirizwa n'ivyangombwa"
   },
   "ru": {
     "Next Prayer": "Следующая молитва",
@@ -28051,7 +29243,15 @@
     "All Deen Islam services": "Все услуги Дин Ислама",
     "View All Prayer Times": "Просмотреть все время молитв",
     "Starts in": "Начинается через",
-    "Daily Prayer": "Ежедневное поклонение"
+    "Daily Prayer": "Ежедневное поклонение",
+    "About Us": "О нас",
+    "Features": "Возможности приложения",
+    "Scholars": "Исламские ученые",
+    "Blogs": "Блоги",
+    "Help Center": "Справочный центр",
+    "Contact": "Свяжитесь с нами",
+    "Privacy Policy": "Политика конфиденциальности",
+    "Terms & Conditions": "Условия использования"
   },
   "sm": {
     "Next Prayer": "Tatalo e Sosoo ai",
@@ -28238,7 +29438,15 @@
     "All Deen Islam services": "O auaunaga uma a Deen Islam",
     "View All Prayer Times": "Va'ai Taimi Tatalo Uma",
     "Starts in": "Amata i totonu",
-    "Daily Prayer": "Tapuaiga i Aso Taitasi"
+    "Daily Prayer": "Tapuaiga i Aso Taitasi",
+    "About Us": "E uiga ia i matou",
+    "Features": "Galuega o le talosaga",
+    "Scholars": "O tagata su'esu'e Isalama",
+    "Blogs": "Blogs",
+    "Help Center": "Nofoaga Fesoasoani",
+    "Contact": "Fa'afeso'ota'i matou",
+    "Privacy Policy": "Faiga Fa'alilolilo",
+    "Terms & Conditions": "Tulaga ma Tulaga"
   },
   "sg": {
     "Next Prayer": "Sambela ti peko",
@@ -28425,7 +29633,15 @@
     "All Deen Islam services": "Azo kue so ayeke sara kua ti Deen Islam .",
     "View All Prayer Times": "Bâ angoi ti sambela kue",
     "Starts in": "A to nda ni na ngu 1999.",
-    "Daily Prayer": "Vorongo ti lâ oko oko"
+    "Daily Prayer": "Vorongo ti lâ oko oko",
+    "About Us": "Na ndo ti e",
+    "Features": "Kusala ti application ni .",
+    "Scholars": "Azo ti senda-ye ti Islam .",
+    "Blogs": "Ablog",
+    "Help Center": "Ndokua ti mungo maboko",
+    "Contact": "Sara lisoro na e",
+    "Privacy Policy": "Mbele ti batango tënë ti zo",
+    "Terms & Conditions": "Awango ti sarango kua na site so ."
   },
   "sa": {
     "Next Prayer": "अग्रिमः प्रार्थना",
@@ -28612,7 +29828,15 @@
     "All Deen Islam services": "सर्वाणि दीन इस्लाम सेवा",
     "View All Prayer Times": "सर्वाणि प्रार्थनासमयानि पश्यन्तु",
     "Starts in": "मध्ये आरभ्यते",
-    "Daily Prayer": "नित्यपूजा"
+    "Daily Prayer": "नित्यपूजा",
+    "About Us": "अस्माकं विषये",
+    "Features": "एप् विशेषताः",
+    "Scholars": "इस्लामिक विद्वान",
+    "Blogs": "ब्लॉग्स्",
+    "Help Center": "सहायता केन्द्र",
+    "Contact": "हमसे संपर्क करें",
+    "Privacy Policy": "गोपनीयता नीति",
+    "Terms & Conditions": "नियमाः शर्ताः च"
   },
   "gd": {
     "Next Prayer": "An ath ùrnaigh",
@@ -28799,7 +30023,15 @@
     "All Deen Islam services": "A h-uile seirbheis Deen Islam",
     "View All Prayer Times": "Seall a h-uile àm ùrnaigh",
     "Starts in": "A’ tòiseachadh ann an",
-    "Daily Prayer": "Adhradh Làitheil"
+    "Daily Prayer": "Adhradh Làitheil",
+    "About Us": "Mu Ar deidhinn",
+    "Features": "Feartan app",
+    "Scholars": "Eòlaichean Ioslamach",
+    "Blogs": "Blogaichean",
+    "Help Center": "Ionad Cuideachaidh",
+    "Contact": "Cuir fios thugainn",
+    "Privacy Policy": "Poileasaidh Dìomhaireachd",
+    "Terms & Conditions": "Cumhachan is Cùmhnantan"
   },
   "nso": {
     "Next Prayer": "Thapelo e Latelago",
@@ -28986,7 +30218,15 @@
     "All Deen Islam services": "Ditirelo ka moka tša Deen Islam",
     "View All Prayer Times": "Lebelela Dinako ka Moka tša Thapelo",
     "Starts in": "E thoma ka",
-    "Daily Prayer": "Borapedi bja Letšatši le Letšatši"
+    "Daily Prayer": "Borapedi bja Letšatši le Letšatši",
+    "About Us": "Mabapi le Rena",
+    "Features": "Dikarolo tša tirišo",
+    "Scholars": "Diithuti tša Boiselamo",
+    "Blogs": "Dihlogo tša blog ya inthaneteng",
+    "Help Center": "Setsi sa Thuso",
+    "Contact": "Ikgokaganye le Rena",
+    "Privacy Policy": "Pholisi ya Sephiri",
+    "Terms & Conditions": "Melawana le Dipeelano"
   },
   "sr": {
     "Next Prayer": "Следећа молитва",
@@ -29173,7 +30413,15 @@
     "All Deen Islam services": "Све услуге Деен Ислама",
     "View All Prayer Times": "Прикажи сва времена молитве",
     "Starts in": "Почиње у",
-    "Daily Prayer": "Даили Ворсхип"
+    "Daily Prayer": "Даили Ворсхип",
+    "About Us": "О нама",
+    "Features": "Функције апликације",
+    "Scholars": "исламски учењаци",
+    "Blogs": "Блогови",
+    "Help Center": "Центар за помоћ",
+    "Contact": "Контактирајте нас",
+    "Privacy Policy": "Политика приватности",
+    "Terms & Conditions": "Услови и одредбе"
   },
   "st": {
     "Next Prayer": "Thapelo e Latelang",
@@ -29360,7 +30608,15 @@
     "All Deen Islam services": "Litšebeletso tsohle tsa Deen Islam",
     "View All Prayer Times": "Sheba Linako Tsohle Tsa Thapelo",
     "Starts in": "E qala ka",
-    "Daily Prayer": "Borapeli ba Letsatsi le Letsatsi"
+    "Daily Prayer": "Borapeli ba Letsatsi le Letsatsi",
+    "About Us": "Mabapi le Rona",
+    "Features": "Likarolo tsa app",
+    "Scholars": "Litsebi tsa Maislamo",
+    "Blogs": "Li-blogs",
+    "Help Center": "Setsi sa Thuso",
+    "Contact": "Ikopanye le Rona",
+    "Privacy Policy": "Leano la Lekunutu",
+    "Terms & Conditions": "Melao le Maemo"
   },
   "crs": {
     "Next Prayer": "Prosen lapriyer",
@@ -29547,7 +30803,15 @@
     "All Deen Islam services": "tou bann servis Deen Islam",
     "View All Prayer Times": "vwar tou bann ler lapriyer",
     "Starts in": "i komans an",
-    "Daily Prayer": "Ladorasyon toulezour"
+    "Daily Prayer": "Ladorasyon toulezour",
+    "About Us": "konsernan nou",
+    "Features": "bann karakteristik app",
+    "Scholars": "bann savan Islamik",
+    "Blogs": "bann blog",
+    "Help Center": "Sant Led",
+    "Contact": "kontakte nou",
+    "Privacy Policy": "Polisi pou protez lenformasyon personnel",
+    "Terms & Conditions": "bann term ek kondisyon"
   },
   "shn": {
     "Next Prayer": "ပၢင်ယွၼ်းသူးထႅင်ႈ",
@@ -29734,7 +30998,15 @@
     "All Deen Islam services": "ၵၢၼ်ပၼ်တၢင်းၸွႆႈထႅမ် Deen ဢိတ်ႉသလမ်း တင်းမူတ်း",
     "View All Prayer Times": "တူၺ်းၶၢဝ်းယၢမ်းယွၼ်းသူးတင်းမူတ်း",
     "Starts in": "တႄႇမိူဝ်ႈပီ 2019 ။",
-    "Daily Prayer": "ဝႆႈၽြႃးၵူႈဝၼ်း"
+    "Daily Prayer": "ဝႆႈၽြႃးၵူႈဝၼ်း",
+    "About Us": "လွင်ႈႁဝ်းၶႃႈ",
+    "Features": "ၽွၼ်းလီ ဢႅပ်ႉ",
+    "Scholars": "ၽူႈလူင်ႉလႅၼ်ႇ ဢိတ်ႉသလမ်းၶဝ်",
+    "Blogs": "ပလွၵ်ႉ",
+    "Help Center": "သုၼ်ၸွႆႈထႅမ်",
+    "Contact": "ၵပ်းသိုပ်ႇမႃးလႆႈၶႃႈ",
+    "Privacy Policy": "ပိူင်ၵၢၼ်သုၼ်ႇတူဝ်",
+    "Terms & Conditions": "ၶေႃႈမၵ်းမၼ်ႈ လႄႈ ၶေႃႈၸီႉသင်ႇ"
   },
   "sn": {
     "Next Prayer": "Munamato Unotevera",
@@ -29921,7 +31193,15 @@
     "All Deen Islam services": "Masevhisi ese eDeen Islam",
     "View All Prayer Times": "Ona Nguva Dzose dzeminamato",
     "Starts in": "Inotanga mukati",
-    "Daily Prayer": "Kunamata Kwezuva Nezuva"
+    "Daily Prayer": "Kunamata Kwezuva Nezuva",
+    "About Us": "Pamusoro pedu",
+    "Features": "App features",
+    "Scholars": "Nyanzvi dzechiIslam",
+    "Blogs": "Blogs",
+    "Help Center": "Nzvimbo yekubatsira",
+    "Contact": "Contact Us",
+    "Privacy Policy": "Mutemo wekuvanzika",
+    "Terms & Conditions": "Terms and Conditions"
   },
   "scn": {
     "Next Prayer": "Prighera appressu",
@@ -30108,7 +31388,15 @@
     "All Deen Islam services": "Tutti li sirvizzi di Deen Islam",
     "View All Prayer Times": "Visualizza tutti li tempi di prighera",
     "Starts in": "Accumincia ntô 2012",
-    "Daily Prayer": "Cultu cutidianu"
+    "Daily Prayer": "Cultu cutidianu",
+    "About Us": "Supra Nui",
+    "Features": "Funziunalità di l'app",
+    "Scholars": "Sturiusi islamici",
+    "Blogs": "Blog",
+    "Help Center": "Centru d'aiutu",
+    "Contact": "Cuntattaci",
+    "Privacy Policy": "Pulìtica di privacy",
+    "Terms & Conditions": "Termini e cunnizzioni"
   },
   "szl": {
     "Next Prayer": "Dalszy rzykanie",
@@ -30295,7 +31583,15 @@
     "All Deen Islam services": "wszyske usługi Deen Islam",
     "View All Prayer Times": "Pokaż wszyske czasy rzykanio",
     "Starts in": "Zaczyno sie w",
-    "Daily Prayer": "Dziynne kult"
+    "Daily Prayer": "Dziynne kult",
+    "About Us": "Ô nas",
+    "Features": "Funkcyje aplikacyje",
+    "Scholars": "Islamscy uczōne",
+    "Blogs": "Blogi",
+    "Help Center": "Cyntrum Pomocy",
+    "Contact": "Skōntaktuj sie z nami",
+    "Privacy Policy": "Polityka prywatności",
+    "Terms & Conditions": "Warōnki"
   },
   "sd": {
     "Next Prayer": "ايندڙ دعا",
@@ -30482,7 +31778,15 @@
     "All Deen Islam services": "سڀ دين اسلام خدمتون",
     "View All Prayer Times": "سڀ نماز جا وقت ڏسو",
     "Starts in": "۾ شروع ٿئي ٿو",
-    "Daily Prayer": "روزانه عبادت"
+    "Daily Prayer": "روزانه عبادت",
+    "About Us": "اسان جي باري ۾",
+    "Features": "ايپ خاصيتون",
+    "Scholars": "اسلامي عالمن",
+    "Blogs": "بلاگ",
+    "Help Center": "مدد مرڪز",
+    "Contact": "اسان سان رابطو ڪريو",
+    "Privacy Policy": "رازداري پاليسي",
+    "Terms & Conditions": "شرط ۽ ضابطا"
   },
   "si": {
     "Next Prayer": "ඊළඟ යාච්ඤාව",
@@ -30669,7 +31973,15 @@
     "All Deen Islam services": "සියලුම ඩීන් ඉස්ලාම් සේවාවන්",
     "View All Prayer Times": "සියලුම යාච්ඤා වේලාවන් බලන්න",
     "Starts in": "තුළ ආරම්භ වේ",
-    "Daily Prayer": "දෛනික නමස්කාරය"
+    "Daily Prayer": "දෛනික නමස්කාරය",
+    "About Us": "අපි ගැන",
+    "Features": "යෙදුම් විශේෂාංග",
+    "Scholars": "ඉස්ලාමීය විද්වතුන්",
+    "Blogs": "බ්ලොග්",
+    "Help Center": "උපකාරක මධ්යස්ථානය",
+    "Contact": "අප අමතන්න",
+    "Privacy Policy": "රහස්‍යතා ප්‍රතිපත්තිය",
+    "Terms & Conditions": "නියමයන් සහ කොන්දේසි"
   },
   "sk": {
     "Next Prayer": "Ďalšia modlitba",
@@ -30856,7 +32168,15 @@
     "All Deen Islam services": "Všetky služby Deen Islam",
     "View All Prayer Times": "Zobraziť všetky časy modlitieb",
     "Starts in": "Začína v",
-    "Daily Prayer": "Denné uctievanie"
+    "Daily Prayer": "Denné uctievanie",
+    "About Us": "O nás",
+    "Features": "Funkcie aplikácie",
+    "Scholars": "islamskí učenci",
+    "Blogs": "Blogy",
+    "Help Center": "Centrum pomoci",
+    "Contact": "Kontaktujte nás",
+    "Privacy Policy": "Zásady ochrany osobných údajov",
+    "Terms & Conditions": "Zmluvné podmienky"
   },
   "sl": {
     "Next Prayer": "Naslednja molitev",
@@ -31043,7 +32363,15 @@
     "All Deen Islam services": "Vse storitve Deen Islam",
     "View All Prayer Times": "Oglejte si vse čase molitve",
     "Starts in": "Začne se v",
-    "Daily Prayer": "Dnevno bogoslužje"
+    "Daily Prayer": "Dnevno bogoslužje",
+    "About Us": "O nas",
+    "Features": "Funkcije aplikacije",
+    "Scholars": "islamski učenjaki",
+    "Blogs": "Blogi",
+    "Help Center": "Center za pomoč",
+    "Contact": "Kontaktirajte nas",
+    "Privacy Policy": "Politika zasebnosti",
+    "Terms & Conditions": "Pogoji"
   },
   "so": {
     "Next Prayer": "Ducada Xigta",
@@ -31230,7 +32558,15 @@
     "All Deen Islam services": "Dhamaan adeegyada diinta Islaamka",
     "View All Prayer Times": "Daawo Wakhtiga Salaada Oo Dhan",
     "Starts in": "Ka bilaabma",
-    "Daily Prayer": "Cibaadada Maalinlaha ah"
+    "Daily Prayer": "Cibaadada Maalinlaha ah",
+    "About Us": "Annaga",
+    "Features": "Astaamaha App-ka",
+    "Scholars": "Culimada islaamka",
+    "Blogs": "Blogs",
+    "Help Center": "Xarunta Caawinta",
+    "Contact": "Nala Soo Xidhiidh",
+    "Privacy Policy": "Siyaasadda Qarsoonnimada",
+    "Terms & Conditions": "Shuruudaha iyo Shuruudaha"
   },
   "es": {
     "Next Prayer": "Siguiente oración",
@@ -31417,7 +32753,15 @@
     "All Deen Islam services": "Todos los servicios de Deen Islam",
     "View All Prayer Times": "Ver todos los tiempos de oración",
     "Starts in": "Comienza en",
-    "Daily Prayer": "Adoración diaria"
+    "Daily Prayer": "Adoración diaria",
+    "About Us": "Sobre nosotros",
+    "Features": "Características de la aplicación",
+    "Scholars": "Eruditos islámicos",
+    "Blogs": "Blogs",
+    "Help Center": "Centro de ayuda",
+    "Contact": "Contáctenos",
+    "Privacy Policy": "Política de privacidad",
+    "Terms & Conditions": "Términos y condiciones"
   },
   "su": {
     "Next Prayer": "Doa Salajengna",
@@ -31604,7 +32948,15 @@
     "All Deen Islam services": "Sadaya jasa Deen Islam",
     "View All Prayer Times": "Tingali Sadayana Waktu Sholat",
     "Starts in": "Dimimitian di",
-    "Daily Prayer": "Ibadah Sapopoé"
+    "Daily Prayer": "Ibadah Sapopoé",
+    "About Us": "Ngeunaan Urang",
+    "Features": "Fitur aplikasi",
+    "Scholars": "Ulama Islam",
+    "Blogs": "Blog",
+    "Help Center": "Puseur Pitulung",
+    "Contact": "Kontak Kami",
+    "Privacy Policy": "Kawijakan Privasi",
+    "Terms & Conditions": "Sarat jeung Kaayaan"
   },
   "sw": {
     "Next Prayer": "Sala Inayofuata",
@@ -31791,7 +33143,15 @@
     "All Deen Islam services": "Huduma zote za Dini ya Kiislamu",
     "View All Prayer Times": "Tazama Nyakati Zote za Maombi",
     "Starts in": "Huanza ndani",
-    "Daily Prayer": "Ibada ya Kila Siku"
+    "Daily Prayer": "Ibada ya Kila Siku",
+    "About Us": "Kuhusu Sisi",
+    "Features": "Vipengele vya programu",
+    "Scholars": "Wanazuoni wa Kiislamu",
+    "Blogs": "Blogu",
+    "Help Center": "Kituo cha Usaidizi",
+    "Contact": "Wasiliana Nasi",
+    "Privacy Policy": "Sera ya Faragha",
+    "Terms & Conditions": "Vigezo na Masharti"
   },
   "ss": {
     "Next Prayer": "Umthandazo Lolandzelako",
@@ -31978,7 +33338,15 @@
     "All Deen Islam services": "Tonkhe tinsita te-Deen Islam",
     "View All Prayer Times": "Buka Tonkhe Tikhatsi Temthandazo",
     "Starts in": "Kucala nga-2019.",
-    "Daily Prayer": "Kukhonta Kwamalanga Onkhe"
+    "Daily Prayer": "Kukhonta Kwamalanga Onkhe",
+    "About Us": "Lwati lolumayelana nenhlangano yetfu",
+    "Features": "Timphawu te-app",
+    "Scholars": "Tifundziswa temaSulumane",
+    "Blogs": "Emabhulogi",
+    "Help Center": "Sikhungo Selusito",
+    "Contact": "Xhumana Natsi",
+    "Privacy Policy": "Inchubomgomo Yetimfihlo",
+    "Terms & Conditions": "Imigomo nemibandzela"
   },
   "sv": {
     "Next Prayer": "Nästa bön",
@@ -32165,7 +33533,15 @@
     "All Deen Islam services": "Alla Deen Islam-tjänster",
     "View All Prayer Times": "Se alla bönetider",
     "Starts in": "Börjar in",
-    "Daily Prayer": "Daglig gudstjänst"
+    "Daily Prayer": "Daglig gudstjänst",
+    "About Us": "Om oss",
+    "Features": "Appfunktioner",
+    "Scholars": "Islamiska lärda",
+    "Blogs": "Bloggar",
+    "Help Center": "Hjälpcenter",
+    "Contact": "Kontakta oss",
+    "Privacy Policy": "Sekretesspolicy",
+    "Terms & Conditions": "Regler och villkor"
   },
   "tg": {
     "Next Prayer": "Дуои навбатӣ",
@@ -32352,7 +33728,15 @@
     "All Deen Islam services": "Ҳама хидматҳои Дин Ислом",
     "View All Prayer Times": "Ҳамаи вақтҳои намозро бинед",
     "Starts in": "Оғоз мешавад",
-    "Daily Prayer": "Ибодати ҳаррӯза"
+    "Daily Prayer": "Ибодати ҳаррӯза",
+    "About Us": "Дар бораи мо",
+    "Features": "Хусусиятҳои барнома",
+    "Scholars": "уламои ислом",
+    "Blogs": "Блогҳо",
+    "Help Center": "Маркази кӯмак",
+    "Contact": "Бо мо тамос гиред",
+    "Privacy Policy": "Сиёсати махфият",
+    "Terms & Conditions": "Шартҳо ва шартҳо"
   },
   "ta": {
     "Next Prayer": "அடுத்த பிரார்த்தனை",
@@ -32539,7 +33923,15 @@
     "All Deen Islam services": "அனைத்து தீன் இஸ்லாம் சேவைகள்",
     "View All Prayer Times": "அனைத்து பிரார்த்தனை நேரங்களையும் காண்க",
     "Starts in": "இல் தொடங்குகிறது",
-    "Daily Prayer": "தினசரி வழிபாடு"
+    "Daily Prayer": "தினசரி வழிபாடு",
+    "About Us": "எங்களைப் பற்றி",
+    "Features": "பயன்பாட்டின் அம்சங்கள்",
+    "Scholars": "இஸ்லாமிய அறிஞர்கள்",
+    "Blogs": "வலைப்பதிவுகள்",
+    "Help Center": "உதவி மையம்",
+    "Contact": "எங்களை தொடர்பு கொள்ளவும்",
+    "Privacy Policy": "தனியுரிமைக் கொள்கை",
+    "Terms & Conditions": "விதிமுறைகள் மற்றும் நிபந்தனைகள்"
   },
   "tt": {
     "Next Prayer": "Киләсе дога",
@@ -32726,7 +34118,15 @@
     "All Deen Islam services": "Барлык дин Ислам хезмәтләре",
     "View All Prayer Times": "Барлык дога вакытларын карау",
     "Starts in": "Башлана",
-    "Daily Prayer": "Көндәлек гыйбадәт"
+    "Daily Prayer": "Көндәлек гыйбадәт",
+    "About Us": "Безнең турында",
+    "Features": "Кушымта үзенчәлекләре",
+    "Scholars": "Ислам галимнәре",
+    "Blogs": "Блоглар",
+    "Help Center": "Ярдәм үзәге",
+    "Contact": "Безнең белән элемтәгә керегез",
+    "Privacy Policy": "Хосусыйлык политикасы",
+    "Terms & Conditions": "Шартлар"
   },
   "te": {
     "Next Prayer": "తదుపరి ప్రార్థన",
@@ -32913,7 +34313,15 @@
     "All Deen Islam services": "అన్ని దీన్ ఇస్లాం సేవలు",
     "View All Prayer Times": "అన్ని ప్రార్థన సమయాలను వీక్షించండి",
     "Starts in": "లో ప్రారంభమవుతుంది",
-    "Daily Prayer": "రోజువారీ ఆరాధన"
+    "Daily Prayer": "రోజువారీ ఆరాధన",
+    "About Us": "మా గురించి",
+    "Features": "యాప్ ఫీచర్లు",
+    "Scholars": "ఇస్లామిక్ పండితులు",
+    "Blogs": "బ్లాగులు",
+    "Help Center": "సహాయ కేంద్రం",
+    "Contact": "మమ్మల్ని సంప్రదించండి",
+    "Privacy Policy": "గోప్యతా విధానం",
+    "Terms & Conditions": "నిబంధనలు మరియు షరతులు"
   },
   "tet": {
     "Next Prayer": "Orasaun tuirmai",
@@ -33100,7 +34508,15 @@
     "All Deen Islam services": "Servisu Deen Islam hotu-hotu",
     "View All Prayer Times": "Haree Tempu Orasaun Hotu-hotu",
     "Starts in": "Hahú iha",
-    "Daily Prayer": "Adorasaun loroloron nian"
+    "Daily Prayer": "Adorasaun loroloron nian",
+    "About Us": "Kona-ba Ami",
+    "Features": "Karakterístika sira aplikasaun nian",
+    "Scholars": "Matenek-na'in islámiku sira",
+    "Blogs": "Blog sira",
+    "Help Center": "Sentru Ajuda",
+    "Contact": "Kontaktu Ami",
+    "Privacy Policy": "Polítika Privasidade",
+    "Terms & Conditions": "Termu no Kondisaun sira"
   },
   "th": {
     "Next Prayer": "คำอธิษฐานต่อไป",
@@ -33287,7 +34703,15 @@
     "All Deen Islam services": "บริการดีนอิสลามทั้งหมด",
     "View All Prayer Times": "ดูเวลาละหมาดทั้งหมด",
     "Starts in": "เริ่มใน",
-    "Daily Prayer": "นมัสการทุกวัน"
+    "Daily Prayer": "นมัสการทุกวัน",
+    "About Us": "เกี่ยวกับเรา",
+    "Features": "คุณสมบัติของแอพ",
+    "Scholars": "นักวิชาการอิสลาม",
+    "Blogs": "บล็อก",
+    "Help Center": "ศูนย์ช่วยเหลือ",
+    "Contact": "ติดต่อเรา",
+    "Privacy Policy": "นโยบายความเป็นส่วนตัว",
+    "Terms & Conditions": "ข้อกำหนดและเงื่อนไข"
   },
   "ti": {
     "Next Prayer": "ዝቕጽል ጸሎት",
@@ -33474,7 +34898,15 @@
     "All Deen Islam services": "ኩሉ ኣገልግሎት ዲን ኢስላም",
     "View All Prayer Times": "ኩሉ ናይ ጸሎት ግዜ ርአ",
     "Starts in": "ኣብ ዝጅምር",
-    "Daily Prayer": "መዓልታዊ ኣምልኾ"
+    "Daily Prayer": "መዓልታዊ ኣምልኾ",
+    "About Us": "ብዛዕባና",
+    "Features": "ናይ ኣፕ ባህርያት",
+    "Scholars": "ሊቃውንቲ እስላም",
+    "Blogs": "ብሎግስ",
+    "Help Center": "ማእከል ሓገዝ",
+    "Contact": "ርኸቡና",
+    "Privacy Policy": "ፖሊሲ ውልቃዊ ሓበሬታ",
+    "Terms & Conditions": "ውዕላትን ቅጥዕታትን"
   },
   "ts": {
     "Next Prayer": "Xikhongelo lexi landzelaka",
@@ -33661,7 +35093,15 @@
     "All Deen Islam services": "Vukorhokeri hinkwabyo bya Deen Islam",
     "View All Prayer Times": "Languta Minkarhi Hinkwayo Ya Xikhongelo",
     "Starts in": "Ku sungula hi",
-    "Daily Prayer": "Vugandzeri Bya Siku Na Siku"
+    "Daily Prayer": "Vugandzeri Bya Siku Na Siku",
+    "About Us": "Malunghana Na Hina",
+    "Features": "Swihlawulekisi swa app",
+    "Scholars": "Swidyondzi swa Vuislem",
+    "Blogs": "Tiblog ta ti-blog",
+    "Help Center": "Senthara ya Mpfuneto",
+    "Contact": "Tihlanganise na Hina",
+    "Privacy Policy": "Pholisi ya Vuhlayiseki bya Swihundla",
+    "Terms & Conditions": "Mimpimanyeto na Swipimelo"
   },
   "tn": {
     "Next Prayer": "Thapelo e e latelang",
@@ -33848,7 +35288,15 @@
     "All Deen Islam services": "Ditirelo tsotlhe tsa Deen Islam",
     "View All Prayer Times": "Leba Dinako Tsotlhe Tsa Thapelo",
     "Starts in": "E simolola ka",
-    "Daily Prayer": "Kobamelo ya Letsatsi le Letsatsi"
+    "Daily Prayer": "Kobamelo ya Letsatsi le Letsatsi",
+    "About Us": "Ka ga Rona",
+    "Features": "Ditiriso tsa tiriswa",
+    "Scholars": "Bakanoki ba Boiselamo",
+    "Blogs": "Diathikele tsa blog ya mo inthaneteng",
+    "Help Center": "Lefelo la Thuso",
+    "Contact": "Ikgolaganye le Rona",
+    "Privacy Policy": "Pholisi ya Bosephiri",
+    "Terms & Conditions": "Melawana le Maemo"
   },
   "tr": {
     "Next Prayer": "Sonraki Dua",
@@ -34035,7 +35483,15 @@
     "All Deen Islam services": "Tüm Deen İslam hizmetleri",
     "View All Prayer Times": "Tüm Namaz Vakitlerini Görüntüle",
     "Starts in": "Başlıyor",
-    "Daily Prayer": "Günlük İbadet"
+    "Daily Prayer": "Günlük İbadet",
+    "About Us": "Hakkımızda",
+    "Features": "Uygulama özellikleri",
+    "Scholars": "İslam alimleri",
+    "Blogs": "Bloglar",
+    "Help Center": "Yardım Merkezi",
+    "Contact": "Bize Ulaşın",
+    "Privacy Policy": "Gizlilik Politikası",
+    "Terms & Conditions": "Şartlar ve Koşullar"
   },
   "tk": {
     "Next Prayer": "Indiki namaz",
@@ -34222,7 +35678,15 @@
     "All Deen Islam services": "Din Yslamyň ähli hyzmatlary",
     "View All Prayer Times": "Prayerhli doga wagtlaryny görüň",
     "Starts in": "Başlaýar",
-    "Daily Prayer": "Gündelik ybadat"
+    "Daily Prayer": "Gündelik ybadat",
+    "About Us": "Biz hakda",
+    "Features": "Programma aýratynlyklary",
+    "Scholars": "Yslam alymlary",
+    "Blogs": "Bloglar",
+    "Help Center": "Kömek merkezi",
+    "Contact": "Biz bilen habarlaşyň",
+    "Privacy Policy": "Gizlinlik syýasaty",
+    "Terms & Conditions": "Şertler we şertler"
   },
   "ak": {
     "Next Prayer": "Mpaebɔ a Edi Hɔ",
@@ -34409,7 +35873,15 @@
     "All Deen Islam services": "Deen Islam som nyinaa",
     "View All Prayer Times": "Hwɛ Mpaebɔ Bere Nyinaa",
     "Starts in": "Fi ase wɔ",
-    "Daily Prayer": "Daa Som a Wɔyɛ"
+    "Daily Prayer": "Daa Som a Wɔyɛ",
+    "About Us": "Yɛn Ho Nsɛm",
+    "Features": "App no mu nneɛma",
+    "Scholars": "Nkramofo nhomanimfo",
+    "Blogs": "Blog ahorow a wɔde kyerɛw nsɛm",
+    "Help Center": "Ɔdefoɔ mmoa beaeɛ",
+    "Contact": "Di Yɛn Nkitahodi",
+    "Privacy Policy": "Kokoam Nsɛm Ho Nhyehyɛe",
+    "Terms & Conditions": "Wɛbsaet yi a wɔde bedi dwuma ho nhyehyɛe"
   },
   "uk": {
     "Next Prayer": "Наступна молитва",
@@ -34596,7 +36068,15 @@
     "All Deen Islam services": "Усі послуги Deen Islam",
     "View All Prayer Times": "Переглянути всі часи молитов",
     "Starts in": "Починається в",
-    "Daily Prayer": "Щоденне богослужіння"
+    "Daily Prayer": "Щоденне богослужіння",
+    "About Us": "Про нас",
+    "Features": "Особливості програми",
+    "Scholars": "ісламські вчені",
+    "Blogs": "Блоги",
+    "Help Center": "Довідковий центр",
+    "Contact": "Зв'яжіться з нами",
+    "Privacy Policy": "Політика конфіденційності",
+    "Terms & Conditions": "Правила та умови"
   },
   "ur": {
     "Next Prayer": "اگلی نماز",
@@ -34783,7 +36263,15 @@
     "All Deen Islam services": "تمام دین اسلام خدمات",
     "View All Prayer Times": "نماز کے تمام اوقات دیکھیں",
     "Starts in": "میں شروع ہوتا ہے۔",
-    "Daily Prayer": "روزانہ کی عبادت"
+    "Daily Prayer": "روزانہ کی عبادت",
+    "About Us": "ہمارے بارے میں",
+    "Features": "ایپ کی خصوصیات",
+    "Scholars": "علمائے اسلام",
+    "Blogs": "بلاگز",
+    "Help Center": "امدادی مرکز",
+    "Contact": "ہم سے رابطہ کریں۔",
+    "Privacy Policy": "رازداری کی پالیسی",
+    "Terms & Conditions": "شرائط و ضوابط"
   },
   "ug": {
     "Next Prayer": "كېيىنكى دۇئا",
@@ -34970,7 +36458,15 @@
     "All Deen Islam services": "بارلىق دىن ئىسلام مۇلازىمەتلىرى",
     "View All Prayer Times": "بارلىق دۇئا ۋاقىتلىرىنى كۆرۈش",
     "Starts in": "باشلىنىدۇ",
-    "Daily Prayer": "كۈندىلىك ئىبادەت"
+    "Daily Prayer": "كۈندىلىك ئىبادەت",
+    "About Us": "بىز ھەققىدە",
+    "Features": "ئەپ ئىقتىدارلىرى",
+    "Scholars": "ئىسلام ئۆلىمالىرى",
+    "Blogs": "بىلوگ",
+    "Help Center": "ياردەم مەركىزى",
+    "Contact": "بىز بىلەن ئالاقىلىشىڭ",
+    "Privacy Policy": "مەخپىيەتلىك تۈزۈمى",
+    "Terms & Conditions": "شەرت ۋە شەرت"
   },
   "uz": {
     "Next Prayer": "Keyingi ibodat",
@@ -35157,7 +36653,15 @@
     "All Deen Islam services": "Barcha Din Islom xizmatlari",
     "View All Prayer Times": "Barcha namoz vaqtlarini ko'rish",
     "Starts in": "Boshlanadi",
-    "Daily Prayer": "Kundalik ibodat"
+    "Daily Prayer": "Kundalik ibodat",
+    "About Us": "Biz haqimizda",
+    "Features": "Ilova xususiyatlari",
+    "Scholars": "Islom ulamolari",
+    "Blogs": "Bloglar",
+    "Help Center": "Yordam markazi",
+    "Contact": "Biz bilan bog'laning",
+    "Privacy Policy": "Maxfiylik siyosati",
+    "Terms & Conditions": "Foydalanish shartlari"
   },
   "vi": {
     "Next Prayer": "Lời cầu nguyện tiếp theo",
@@ -35344,7 +36848,15 @@
     "All Deen Islam services": "Tất cả các dịch vụ của Deen Islam",
     "View All Prayer Times": "Xem tất cả thời gian cầu nguyện",
     "Starts in": "Bắt đầu vào",
-    "Daily Prayer": "thờ cúng hàng ngày"
+    "Daily Prayer": "thờ cúng hàng ngày",
+    "About Us": "Về chúng tôi",
+    "Features": "Tính năng ứng dụng",
+    "Scholars": "học giả Hồi giáo",
+    "Blogs": "Blog",
+    "Help Center": "Trung tâm trợ giúp",
+    "Contact": "Liên hệ với chúng tôi",
+    "Privacy Policy": "Chính sách bảo mật",
+    "Terms & Conditions": "Điều khoản và Điều kiện"
   },
   "cy": {
     "Next Prayer": "Gweddi Nesaf",
@@ -35531,7 +37043,15 @@
     "All Deen Islam services": "Holl wasanaethau Deen Islam",
     "View All Prayer Times": "Gweld Pob Amser Gweddi",
     "Starts in": "Yn dechrau yn",
-    "Daily Prayer": "Addoliad Beunyddiol"
+    "Daily Prayer": "Addoliad Beunyddiol",
+    "About Us": "Amdanom Ni",
+    "Features": "Nodweddion app",
+    "Scholars": "Ysgolheigion Islamaidd",
+    "Blogs": "Blogiau",
+    "Help Center": "Canolfan Gymorth",
+    "Contact": "Cysylltwch â Ni",
+    "Privacy Policy": "Polisi Preifatrwydd",
+    "Terms & Conditions": "Telerau ac Amodau"
   },
   "xh": {
     "Next Prayer": "Umthandazo Olandelayo",
@@ -35718,7 +37238,15 @@
     "All Deen Islam services": "Zonke iinkonzo zeDeen Islam",
     "View All Prayer Times": "Jonga Onke Amaxesha Omthandazo",
     "Starts in": "Iqala ngo",
-    "Daily Prayer": "Unqulo Lwemihla Ngemihla"
+    "Daily Prayer": "Unqulo Lwemihla Ngemihla",
+    "About Us": "Malunga Nathi",
+    "Features": "Iimpawu ze-App",
+    "Scholars": "Abaphengululi bamaSilamsi",
+    "Blogs": "Iiblogi",
+    "Help Center": "Iziko loNcedo",
+    "Contact": "Qhagamshelana nathi",
+    "Privacy Policy": "Umgaqo-nkqubo wabucala",
+    "Terms & Conditions": "Imigaqo neMiqathango"
   },
   "yi": {
     "Next Prayer": "נעקסטע תפילה",
@@ -35905,7 +37433,15 @@
     "All Deen Islam services": "כל דין איסלאם באַדינונגס",
     "View All Prayer Times": "זען אַלע תפילה צייט",
     "Starts in": "הייבט זיך אן",
-    "Daily Prayer": "טעגלעך דינען"
+    "Daily Prayer": "טעגלעך דינען",
+    "About Us": "וועגן אונדז",
+    "Features": "אַפּ פֿעיִקייטן",
+    "Scholars": "יסלאַמיק געלערנטע",
+    "Blogs": "בלאָגס",
+    "Help Center": "הילף צענטער",
+    "Contact": "קאָנטאַקט אונדז",
+    "Privacy Policy": "פּריוואַטקייט פּאָליטיק",
+    "Terms & Conditions": "תּנאָים און קאָנדיטיאָנס"
   },
   "yo": {
     "Next Prayer": "Àdúrà Tó Tẹ̀lé",
@@ -36092,7 +37628,15 @@
     "All Deen Islam services": "Gbogbo awọn iṣẹ Deen Islam",
     "View All Prayer Times": "Wo Gbogbo Akoko Adura",
     "Starts in": "Bẹrẹ ni",
-    "Daily Prayer": "Ijosin Ojoojumọ"
+    "Daily Prayer": "Ijosin Ojoojumọ",
+    "About Us": "Nipa Wa",
+    "Features": "App awọn ẹya ara ẹrọ",
+    "Scholars": "Awọn ọjọgbọn Islam",
+    "Blogs": "Awọn bulọọgi",
+    "Help Center": "Ile-iṣẹ Iranlọwọ",
+    "Contact": "Kan si Wa",
+    "Privacy Policy": "Asiri Afihan",
+    "Terms & Conditions": "Awọn ofin ati ipo"
   },
   "yua": {
     "Next Prayer": "U láak' payalchi'",
@@ -36279,7 +37823,15 @@
     "All Deen Islam services": "Tuláakal le áantajo'ob Deen Islam",
     "View All Prayer Times": "Ilawil tuláakal u súutukil payalchi'",
     "Starts in": "ku káajal",
-    "Daily Prayer": "Adoración Sáansamal"
+    "Daily Prayer": "Adoración Sáansamal",
+    "About Us": "Tu yo'olal to'on",
+    "Features": "U yáantajo'ob le app",
+    "Scholars": "aj ka'ansajo'ob islámicos",
+    "Blogs": "Blogs",
+    "Help Center": "U chúumukil áantaj",
+    "Contact": "T'aan yéetel to'on",
+    "Privacy Policy": "Política ti' yojeta'al mixba'al",
+    "Terms & Conditions": "Términos yéetel condiciones"
   },
   "zu": {
     "Next Prayer": "Umthandazo Olandelayo",
@@ -36466,6 +38018,54 @@
     "All Deen Islam services": "Zonke izinkonzo ze-Deen Islam",
     "View All Prayer Times": "Buka Zonke Izikhathi Zokuthandaza",
     "Starts in": "Iqala ngo",
-    "Daily Prayer": "Ukukhulekela Kwansuku Zonke"
+    "Daily Prayer": "Ukukhulekela Kwansuku Zonke",
+    "About Us": "Mayelana Nathi",
+    "Features": "Izici zohlelo lokusebenza",
+    "Scholars": "Izazi zamaSulumane",
+    "Blogs": "Amabhulogi",
+    "Help Center": "Isikhungo Sosizo",
+    "Contact": "Xhumana nathi",
+    "Privacy Policy": "Inqubomgomo Yobumfihlo",
+    "Terms & Conditions": "Imigomo Nemibandela"
+  },
+  "ber": {
+    "About Us": "Ɣef-neɣ",
+    "Features": "Tiskanin n Useqdec",
+    "Scholars": "Imusnawen n tneslemt",
+    "Blogs": "Iblugen",
+    "Help Center": "Alemmas n tallelt",
+    "Contact": "Ḥader tarbaɛt-nneɣ",
+    "Privacy Policy": "Tasertit n Tuffra",
+    "Terms & Conditions": "Tiwtilin d tewtilin",
+    "Home": "Axxam",
+    "Qibla Direction": "Taswiɛt n Qibla",
+    "Nearby Mosques": "Timesgidiwin iqerben",
+    "Ramadan": "Remḍan",
+    "Islamic Calendar": "Taseɣrut tineslemt",
+    "Knowledge": "Tussna",
+    "Community": "Tametti",
+    "Downloads": "Asekles",
+    "Bookmarks": "Tismektiwin n yidlisen",
+    "Settings": "Islugnan"
+  },
+  "ce": {
+    "About Us": "Тхоьх лаьцна",
+    "Features": "Аппликацин башхаллаш",
+    "Scholars": "Бусулба динан Ӏеламнах .",
+    "Blogs": "Блогаш",
+    "Help Center": "ГӀоьналлин центр",
+    "Contact": "Тхоьца зӀене вала",
+    "Privacy Policy": "Къайленан политика",
+    "Terms & Conditions": "Бехкамаш а, бехкамаш а",
+    "Home": "ЦӀа",
+    "Qibla Direction": "Къибла агӀо",
+    "Nearby Mosques": "Уллера маьждигаш",
+    "Ramadan": "Рамадан бутт",
+    "Islamic Calendar": "Исламан рузма",
+    "Knowledge": "Ӏилма .",
+    "Community": "Юкъаралла",
+    "Downloads": "Скачать деш",
+    "Bookmarks": "Закладкаш",
+    "Settings": "Настройкаш"
   }
 }

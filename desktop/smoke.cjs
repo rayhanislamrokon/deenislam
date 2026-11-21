@@ -68,6 +68,43 @@ app.whenReady().then(async () => {
   assert.equal(home.remoteScripts, 0);
   assert.ok(home.sidebarWidth > 100, 'Shared CSS must be applied');
   await screenshot('home');
+  for (const width of [320,375,420,479,551,680,811,1440]) {
+    win.setContentSize(width, 960);
+    await new Promise(resolve => setTimeout(resolve, 120));
+    const header = await evaluate(`(() => {
+      const bar=document.querySelector('.topbar');
+      const bounds=bar.getBoundingClientRect();
+      const controls=[...bar.children].filter(el=>getComputedStyle(el).display!=='none').map(el=>{
+        const r=el.getBoundingClientRect();return {name:el.className,left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+      });
+      return {right:bounds.right,controls,greeting:getComputedStyle(bar.querySelector('.profile>span')).display};
+    })()`);
+    if(width<=680){
+      assert.equal(header.greeting,'none','Mobile profile greeting must be collapsed');
+      const controls=header.controls.sort((a,b)=>a.left-b.left);
+      for(let i=0;i<controls.length;i++){
+        assert.ok(controls[i].right<=header.right+1,'Header control overflows at '+width+': '+controls[i].name);
+        if(i)assert.ok(controls[i-1].right<=controls[i].left+1,'Header controls overlap at '+width+': '+JSON.stringify(controls));
+      }
+    }else assert.notEqual(header.greeting,'none','Desktop profile greeting remains visible');
+    if(width===479)await screenshot('mobile-header-479');
+  }
+  console.log('[smoke] Header controls fit at 320, 375, 420, 479, 551, 680, 811 and 1440px.');
+  for (const width of [375,551,811,1017,1221,1621]) {
+    win.setContentSize(width, 1000);
+    await evaluate(`document.querySelector('.sidebar').style.display='none';document.querySelector('.workspace').style.cssText='width:100%;margin:0;padding:0;min-width:0';document.querySelector('#deen-site-footer').scrollIntoView()`);
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const footer = await evaluate(`(() => {
+      const root=document.querySelector('#deen-site-footer'), image=root.querySelector('.site-footer-original'),content=root.querySelector('.footer-live-content');
+      const rect=root.getBoundingClientRect();
+      return {width:rect.width,overflow:root.scrollWidth>root.clientWidth+1,imageHeight:image.getBoundingClientRect().height,contentTop:content.getBoundingClientRect().top+parseFloat(getComputedStyle(content).paddingTop)-rect.top};
+    })()`);
+    assert.equal(footer.overflow,false,'Footer overflow at '+width);
+    assert.ok(footer.contentTop>0,'Content has no top inset at '+width);
+    await screenshot('footer-'+width);
+    console.log('[footer]',width,footer);
+  }
+  win.setContentSize(1440,960);
   await evaluate(`[...document.querySelectorAll('.quick-access .features button')].find(x => x.querySelector('strong')?.textContent === 'Hadith').click()`);
   await waitFor(`location.pathname === '/hadith' && !document.querySelector('.quick-access')`);
   await screenshot('hadith');

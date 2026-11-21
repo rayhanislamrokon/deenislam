@@ -2,7 +2,7 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const { isInternal, HOME_URL } = require('./navigation.cjs');
 
-const DEFAULT_API = 'https://deenislam.app';
+const DEFAULT_API = 'https://api.deenislam.app';
 const CSP = [
   "default-src 'self'",
   "script-src 'self' https://accounts.google.com",
@@ -23,7 +23,7 @@ const MIME_TYPES = {
 };
 
 function getApiBase(isPackaged, override) {
-  const url = new URL(!isPackaged && override ? override : DEFAULT_API);
+  const url = new URL(override || (isPackaged ? DEFAULT_API : 'http://localhost:6002'));
   if ((url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) ||
       url.username || url.password || url.search || url.hash || url.pathname !== '/') {
     throw new Error('Desktop API must be an HTTPS origin or a local HTTP origin.');
@@ -58,10 +58,18 @@ function createAppHandler({ root, apiBase, fetchApi }) {
           ...(!['GET', 'HEAD'].includes(request.method) ? { body: Buffer.from(await request.arrayBuffer()) } : {}),
         });
         const responseHeaders = new Headers(response.headers);
+        // A website 404 or reverse-proxy HTML page is not an API response.
+        // Surface a connection error instead of letting every screen fail JSON parsing.
+        const type = responseHeaders.get('content-type') || '';
+        if (!type.includes('application/json') && !type.includes('text/event-stream') && type.includes('text/html')) {
+          console.error('[desktop] API returned HTML:', apiBase + url.pathname, response.status);
+          return Response.json({message:'The content server is unavailable. Please try again later.'}, {status:502});
+        }
         for (const name of ['content-encoding', 'content-length', 'set-cookie']) responseHeaders.delete(name);
         responseHeaders.set('Cache-Control', 'no-store');
         return new Response(response.body, { status: response.status, headers: responseHeaders });
-      } catch {
+      } catch (error) {
+        console.error('[desktop] API connection failed:', apiBase + url.pathname, error.message);
         return Response.json({ message: 'Unable to connect. Online content requires an internet connection or a running API server.' }, { status: 503 });
       }
     }

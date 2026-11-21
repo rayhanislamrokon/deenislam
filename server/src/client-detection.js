@@ -1,4 +1,8 @@
 const Bowser = require('bowser');
+function canonicalBrowser(value) {
+  const name = String(value || 'Unknown').trim();
+  return /^(?:microsoft\s+)?edge(?:\s+chromium)?$/i.test(name) ? 'Microsoft Edge' : name;
+}
 
 function detectClient(userAgent, hints = {}) {
   const ua = String(userAgent || '').slice(0, 2048);
@@ -34,6 +38,6 @@ function detectClient(userAgent, hints = {}) {
   else if (/iPad|Tablet|PlayBook|Kindle|Silk\//i.test(ua) || (/Macintosh/.test(ua) && Number(hints.maxTouchPoints) > 1) || (/Android/.test(ua) && !/Mobile/i.test(ua))) device = 'Tablet';
   else if (ios || hints.mobile === true || /Mobi|iPhone|iPod|Windows Phone|BlackBerry|BB10|KaiOS/i.test(ua)) device = 'Mobile';
   else if (device === 'Unknown' && /Windows NT|Macintosh|X11|CrOS|Linux/i.test(ua)) device = 'Desktop';
-  return { browser, os, device };
+  return { browser: canonicalBrowser(browser), os, device };
 }
-module.exports = { detectClient };
+module.exports = { detectClient, canonicalBrowser };

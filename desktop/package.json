@@ -11,10 +11,14 @@
     "start": "npm run build:ui && node start.cjs",
     "build:ui": "vite build --config vite.config.mts",
     "smoke": "npm run build:ui && node start.cjs --smoke",
+    "test:pages": "npm run build:ui && node start.cjs --parity",
     "check": "node --check main.cjs && node --check local-app.cjs && node --check start.cjs && tsc --noEmit -p tsconfig.json && node --test test/*.test.cjs",
     "pack": "npm run build:ui && electron-builder --win --dir",
     "portable": "npm run build:ui && electron-builder --win portable --x64 -c.win.artifactName=Deen-Islam-Portable-${version}-${arch}.${ext}",
-    "dist": "npm run build:ui && electron-builder --win nsis --x64"
+    "dist": "npm run build:ui && electron-builder --win nsis --x64",
+    "store": "npm run build:ui && electron-builder --config electron-builder.store.cjs --win appx --x64",
+    "test:production": "node start.cjs --api-smoke --production-api",
+    "test:auth": "node start.cjs --auth-smoke"
   },
   "build": {
     "appId": "app.deenislam.desktop",

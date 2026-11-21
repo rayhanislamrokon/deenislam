@@ -17,13 +17,14 @@ const sections = {
   'activity-log':'audit.view', 'deletion-requests':'deletions.review',
   'user-deletion-requests':'deletions.review', 'app-config':'settings.manage',
 };
-const publicActions = new Set(['login','forgot-password','verify-reset-code','reset-password']);
+const publicActions = new Set(['login','verify-login-code','forgot-password','verify-reset-code','reset-password']);
 function allowed(user, path, method) {
   if(user.adminRole === 'super_admin') return true;
   const permissions = Array.isArray(user.permissions) ? user.permissions : [];
   const has = p => permissions.includes('*') || permissions.includes(p);
   const root = path.split('/')[3];
   if(root === 'library-books' && method === 'GET' && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
+  if(root === 'library-books' && ['POST','PUT','PATCH'].includes(method) && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
   if(root === 'session' || root === 'change-password') return true;
   if(root === 'content-requests') return path === '/api/admin/content-requests/mine' && method === 'GET';
   if(root === 'media' || root === 'content-engagement') return permissions.some(p => /\.manage$/.test(p) || p === '*' || p === 'dashboard.view');
@@ -32,7 +33,7 @@ function allowed(user, path, method) {
   if(path === '/api/admin/books/cover-upload') return ['books.manage','pdf_books.manage','sahaba.manage','amol.manage'].some(has);
   return Boolean(sections[root] && has(sections[root]));
 }
-function createAdminAccess(getAdmins, secret, adminKey) {
+function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
   return async (req,res,next) => {
     if(!req.path.startsWith('/api/admin/')) return next();
     const root = req.path.split('/')[3];
@@ -49,6 +50,18 @@ function createAdminAccess(getAdmins, secret, adminKey) {
       const permissions = account.role === 'super_admin' ? ['*'] : Array.isArray(account.permissions) ? account.permissions : [];
       const current = {...claims, adminRole:account.role, permissions};
       if(!allowed(current,req.path,req.method)) return res.status(403).json({message:'This team account does not have access to this section.'});
+      if(root === 'library-books' && ['POST','PUT','PATCH'].includes(req.method) && account.role !== 'super_admin' && !permissions.includes('*') && !permissions.includes('books.manage')) {
+        const manages = category => (permissions.includes('sahaba.manage') && ['Sahaba','Male Sahaba','Female Sahabiyat'].includes(category)) || (permissions.includes('amol.manage') && category === 'Amol') || (permissions.includes('pdf_books.manage') && category === 'PDF Books');
+        if(!manages(req.body?.category)) return res.status(403).json({message:'You can submit content only for your assigned categories.'});
+        if(req.method !== 'POST') {
+          const slug = decodeURIComponent(req.path.split('/').pop());
+          if(!/^pending-[a-f0-9]{24}$/.test(slug)) {
+            const existing = getBooks && await getBooks().findOne({slug});
+            if(!existing || !manages(existing.category)) return res.status(403).json({message:'This content belongs to another category.'});
+          }
+        }
+        req.scopedLibraryWrite = true;
+      }
       // All existing section routers must receive the current database permissions,
       // including approval/draft middleware, rather than stale login claims.
       const refreshed = jwt.sign(current,secret);

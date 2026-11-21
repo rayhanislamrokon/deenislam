@@ -12,7 +12,9 @@ export default defineConfig({
   root: path.join(desktop, 'renderer'),
   base: '/',
   publicDir: false,
-  css: { postcss: { plugins: [tailwindcss()] } },
+  // Shared screens live outside the desktop project. Scan the web source too,
+  // otherwise Tailwind omits their gradients, compass layout and breakpoints.
+  css: { postcss: { plugins: [tailwindcss({ base: web })] } },
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: [

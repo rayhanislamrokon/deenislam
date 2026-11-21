@@ -1095,7 +1095,7 @@ app.put("/api/tasbih/progress", async (req, res) => {
     res.status(500).json({ message: "Unable to save Tasbih progress." });
   }
 });
-app.use(createAdminAccess(() => adminUsers, jwtSecret, process.env.ADMIN_API_KEY));
+app.use(createAdminAccess(() => adminUsers, jwtSecret, process.env.ADMIN_API_KEY, () => books));
 app.use(createContentSyncRouter(() => appSettings));
 app.use(createContentApprovalRouter(() => contentRequests, jwtSecret, port));
 app.use(createContentRevisionMiddleware(() => appSettings));
@@ -1306,7 +1306,7 @@ app.get("/api/quran/surahs", async (req, res) => {
         req.query.language,
         "",
       );
-    res.set("Cache-Control", "public, max-age=86400");
+    res.set("Cache-Control", "no-store, max-age=0");
     res.json({ data: localized.map(({ ayahs, ...item }) => item) });
   } catch (e) {
     console.error(e);

@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const express=require('express');
 const jwt=require('jsonwebtoken');
 const {createWebInsightsRouter,p75,funnelCounts,audienceReport,safeErrorMessage}=require('./web-insights');
+test('legacy Edge and Microsoft Edge sessions are grouped together',()=>{
+ const report=audienceReport([{sessionId:'old',path:'/',browser:'Edge'},{sessionId:'new',path:'/',browser:'Microsoft Edge'},{sessionId:'chrome',path:'/',browser:'Chrome'}]);
+ assert.deepEqual(report.browsers.find(row=>row.label==='Microsoft Edge'),{label:'Microsoft Edge',count:2});
+ assert.equal(report.browsers.some(row=>row.label==='Edge'),false);
+ const {filterOverviewRows}=require('./overview-report');
+ assert.equal(filterOverviewRows([{type:'page',sessionId:'old',browser:'Edge'},{type:'page',sessionId:'new',browser:'Microsoft Edge'}],{browser:'Microsoft Edge'}).length,2);
+});
 test('error summaries remove common sensitive values',()=>{
  const value=safeErrorMessage('Failed https://example.com/app.js?token=abc#x user@example.com password=hello');
  assert.equal(value,'Failed https://example.com/app.js [email] password=[redacted]');
@@ -29,7 +36,7 @@ test('exit pages exclude ongoing sessions until close or inactivity',()=>{
 test('later metadata repairs an older session without changing entry attribution',()=>{
  const report=audienceReport([{sessionId:'old',path:'/',source:'google'},{sessionId:'old',path:'/quran',os:'Windows',browser:'Edge',device:'Desktop',source:'Direct'}]);
  assert.deepEqual(report.os,[{label:'Windows',count:1}]);
- assert.deepEqual(report.browsers,[{label:'Edge',count:1}]);
+ assert.deepEqual(report.browsers,[{label:'Microsoft Edge',count:1}]);
  assert.deepEqual(report.sources,[{label:'google',count:1}]);
  assert.deepEqual(report.entry,[{label:'/',count:1}]);
 });
