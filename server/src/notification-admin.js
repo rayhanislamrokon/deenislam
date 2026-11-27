@@ -278,17 +278,19 @@ function createNotificationRouter(getTokens, getNotices, getDeliveries, jwtSecre
   });
   router.get("/api/admin/notifications", async (_req, res) => {
     try {
-      const [items, activeDevices] = await Promise.all([
+      const [items, activeDevices, androidFcmDevices] = await Promise.all([
         getNotices()
           .find({ expiresAt: { $gt: new Date() } })
           .sort({ createdAt: -1 })
           .limit(100)
           .toArray(),
         getTokens().countDocuments({ active: true }),
+        getTokens().countDocuments({ active: true, platform: "android", fcmToken: { $type: "string", $ne: "" } }),
       ]);
       res.json({
         data: {
           activeDevices,
+          androidFcmDevices,
           items: items.map((item) => ({
             ...publicNotice(item),
             sentCount: item.sentCount || 0,
@@ -351,29 +353,48 @@ function createNotificationRouter(getTokens, getNotices, getDeliveries, jwtSecre
           data: { type: "admin_notification", notificationId: notificationId.toString(), category, screen, imageUrl, contentId, surahNumber, ayahNumber },
           richContent: { image: imageUrl },
         }));
-      let tickets = [], sendError = "", webResults = [], fcmResult = null;
+      let tickets = [], sendError = "", webResults = [];
       try {
         if (messages.length) tickets = await sendExpo(messages);
       } catch (error) {
         sendError = error.message || "Push delivery failed.";
       }
-      const messaging = getFirebaseMessaging();
-      if (fcmTokens.length && messaging) {
+      let fcmAccepted = 0;
+      const invalidFcmDevices = [];
+      if (fcmTokens.length) {
         try {
-          fcmResult = await messaging.sendEachForMulticast({
-            tokens: fcmTokens.map((item) => item.fcmToken),
-            notification: { title, body, imageUrl },
-            data: { type: "admin_notification", notificationId: notificationId.toString(), category, screen: screen || "notifications", imageUrl, contentId, surahNumber: String(surahNumber), ayahNumber: String(ayahNumber) },
-            android: {
-              priority: "high",
-              ttl: MOBILE_PUSH_TTL_MS,
-              notification: { channelId: "deenislam-updates", sound: "default", color: "#076B43", imageUrl },
-            },
-          });
-        } catch (error) {
-          sendError = [sendError, error.message || "Firebase delivery failed."].filter(Boolean).join(" ");
+          const messaging = getFirebaseMessaging();
+          if (!messaging) throw new Error("Firebase Admin is not configured.");
+          for (let offset = 0; offset < fcmTokens.length; offset += 500) {
+            const batch = fcmTokens.slice(offset, offset + 500);
+            try {
+              const result = await messaging.sendEachForMulticast({
+                tokens: batch.map(item => item.fcmToken),
+                notification: { title, body, imageUrl },
+                data: { type: "admin_notification", notificationId: notificationId.toString(), category, screen: screen || "notifications", imageUrl, contentId, surahNumber: String(surahNumber), ayahNumber: String(ayahNumber) },
+                android: {
+                  priority: "high",
+                  ttl: MOBILE_PUSH_TTL_MS,
+                  notification: { channelId: "deenislam-updates", sound: "default", color: "#076B43", imageUrl },
+                },
+              });
+              fcmAccepted += result.successCount;
+              result.responses.forEach((response, index) => {
+                if (!response.success && ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"].includes(response.error?.code)) {
+                  invalidFcmDevices.push(batch[index].deviceId);
+                }
+              });
+            } catch {
+              sendError = [sendError, "A Firebase push batch could not be sent."].filter(Boolean).join(" ");
+            }
+          }
+          if (fcmAccepted !== fcmTokens.length && !sendError.includes("Firebase")) {
+            sendError = [sendError, "Firebase did not accept all Android messages."].filter(Boolean).join(" ");
+          }
+        } catch {
+          sendError = [sendError, "Firebase Admin configuration is unavailable."].filter(Boolean).join(" ");
         }
-      } else if (fcmTokens.length) sendError = [sendError, "Firebase Admin is not configured."].filter(Boolean).join(" ");
+      }
       if (webTokens.length && configureWebPush()) {
         webResults = await Promise.allSettled(
           webTokens.map((item) => webPush.sendNotification(
@@ -399,11 +420,10 @@ function createNotificationRouter(getTokens, getNotices, getDeliveries, jwtSecre
             },
           },
         );
-      const invalidFcmDevices = fcmResult ? fcmResult.responses.flatMap((result, index) => !result.success && ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"].includes(result.error?.code) ? [fcmTokens[index].deviceId] : []) : [];
       if (invalidFcmDevices.length) await getTokens().updateMany({ deviceId: { $in: invalidFcmDevices } }, { $set: { active: false, lastError: "Firebase rejected this device token", updatedAt: new Date() } });
       const expiredWebDevices = webResults.flatMap((result, index) => result.status === "rejected" && [404, 410].includes(result.reason?.statusCode) ? [webTokens[index].deviceId] : []);
       if (expiredWebDevices.length) await getTokens().updateMany({ deviceId: { $in: expiredWebDevices } }, { $set: { active: false, lastError: "Browser push subscription expired", updatedAt: new Date() } });
-      const sentCount = tickets.filter((ticket) => ticket.status === "ok").length + (fcmResult?.successCount || 0) + webResults.filter((result) => result.status === "fulfilled").length,
+      const sentCount = tickets.filter((ticket) => ticket.status === "ok").length + fcmAccepted + webResults.filter((result) => result.status === "fulfilled").length,
         failedCount = Math.max(0, tokens.length - sentCount),
         notice = {
           _id: notificationId,
@@ -434,6 +454,7 @@ function createNotificationRouter(getTokens, getNotices, getDeliveries, jwtSecre
           ...publicNotice({ ...notice, _id: result.insertedId }),
           sentCount,
           failedCount,
+          androidFcmAccepted: fcmAccepted,
         },
       });
     } catch (error) {

@@ -42,6 +42,6 @@ for(const scenario of cases)test('approval publishes '+scenario.name+' through i
   const queued=await call('/api/admin/'+(scenario.path||scenario.root),scenario.method||'POST',scenario.body);assert.equal(queued.status,202,JSON.stringify(queued));
   assert.equal(JSON.stringify((await call(scenario.publicPath)).body).includes('PublishRegressionMarker'),false,'draft leaked');
   const approved=await call('/api/admin/content-requests/'+queued.body.data.requestId,'PATCH',{decision:'approve',revision:1},true);assert.equal(approved.status,200,JSON.stringify(approved));
-  const published=await call(scenario.publicPath);assert.equal(published.status,200,JSON.stringify(published));assert.ok(JSON.stringify(published.body).includes('PublishRegressionMarker'),JSON.stringify(published));assert.equal(pending.rows.length,0);
+  const published=await call(scenario.publicPath);assert.equal(published.status,200,JSON.stringify(published));assert.ok(JSON.stringify(published.body).includes('PublishRegressionMarker'),JSON.stringify(published));assert.equal(pending.rows.filter(row=>row.status==='approved').length,1); assert.equal(pending.rows.filter(row=>row.status==='pending' || row.status==='processing').length,0);
  }finally{global.fetch=originalFetch;await new Promise(r=>server.close(r));}
 });

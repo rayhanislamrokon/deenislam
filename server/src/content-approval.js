@@ -1,10 +1,11 @@
+const { auditCutoff, isContentWritePath } = require("./admin-audit");
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { ObjectId } = require('mongodb');
 const { createDraftReadMiddleware, savePending, draftData, owner } = require('./content-drafts');
 // Default to approval for every admin data mutation, including future sections.
 // Authentication, review decisions and upload/extraction preparation do not publish data.
-const OPERATIONAL = new Set(['login','verify-login-code','forgot-password','verify-reset-code','reset-password','change-password','content-requests','deletion-requests','user-deletion-requests']);
+const OPERATIONAL = new Set(['login','verify-login-code','forgot-password','verify-reset-code','reset-password','change-password','activity-log','content-requests','deletion-requests','user-deletion-requests']);
 const CONTENT = { has: root => !!root && !OPERATIONAL.has(root) };
 function requiresApproval(method, path) {
   const clean = String(path).split('?')[0];
@@ -13,7 +14,16 @@ function requiresApproval(method, path) {
     !/\/(?:cover-upload|icon-upload|image-upload|extract-pdf|commentary-match)$/.test(clean) &&
     !/^\/api\/admin\/media(?:\/|$)/.test(clean);
 }
-function createContentApprovalRouter(getRequests, secret, port) {
+function requestTitle(payload) {
+  const title = payload?.title || payload?.name || payload?.label;
+  return typeof title === 'string' ? title.trim().slice(0, 180) : '';
+}
+function closeRequest(status, item) {
+  const now = new Date();
+  return { $set: { status, contentTitle: requestTitle(item.payload), reviewedAt: now, updatedAt: now },
+    $unset: { payload: '', lastError: '' } };
+}
+function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
   const router = express.Router();
   const actor = req => { try { const user = jwt.verify(String(req.get('authorization') || '').replace(/^Bearer\s+/i,''), secret); return user.role === 'admin' && (user.email || user.sub) ? user : null; } catch { return null; } };
   const superOnly = (req,res,next) => { if (actor(req)?.adminRole !== 'super_admin') return res.status(403).json({message:'Only Super Admin can review content changes.'}); next(); };
@@ -21,7 +31,55 @@ function createContentApprovalRouter(getRequests, secret, port) {
     const user=actor(req);if(!user)return res.status(401).json({message:'Sign in to view your pending work.'});
     try { const rows=await getRequests().find({requestedBy:owner(user),status:{$in:['pending','processing']}}).sort({updatedAt:-1,createdAt:-1}).toArray();res.json({data:rows.map(item=>({...item,id:String(item._id),draft:draftData(item)}))}); }catch(e){next(e);}
   });
+  router.get('/api/admin/content-requests/history', async (req, res, next) => {
+    const user = actor(req);
+    if (!user) return res.status(401).json({ message: 'Sign in to view your request history.' });
+    try {
+      const cutoff = auditCutoff(req.query.days);
+      const rows = await getRequests().find({
+        requestedBy: owner(user),
+        createdAt: { $gte: cutoff },
+      }, { projection: {
+        action: 1, resourceType: 1, path: 1, status: 1, revision: 1, createdAt: 1, updatedAt: 1,
+        reviewedAt: 1, contentTitle: 1, 'payload.title': 1, 'payload.name': 1, 'payload.label': 1,
+      } }).sort({ createdAt: -1 }).toArray();
+      const data = rows.map(({ _id, payload, ...row }) => ({
+        ...row, id: String(_id), contentTitle: row.contentTitle || requestTitle(payload),
+      }));
+      if (getAuditLogs && user.email) {
+        const priorSubmissions = await getAuditLogs().find({
+          email: user.email, statusCode: { $in: [200, 201, 202, 204] }, createdAt: { $gte: cutoff },
+          action: { $in: ['create', 'update'] },
+        }, { projection: { method: 1, path: 1, contentLabel: 1, createdAt: 1, statusCode: 1 } })
+          .sort({ createdAt: -1 }).toArray();
+        for (const log of priorSubmissions) {
+          if (!requiresApproval(log.method, log.path) || (log.statusCode !== 202 && !isContentWritePath(log.path))) continue;
+          const action = log.method === 'POST' ? 'add' : 'edit';
+          const represented = rows.some(row => row.path === log.path && row.action === action &&
+            [row.createdAt, row.updatedAt].some(date => date && Math.abs(new Date(date) - new Date(log.createdAt)) < 5000));
+          if (represented) continue;
+          data.push({
+            id: 'audit-' + String(log._id), action, path: log.path,
+            resourceType: log.path.split('/')[3]?.split('?')[0],
+            contentTitle: log.contentLabel || '', status: log.statusCode === 202 ? 'review result unavailable' : 'saved', createdAt: log.createdAt,
+          });
+        }
+      }
+      data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      res.set('Cache-Control', 'no-store').json({ data });
+    } catch (error) {
+      next(error);
+    }
+  });
   router.use(createDraftReadMiddleware(getRequests,actor,CONTENT));
+  router.get('/api/admin/content-requests/count', superOnly, async (_req, res, next) => {
+    try {
+      const count = await getRequests().countDocuments({ status: { $in: ['pending', 'processing'] } });
+      res.set('Cache-Control', 'no-store').json({ count });
+    } catch (error) {
+      next(error);
+    }
+  });
   router.get('/api/admin/content-requests', superOnly, async (_req,res,next) => {
     try { const rows = await getRequests().find({status:{$in:['pending','processing']}}).sort({createdAt:-1}).limit(300).toArray(); res.json({data:rows.map(({_id,...row})=>({...row,id:String(_id)}))}); } catch(e) { next(e); }
   });
@@ -33,8 +91,11 @@ function createContentApprovalRouter(getRequests, secret, port) {
       if (!['approve','reject'].includes(req.body.decision)) return res.status(400).json({message:'Choose approve or reject.'});
       const revisionFilter=req.body.revision == null ? {} : Number(req.body.revision)===1 ? { $or:[{revision:1},{revision:{$exists:false}}] } : {revision:Number(req.body.revision)};
       if (req.body.decision === 'reject') {
-        const result = await getRequests().deleteOne({_id:id,status:'pending',...revisionFilter});
-        return res.status(result.deletedCount ? 200 : 409).json({message:result.deletedCount ? 'Pending change removed. Live content is unchanged.' : 'Request is no longer pending.'});
+        const filter = { _id: id, status: 'pending', ...revisionFilter };
+        const item = await getRequests().findOne(filter);
+        if (!item) return res.status(409).json({message:'Request is no longer pending.'});
+        const result = await getRequests().updateOne({ ...filter, revision: item.revision ?? { $exists: false } }, closeRequest('rejected', item));
+        return res.status(result.matchedCount ? 200 : 409).json({message:result.matchedCount ? 'Pending change rejected. Live content is unchanged.' : 'Request is no longer pending.'});
       }
       const item = await getRequests().findOneAndUpdate({_id:id,status:'pending',...revisionFilter},{$set:{status:'processing'}},{returnDocument:'after'});
       if (!item) return res.status(409).json({message:'This draft changed or is no longer pending. Refresh and review its latest revision.'});
@@ -48,7 +109,7 @@ function createContentApprovalRouter(getRequests, secret, port) {
         await getRequests().updateOne({_id:id},{$set:{status:'pending',lastError:result.message || 'Publishing failed.'}});
         return res.status(409).json({message:result.message || 'Publishing failed. Live content was not approved.'});
       }
-      await getRequests().deleteOne({_id:id,status:'processing'});
+      await getRequests().updateOne({_id:id,status:'processing'},closeRequest('approved', item));
       const isDraft = result.data?.published === false || (result.data?.published == null && item.payload?.published === false);
       res.json({message:isDraft ? 'Change approved and saved as a draft. Enable Published and submit it for approval to show it on Web and App.' : 'Change approved and saved. Published content is available through the public API.',data:result.data,publicationStatus:isDraft?'draft':'saved'});
     } catch(e) { if(id) await getRequests().updateOne({_id:id,status:'processing'},{$set:{status:'pending',lastError:e.message}}).catch(()=>{}); next(e); }

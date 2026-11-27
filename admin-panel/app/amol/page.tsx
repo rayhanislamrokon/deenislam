@@ -1,4 +1,7 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminLanguagePicker, {
@@ -27,6 +30,7 @@ const blank = {
   extraction: {},
   publicDomain: true,
   published: true,
+  publicationTargets: undefined as PublicationTarget[] | undefined,
 };
 const parse = async (response: Response) => {
   const text = await response.text();
@@ -48,6 +52,8 @@ export default function AmolAdmin() {
     [working, setWorking] = useState(""),
     [preview, setPreview] = useState<any | null>(null),
     [openPreviewPart, setOpenPreviewPart] = useState<number | null>(null);
+ const sectionDraft = useSectionDraft(form, setForm, "amol");
+
   const headers = () => ({
     "Content-Type": "application/json",
     Authorization:
@@ -179,7 +185,7 @@ export default function AmolAdmin() {
     }
   };
   const remove = async (item: any) => {
-    if (!confirm("Remove " + item.title + "?")) return;
+    if (!await adminConfirm("Remove " + item.title + "?")) return;
     setWorking(item.slug);
     try {
       const response = await fetch(
@@ -247,11 +253,11 @@ export default function AmolAdmin() {
                   const selected = ADMIN_LANGUAGES.find(
                     (item) => item.code === code,
                   );
-                  setForm({
+                  (sectionDraft.markChanged(), setForm({
                     ...form,
                     languageCode: code,
                     language: selected?.label || code.toUpperCase(),
-                  });
+                  }));
                 }}
                 statusFor={(code) =>
                   languageCount(code)
@@ -267,7 +273,7 @@ export default function AmolAdmin() {
                 required
                 value={form.title}
                 onChange={(event) =>
-                  setForm({ ...form, title: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, title: event.target.value }))
                 }
                 placeholder="e.g. Morning Adhkar"
               />
@@ -277,7 +283,7 @@ export default function AmolAdmin() {
               <input
                 value={form.author}
                 onChange={(event) =>
-                  setForm({ ...form, author: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, author: event.target.value }))
                 }
               />
             </label>
@@ -286,7 +292,7 @@ export default function AmolAdmin() {
               <input
                 value={form.sourceUrl}
                 onChange={(event) =>
-                  setForm({ ...form, sourceUrl: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, sourceUrl: event.target.value }))
                 }
                 placeholder="Quran, Hadith or scholarly reference"
               />
@@ -297,7 +303,7 @@ export default function AmolAdmin() {
                 required
                 value={form.description}
                 onChange={(event) =>
-                  setForm({ ...form, description: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, description: event.target.value }))
                 }
                 placeholder="What this Amol is, its benefit and when it is performed"
               />
@@ -313,20 +319,11 @@ export default function AmolAdmin() {
                 recordId={`amol:${form.slug || "new"}:${form.languageCode}`}
                 onMessage={setMessage}
                 onChange={(pages, content) =>
-                  setForm({ ...form, pages, content })
+                  (sectionDraft.markChanged(), setForm({ ...form, pages, content }))
                 }
               />
             </div>
-            <label className="publish">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(event) =>
-                  setForm({ ...form, published: event.target.checked })
-                }
-              />{" "}
-              Publish in mobile app
-            </label>
+            <PublicationTargets value={form.publicationTargets} published={form.published} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
           </div>
           {form.slug && (
             <button
@@ -338,7 +335,7 @@ export default function AmolAdmin() {
             </button>
           )}
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving}>
               {saving ? "Saving..." : "Save Amol"}
             </button></div>
 </form>

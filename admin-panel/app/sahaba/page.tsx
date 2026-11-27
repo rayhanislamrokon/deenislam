@@ -1,4 +1,7 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { HOME_LANGUAGES } from "../../../web/app/data/homeLanguages";
 import { deleteManagedImage } from "../lib/imageUpload";
@@ -25,6 +28,7 @@ const empty = {
   sourceUrl: "",
   publicDomain: false,
   published: true,
+  publicationTargets: undefined as PublicationTarget[] | undefined,
   pages: [],
   extraction: {},
 };
@@ -49,6 +53,8 @@ export default function SahabaAdmin() {
     [working, setWorking] = useState(""),
     [languageOpen, setLanguageOpen] = useState(false),
     [languageSearch, setLanguageSearch] = useState("");
+ const sectionDraft = useSectionDraft(form, setForm, "sahaba");
+
   const token = () => sessionStorage.getItem("deenislam_admin_token") || "",
     headers = () => ({
       "Content-Type": "application/json",
@@ -267,7 +273,7 @@ export default function SahabaAdmin() {
   }
   async function remove(item: any) {
     if (
-      !confirm(
+      !await adminConfirm(
         "Remove " +
           item.title +
           "? A Moderator deletion will wait for approval.",
@@ -326,7 +332,7 @@ export default function SahabaAdmin() {
               Biography category
               <select
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, category: e.target.value }))}
               >
                 <option>Male Sahaba</option>
                 <option>Female Sahabiyat</option>
@@ -354,7 +360,7 @@ export default function SahabaAdmin() {
               Sahabi / Sahabiyah name
               <input
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, title: e.target.value }))}
                 required
               />
             </label>
@@ -362,7 +368,7 @@ export default function SahabaAdmin() {
               Writer / editor
               <input
                 value={form.author}
-                onChange={(e) => setForm({ ...form, author: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, author: e.target.value }))}
               />
             </label>
             <label className="wide">
@@ -370,7 +376,7 @@ export default function SahabaAdmin() {
               <textarea
                 value={form.description}
                 onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, description: e.target.value }))
                 }
                 required
               />
@@ -438,11 +444,11 @@ export default function SahabaAdmin() {
                 onMessage={setMessage}
                 kind="biography"
                 onChange={(pages, content) =>
-                  setForm((current: any) => ({
+                  (sectionDraft.markChanged(), setForm((current: any) => ({
                     ...current,
                     content,
                     pages,
-                  }))
+                  })))
                 }
               />
             </div>
@@ -451,20 +457,11 @@ export default function SahabaAdmin() {
               <input
                 value={form.sourceUrl}
                 onChange={(e) =>
-                  setForm({ ...form, sourceUrl: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, sourceUrl: e.target.value }))
                 }
               />
             </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(e) =>
-                  setForm({ ...form, published: e.target.checked })
-                }
-              />{" "}
-              Publish in mobile app
-            </label>
+            <PublicationTargets value={form.publicationTargets} published={form.published} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
           </div>
           {form.slug && (
             <button
@@ -476,7 +473,7 @@ export default function SahabaAdmin() {
             </button>
           )}
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving || uploading}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving || uploading}>
               {saving ? "Saving..." : "Save Biography"}
             </button></div>
 </form>
@@ -607,11 +604,11 @@ export default function SahabaAdmin() {
                         selected ? "languageRow selected" : "languageRow"
                       }
                       onClick={() => {
-                        setForm({
+                        (sectionDraft.markChanged(), setForm({
                           ...form,
                           languageCode: item.code,
                           language: item.label,
-                        });
+                        }));
                         setLanguageOpen(false);
                         setLanguageSearch("");
                       }}

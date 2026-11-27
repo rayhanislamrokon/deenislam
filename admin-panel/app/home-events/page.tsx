@@ -1,5 +1,8 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
@@ -32,6 +35,8 @@ const authHeaders = () => ({
 export default function HomeEventsAdmin() {
   const [items, setItems] = useState<EventCard[]>([]);
   const [form, setForm] = useState<EventCard>(empty);
+ const sectionDraft = useSectionDraft(form, setForm, "home-events");
+
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -66,11 +71,11 @@ export default function HomeEventsAdmin() {
     setMessage("Uploading event image...");
     try {
       const body = await uploadImageToS3(API, sessionStorage.getItem("deenislam_admin_token") || "", file);
-      setForm((current) => ({
+      (sectionDraft.markChanged(), setForm((current) => ({
         ...current,
         imageUrl: body.publicUrl,
         imageKey: body.key,
-      }));
+      })));
       setMessage("Image uploaded. Save the card to publish it.");
     } catch (error) {
       setMessage(
@@ -111,7 +116,7 @@ export default function HomeEventsAdmin() {
   }
 
   async function remove(item: EventCard) {
-    if (!confirm("Remove " + item.title + " from the home slider?")) return;
+    if (!await adminConfirm("Remove " + item.title + " from the home slider?")) return;
     try {
       const response = await fetch(API + "/api/admin/home-events/" + item.id, {
         method: "DELETE",
@@ -178,7 +183,7 @@ export default function HomeEventsAdmin() {
               <input
                 value={form.label}
                 onChange={(event) =>
-                  setForm({ ...form, label: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, label: event.target.value }))
                 }
                 maxLength={60}
               />
@@ -188,7 +193,7 @@ export default function HomeEventsAdmin() {
               <input
                 value={form.title}
                 onChange={(event) =>
-                  setForm({ ...form, title: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, title: event.target.value }))
                 }
                 maxLength={120}
                 required
@@ -200,7 +205,7 @@ export default function HomeEventsAdmin() {
                 type="date"
                 value={form.eventDate}
                 onChange={(event) =>
-                  setForm({ ...form, eventDate: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, eventDate: event.target.value }))
                 }
                 required
               />
@@ -213,7 +218,7 @@ export default function HomeEventsAdmin() {
                 max="999"
                 value={form.order}
                 onChange={(event) =>
-                  setForm({ ...form, order: Number(event.target.value) })
+                  (sectionDraft.markChanged(), setForm({ ...form, order: Number(event.target.value) }))
                 }
               />
             </label>
@@ -222,7 +227,7 @@ export default function HomeEventsAdmin() {
               <input
                 value={form.link}
                 onChange={(event) =>
-                  setForm({ ...form, link: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, link: event.target.value }))
                 }
                 placeholder="/islamic-calendar or https://..."
               />
@@ -248,23 +253,14 @@ export default function HomeEventsAdmin() {
                   <img src={form.imageUrl} alt="Event card preview" />
                   <button
                     type="button"
-                    onClick={() => void deleteManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", { key: form.imageKey, url: form.imageUrl }).then(() => setForm({ ...form, imageUrl: "", imageKey: "" })).catch((error) => setMessage(error.message))}
+                    onClick={() => void deleteManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", { key: form.imageKey, url: form.imageUrl }).then(() => (sectionDraft.markChanged(), setForm({ ...form, imageUrl: "", imageKey: "" }))).catch((error) => setMessage(error.message))}
                   >
                     Remove image
                   </button>
                 </span>
               )}
             </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(event) =>
-                  setForm({ ...form, published: event.target.checked })
-                }
-              />{" "}
-              Publish on website
-            </label>
+            <PublicationTargets value={(form as typeof form & { publicationTargets?: PublicationTarget[] }).publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm(current => ({ ...current, publicationTargets, published: publicationTargets.length > 0 })); }} />
           </div>
           <div
             className="preview"
@@ -291,7 +287,7 @@ export default function HomeEventsAdmin() {
             </button>
           )}
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving || uploading}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving || uploading}>
               {saving ? "Saving..." : form.id ? "Update Card" : "Add Card"}
             </button></div>
 </form>

@@ -32,3 +32,11 @@
 .ceOverview .ceDayReadout{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:10px 12px;background:#f1faf6;border:1px solid #dceee5;border-radius:9px;font-size:11px;margin-bottom:10px}.ceOverview .ceDayReadout button{height:26px;width:26px;min-height:0;padding:0;border:0;background:transparent;color:#557063;margin-left:auto}
 .ceDailyReport{margin-bottom:16px}.ceOverview .ceReportToggle{background:#fff;border:1px solid #cddfe2;color:#08745d;padding:7px 12px;font-size:11px;border-radius:8px;height:auto;min-height:32px;white-space:nowrap}.ceSelectedDay{background:#f0faf5}
 @media(max-width:1000px){.ceOverview .ceTrendColumns{grid-template-columns:1fr}.ceTrendBody{min-height:0}}@media(max-width:540px){.ceTrendBody{padding:10px}.ceTabReport header{align-items:flex-start}.ceOverview .ceReportToggle{white-space:normal;max-width:125px}.ceTrendBadge{display:none}.ceDayReadout{gap:7px}}
+
+.ceSectionActivity{margin-top:18px}
+.ceSectionActivity>h3{margin:0 0 10px;font-size:15px;color:#173d32}
+.ceSectionCharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+.ceSectionCharts .cePanel{min-width:0}
+.ceSectionChart{display:block;width:100%;height:clamp(230px,27vw,360px);padding:14px clamp(8px,2vw,24px);box-sizing:border-box}
+.ceSectionChart text{fill:#4e675d;font-size:12px}
+.ceSectionChart rect:hover{fill:#bd8206}

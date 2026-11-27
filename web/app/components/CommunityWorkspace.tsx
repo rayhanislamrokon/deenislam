@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, FC } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
   Users,
   MessageSquare,
@@ -10,17 +11,11 @@ import {
   Search,
   ArrowLeft,
   CheckCircle2,
-  Sparkles,
   ShieldCheck,
   Send,
   Plus,
   X,
-  Clock,
-  ChevronRight,
   Check,
-  HelpCircle,
-  AlertCircle,
-  Award,
 } from "lucide-react";
 
 export interface CommunityComment {
@@ -304,10 +299,56 @@ export function CommunityWorkspace({
     });
   };
 
+  const [postingError, setPostingError] = useState<"signin" | "unavailable" | null>(null);
+  const checkingPostAccess = useRef(false);
+  const postingDialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = postingDialog.current;
+    if (postingError && dialog && !dialog.open) dialog.showModal();
+  }, [postingError]);
+
+  async function checkPostAccess() {
+    if (checkingPostAccess.current) return false;
+    checkingPostAccess.current = true;
+    setPostingError(null);
+    try {
+      const token = localStorage.getItem("deen_islam_auth_token_v2");
+      if (!token) {
+        setPostingError("signin");
+        return false;
+      }
+      const api = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
+      const response = await fetch(api + "/api/account/profile", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if ([401, 403, 404].includes(response.status)) {
+        setPostingError("signin");
+        return false;
+      }
+      if (!response.ok) throw new Error("Account check failed");
+      const { data } = await response.json();
+      const allowed = Boolean(data?.id && data.accountStatus === "active" &&
+        localStorage.getItem("deen_islam_auth_token_v2") === token);
+      if (!allowed) setPostingError("signin");
+      return allowed;
+    } catch {
+      setPostingError("unavailable");
+      return false;
+    } finally {
+      checkingPostAccess.current = false;
+    }
+  }
+
+  async function openComposer() {
+    if (await checkPostAccess()) setIsComposerOpen(true);
+  }
+
   // Handle Publish Post
-  const handlePublishPost = (e: React.FormEvent) => {
+  const handlePublishPost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim() || !newBody.trim()) return;
+    if (!newTitle.trim() || !newBody.trim() || !(await checkPostAccess())) return;
 
     const catInfo = {
       dua: { bn: "দোয়ার আবেদন", en: "Dua Request", icon: "🤲" },
@@ -432,7 +473,7 @@ export function CommunityWorkspace({
 
           {/* Post Trigger Button */}
           <button
-            onClick={() => setIsComposerOpen(!isComposerOpen)}
+            onClick={() => isComposerOpen ? setIsComposerOpen(false) : void openComposer()}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#06513f] hover:bg-emerald-800 text-white text-xs font-bold transition shadow-2xs"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -483,6 +524,34 @@ export function CommunityWorkspace({
           </div>
         </div>
 
+        {postingError && (
+          <dialog
+            ref={postingDialog}
+            className="community-post-dialog"
+            aria-labelledby="community-post-dialog-title"
+            aria-describedby="community-post-dialog-description"
+            onClose={() => setPostingError(null)}
+          >
+            <div className="community-post-dialog-icon" aria-hidden="true"><ShieldCheck size={32} /></div>
+            <h2 id="community-post-dialog-title">
+              {postingError === "signin"
+                ? (isBn ? "পোস্ট করতে সাইন ইন করুন" : "Sign in to post")
+                : (isBn ? "অ্যাকাউন্ট যাচাই করা যায়নি" : "Account check unavailable")}
+            </h2>
+            <p id="community-post-dialog-description">
+              {postingError === "signin"
+                ? (isBn ? "কমিউনিটিতে আপনার পোস্ট প্রকাশ করতে Deen Islam অ্যাকাউন্টে সাইন ইন করুন।" : "Sign in to your Deen Islam account to share a post with the community.")
+                : (isBn ? "আবার পোস্ট করার চেষ্টা করুন।" : "Please try again before publishing your post.")}
+            </p>
+            <div className="community-post-dialog-actions">
+              <button type="button" onClick={() => postingDialog.current?.close()}>{isBn ? "বন্ধ করুন" : "Close"}</button>
+              {postingError === "signin" && (
+                <Link href="/profile" onClick={() => postingDialog.current?.close()}>{isBn ? "সাইন ইন" : "Sign in"}</Link>
+              )}
+            </div>
+          </dialog>
+        )}
+
         {/* Success Notice Toast */}
         {postSuccessNotice && (
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-bold flex items-center gap-2 mb-5 animate-in fade-in">
@@ -529,7 +598,7 @@ export function CommunityWorkspace({
                     <button
                       type="button"
                       key={cat.id}
-                      onClick={() => setNewCategory(cat.id as any)}
+                      onClick={() => setNewCategory(cat.id as typeof newCategory)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                         newCategory === cat.id
                           ? "bg-[#06513f] text-white shadow-2xs"
@@ -664,7 +733,7 @@ export function CommunityWorkspace({
                   : "Try a different search or create a new post to inspire the community."}
               </p>
               <button
-                onClick={() => setIsComposerOpen(true)}
+                onClick={() => void openComposer()}
                 className="px-4 py-2 rounded-xl bg-[#06513f] text-white text-xs font-bold shadow-2xs hover:bg-emerald-800 transition"
               >
                 {isBn ? "প্রথম পোস্ট লিখুন" : "Create Post"}

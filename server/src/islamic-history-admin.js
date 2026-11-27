@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
@@ -57,7 +58,7 @@ const publicItem = (item, requested = "en", adminView = false) => {
     range: copy.range || item.range || "",
     summary: copy.summary || item.summary || "",
     chapters: copy.chapters?.length ? copy.chapters : item.chapters || [],
-    published: item.published !== false,
+    published: item.published !== false, publicationTargets: item.publicationTargets,
     requestedLanguage: code,
     language: translation ? code : "en",
     hasTranslation: Boolean(translation),
@@ -89,7 +90,7 @@ function createIslamicHistoryRouter(getCollection, adminKey, jwtSecret) {
     try {
       const language = languageCode(req.query.language),
         items = await getCollection()
-          .find({ published: { $ne: false } })
+          .find({ published: { $ne: false }, ...visibleOnPlatform(req) })
           .sort({ order: 1, title: 1 })
           .toArray();
       res.set("Cache-Control", "no-store, max-age=0");
@@ -132,7 +133,7 @@ function createIslamicHistoryRouter(getCollection, adminKey, jwtSecret) {
           ...content,
           slug,
           order: Math.max(1, Math.min(999, Number(req.body.order) || 1)),
-          published: req.body.published !== false,
+          published: req.body.published !== false, ...publicationFields(req.body),
           translations: {},
           createdAt: now,
           updatedAt: now,
@@ -164,7 +165,7 @@ function createIslamicHistoryRouter(getCollection, adminKey, jwtSecret) {
             ? {
                 ...localized(req.body),
                 order: Math.max(1, Math.min(999, Number(req.body.order) || 1)),
-                published: req.body.published !== false,
+                published: req.body.published !== false, ...publicationFields(req.body),
                 updatedAt: new Date(),
               }
             : {

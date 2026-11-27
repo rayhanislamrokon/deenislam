@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
@@ -230,7 +231,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
     explanation: clean(b.explanation, 30000),
     reference: clean(b.reference, 1000),
     source: clean(b.source, 1000),
-    published: b.published !== false,
+    published: b.published !== false, ...publicationFields(b),
   });
   const collectionFields = (b) => ({
     recordType: "collection",
@@ -251,7 +252,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
           .map((x) => x.trim())
           .filter(Boolean),
     mark: clean(b.mark, 8),
-    published: b.published !== false,
+    published: b.published !== false, ...publicationFields(b),
     book: "__collection__",
     hadithNumber: "__collection__",
   });
@@ -374,7 +375,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
     try {
       await ensureDefaultCollections();
       const rows = await getCollection()
-        .find({ recordType: "collection", published: { $ne: false } })
+        .find({ recordType: "collection", published: { $ne: false }, ...visibleOnPlatform(req) })
         .sort({ category: 1, collectionName: 1 })
         .toArray();
       res.set(
@@ -494,7 +495,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
         rows = await getCollection()
           .find({
             recordType: { $ne: "collection" },
-            published: { $ne: false },
+            published: { $ne: false }, ...visibleOnPlatform(req),
           })
           .sort({ collectionId: 1, book: 1, hadithNumber: 1 })
           .toArray();
@@ -544,7 +545,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
         meta = await getCollection().findOne({
           recordType: "collection",
           collectionId,
-          published: { $ne: false },
+          published: { $ne: false }, ...visibleOnPlatform(req),
         });
       if (!book && !meta)
         return res
@@ -554,7 +555,7 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
         .find({
           recordType: { $ne: "collection" },
           collectionId,
-          published: { $ne: false },
+          published: { $ne: false }, ...visibleOnPlatform(req),
         })
         .sort({ book: 1, hadithNumber: 1 })
         .toArray();

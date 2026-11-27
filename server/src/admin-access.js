@@ -26,7 +26,8 @@ function allowed(user, path, method) {
   if(root === 'library-books' && method === 'GET' && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
   if(root === 'library-books' && ['POST','PUT','PATCH'].includes(method) && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
   if(root === 'session' || root === 'change-password') return true;
-  if(root === 'content-requests') return path === '/api/admin/content-requests/mine' && method === 'GET';
+  if(root === 'activity-log' && ((path === '/api/admin/activity-log/mine' && method === 'GET') || (path === '/api/admin/activity-log/sample' && method === 'POST'))) return true;
+  if(root === 'content-requests') return method === 'GET' && ['/api/admin/content-requests/mine', '/api/admin/content-requests/history'].includes(path);
   if(root === 'media' || root === 'content-engagement') return permissions.some(p => /\.manage$/.test(p) || p === '*' || p === 'dashboard.view');
   if(root === 'users') return has(/\/premium(?:\/|$)/.test(path) ? 'premium.manage' : method === 'GET' ? 'users.view' : 'users.manage');
   // Shared cover uploads are used by both book editors.

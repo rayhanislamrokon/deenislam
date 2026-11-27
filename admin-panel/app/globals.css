@@ -3550,3 +3550,19 @@ aside nav button[hidden]{display:none!important}
 
 /* Permission-hidden controls must remain hidden despite navigation display rules. */
 [hidden] { display: none !important; }
+
+.admin-request-count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: 22px;
+  min-block-size: 22px;
+  margin-inline-start: auto;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: #e1f2e8;
+  color: #075b3e;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

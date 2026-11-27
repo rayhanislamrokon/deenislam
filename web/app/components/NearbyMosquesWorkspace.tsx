@@ -45,6 +45,7 @@ import {
 export type { MosqueItem };
 
 const QUICK_BANGLADESH_AREAS = POPULAR_AREAS;
+const DEFAULT_COORDS = { lat: 23.8103, lng: 90.4125 };
 
 // Clean and format mosque names from OSM / Photon
 function formatOsmMosqueName(p: any): { en: string; bn: string } {
@@ -221,22 +222,8 @@ export function NearbyMosquesWorkspace({
 }) {
   const isBn = language === "bn";
 
-  // Coordinates state: Check localStorage for instant warm start, otherwise default to Dhaka
-  const [currentCoords, setCurrentCoords] = useState<{
-    lat: number;
-    lng: number;
-  }>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const savedLat = localStorage.getItem("deen_last_lat");
-        const savedLng = localStorage.getItem("deen_last_lng");
-        if (savedLat && savedLng) {
-          return { lat: Number(savedLat), lng: Number(savedLng) };
-        }
-      } catch {}
-    }
-    return { lat: 23.8103, lng: 90.4125 };
-  });
+  // Use identical coordinates for the server and the first browser render.
+  const [currentCoords, setCurrentCoords] = useState(DEFAULT_COORDS);
 
   const [currentCityName, setCurrentCityName] = useState(
     isBn ? "লোকেশন লোড হচ্ছে..." : "Loading location...",
@@ -320,7 +307,7 @@ export function NearbyMosquesWorkspace({
             if (ipData.latitude && ipData.longitude) {
               const lat = Number(ipData.latitude);
               const lng = Number(ipData.longitude);
-              setCurrentCoords({ lat, lng });
+              setCurrentCoords(current => current === DEFAULT_COORDS ? { lat, lng } : current);
               setLocationType("ip");
               setCurrentCityName(
                 ipData.cityName
@@ -347,7 +334,24 @@ export function NearbyMosquesWorkspace({
     );
   }, [isBn]);
 
-  // Auto-detect location immediately on mount
+  // Restore cached coordinates after hydration, then request a fresh location.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const savedLat = localStorage.getItem("deen_last_lat");
+        const savedLng = localStorage.getItem("deen_last_lng");
+        const lat = Number(savedLat);
+        const lng = Number(savedLng);
+        if (savedLat?.trim() && savedLng?.trim() && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+          setCurrentCoords({ lat, lng });
+        }
+      } catch {
+        // GPS works even when browser storage is blocked.
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     requestGps();
   }, [requestGps]);
@@ -716,7 +720,7 @@ export function NearbyMosquesWorkspace({
   return (
     <div className='min-h-screen bg-[#f8faf7] text-gray-900 pb-16 font-sans'>
       {/* HERO BANNER */}
-      <section className='relative overflow-hidden bg-gradient-to-br from-[#022c22] via-[#054335] to-[#02251d] text-white pt-8 pb-12 px-4 sm:px-6 lg:px-8 shadow-xl'>
+      <section className='relative overflow-hidden bg-gradient-to-br from-[#022c22] via-[#054335] to-[#02251d] text-white pt-6 pb-5 px-4 sm:pt-8 sm:pb-12 sm:px-6 lg:px-8 shadow-xl'>
         {/* Ambient Glow */}
         <div className='absolute top-0 right-0 w-96 h-96 bg-[#e9c46a]/15 rounded-full blur-3xl pointer-events-none' />
         <div className='absolute bottom-0 left-1/4 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none' />
@@ -945,9 +949,9 @@ export function NearbyMosquesWorkspace({
       </section>
 
       {/* MAIN CONTENT AREA */}
-      <main className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-6'>
+      <main className='relative mx-auto mt-4 max-w-7xl px-4 sm:-mt-6 sm:px-6 lg:px-8'>
         {/* STATS & LIVE STATUS CARD */}
-        <div className='bg-white rounded-3xl border border-emerald-900/10 shadow-lg p-5 sm:p-6 mb-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6'>
+        <div className='bg-white rounded-3xl border border-emerald-900/10 shadow-lg p-4 sm:p-6 mb-6 sm:mb-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6'>
           <div className='flex items-center gap-4'>
             <div className='w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0 text-[#06513f]'>
               <Landmark className='w-6 h-6' />
@@ -984,7 +988,7 @@ export function NearbyMosquesWorkspace({
                 <div className='text-xs font-semibold text-gray-500'>
                   {isBn ? "সবচেয়ে কাছের মসজিদ" : "Closest Mosque"}
                 </div>
-                <div className='text-sm font-bold text-gray-900 truncate max-w-xs'>
+                <div className='max-w-xs break-words text-sm font-bold text-gray-900'>
                   {isBn ? nearestMosque.nameBn : nearestMosque.nameEn}
                 </div>
                 <div className='text-xs font-bold text-emerald-700'>

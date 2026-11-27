@@ -44,9 +44,7 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
-    server: isCodexSeatbeltSandbox
-      ? { watch: { useFsEvents: false, usePolling: true } }
-      : undefined,
+    server: { strictPort: true, watch: isCodexSeatbeltSandbox ? { useFsEvents: false, usePolling: true } : undefined },
     plugins: [
       vinext(),
       sites(),

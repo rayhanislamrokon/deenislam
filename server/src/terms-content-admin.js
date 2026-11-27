@@ -1,3 +1,4 @@
+const { publicationFields, isPublishedOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 
@@ -25,7 +26,7 @@ function createTermsContentRouter(getSettings, jwtSecret) {
       const item = await getSettings().findOne({ _id: "primary" }, { projection: { termsPage: 1 } });
       const data = publicContent(item);
       res.set("Cache-Control", "no-store");
-      res.json({ data: data.published === false ? defaults : data });
+      res.json({ data: isPublishedOnPlatform(data, _req) ? data : defaults });
     } catch { res.status(500).json({ message: "Unable to load Terms & Conditions." }); }
   });
   router.use("/api/admin/terms-content", (req, res, next) => {
@@ -42,7 +43,7 @@ function createTermsContentRouter(getSettings, jwtSecret) {
   });
   router.put("/api/admin/terms-content", async (req, res) => {
     try {
-      const termsPage = { title: clean(req.body.title, 100) || defaults.title, subtitle: clean(req.body.subtitle, 180) || defaults.subtitle, body: clean(req.body.body, 16000) || defaults.body, published: req.body.published !== false, updatedAt: new Date(), updatedBy: req.termsAdmin?.email || "" };
+      const termsPage = { title: clean(req.body.title, 100) || defaults.title, subtitle: clean(req.body.subtitle, 180) || defaults.subtitle, body: clean(req.body.body, 16000) || defaults.body, published: req.body.published !== false, ...publicationFields(req.body), updatedAt: new Date(), updatedBy: req.termsAdmin?.email || "" };
       await getSettings().updateOne({ _id: "primary" }, { $set: { termsPage }, $setOnInsert: { createdAt: new Date() } }, { upsert: true });
       res.json({ data: termsPage, message: "Terms & Conditions saved." });
     } catch { res.status(500).json({ message: "Unable to save Terms & Conditions." }); }

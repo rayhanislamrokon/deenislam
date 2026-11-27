@@ -38,6 +38,6 @@ test('approved Sahaba is written by the real admin route and appears in Web/App 
    assert.equal(result.body.data[0].slug,slug);assert.equal(result.body.data[0].published,true);
   }
   const detail=await call('/api/books/'+slug);assert.equal(detail.status,200);assert.equal(detail.body.data.pages[0].title,'Life');
-  assert.equal(pending.rows.length,0);
+  assert.equal(pending.rows.filter(row=>row.status==='approved').length,1); assert.equal(pending.rows.filter(row=>row.status==='pending' || row.status==='processing').length,0);
  }finally{await new Promise(r=>server.close(r));}
 });

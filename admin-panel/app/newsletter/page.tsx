@@ -1,5 +1,6 @@
 "use client";
 
+import { adminConfirm } from "../components/adminDialog";
 import { useEffect, useMemo, useState } from "react";
 import StandaloneAdminNav from "../components/StandaloneAdminNav";
 
@@ -48,7 +49,7 @@ export default function NewsletterAdminPage() {
   }, []);
 
   async function remove(item: Subscriber) {
-    if (!window.confirm(`Remove ${item.email} from the newsletter?`)) return;
+    if (!await adminConfirm(`Remove ${item.email} from the newsletter?`)) return;
     const response = await fetch(`${API}/api/admin/newsletter/${item.id}`, { method: "DELETE", headers: authHeaders() });
     const body = await readJson(response).catch(() => ({}));
     setMessage(body.message || (response.ok ? "Subscriber removed." : "Unable to remove subscriber."));

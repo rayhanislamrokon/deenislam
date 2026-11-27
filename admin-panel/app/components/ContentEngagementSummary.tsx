@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./content-engagement.css";
+import SectionActivityCharts, { type ActivityDay } from "./SectionActivityCharts";
 import EngagementTabReport from "./EngagementTabReport";
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 type Row = { section: string; views: number; readers: number; staySeconds: number; completions?: number };
@@ -9,7 +10,9 @@ type Report = {
   scope: string[]; superAdmin: boolean; selectedSection: string; days: number;
   totals: { views: number; readers: number; webViews: number; webReaders: number; appViews: number; appReaders: number; staySeconds: number; completions: number };
   sections: Row[]; topContent: Content[];
-  daily: { date: string; views: number; readers: number; staySeconds: number; completions: number }[];
+  daily: ActivityDay[];
+  dailyBySection?: Record<string, ActivityDay[]>;
+  endDate: string;
 };
 const labels: Record<string,string> = {
   quran: "Quran", tafsir: "Tafsir & Commentary", hadith: "Hadith", books: "Islamic Books Library", pdf_books: "PDF Books",
@@ -43,7 +46,14 @@ export default function ContentEngagementSummary() {
       });
       const body = await response.json();
       if(!response.ok) throw Error(body.message || "Unable to load analytics.");
-      if(id === sequence.current) setData(body.data);
+      if (id === sequence.current) {
+        const reportedDate: unknown = body.data.endDate;
+        const timestamp = typeof reportedDate === "string" ? Date.parse(reportedDate + "T00:00:00Z") : NaN;
+        const endDate = Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === reportedDate
+          ? reportedDate
+          : new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+        setData({ ...body.data, endDate });
+      }
     } catch(e) {
       if(id === sequence.current) { setData(null); setDetail(null); setDetailData(null); setError(e instanceof Error ? e.message : "Unable to load analytics."); }
     } finally { if(id === sequence.current) setLoading(false); }
@@ -109,9 +119,19 @@ export default function ContentEngagementSummary() {
         </div></section>
         <section className="cePanel"><header><h3><span className="ceGrip" aria-hidden="true">&#8801;</span>{tab==="duration"?"Longest-read content":tab==="readers"?"Content by readers":"Most-Read Content"}</h3><small>Top 20 &middot; {days}D</small></header><div className="ceRows">
           {content.slice(0,7).map((row,i)=><button type="button" className="ceContent" key={`${row.section}:${row.contentId}:${i}`} onClick={()=>inspect(row.title,row)}><span className="ceRank">{i+1}</span><span><strong>{row.title}</strong><small>{labels[row.section] || row.section} &middot; {row.readers} readers &middot; {duration(row.staySeconds)}</small></span><b>{display(row[metric])}</b></button>)}
-          {!loading&&!content.length&&<p className="ceEmpty">No content activity recorded yet.</p>}
+          {!loading&&!content.length&&<p className="ceEmpty">{(totals?.views ?? 0) > 0 ? "Category activity was recorded, but no matching content items are available for this period." : "No content activity recorded yet."}</p>}
         </div></section>
       </div>
+      {data && data.days === days && data.selectedSection === section && (
+        <SectionActivityCharts
+          sections={sections.map(row => ({ key: row.section, label: labels[row.section] || row.section }))}
+          daily={data.dailyBySection ?? (sections.length === 1 ? { [sections[0].section]: data.daily } : {})}
+          days={days}
+          endDate={data.endDate}
+          metric={metric}
+          format={display}
+        />
+      )}
       {detail && <section ref={detailRef} className="cePanel ceDetail"><header><div><h3>{detail}</h3><small>Daily activity &middot; {section==="all"?"All assigned categories":labels[section] || section}</small></div><button type="button" onClick={()=>setDetail(null)}>Close</button></header><p className="ceNote">{detailTarget?"Daily activity for this content item.":"Daily totals for the selected categories and period."}</p>{detailError && <p role="alert" className="ceError">{detailError}</p>}<div className="ceTable"><table><thead><tr><th>Date</th><th>Views</th><th>Readers</th><th>Reading time</th><th>Completed visits</th></tr></thead><tbody>{detailReport?.daily.map(row=><tr key={row.date}><td>{row.date}</td><td>{row.views}</td><td>{row.readers}</td><td>{duration(row.staySeconds)}</td><td>{row.completions}</td></tr>)}{!detailReport?.daily.length&&<tr><td colSpan={5}>{detailTarget&&!detailData&&!detailError?"Loading content details...":"No recorded activity for this period."}</td></tr>}</tbody></table></div></section>}
     </>}
     <p className="ceNote">Only your assigned content categories are included. Global audience, installs and advertising reports require Overview access. Refreshes automatically every minute while this page is visible.</p>

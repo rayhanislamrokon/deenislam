@@ -1,4 +1,5 @@
 const express = require("express");
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
 const { deleteStoredImages } = require("./s3-books");
@@ -14,9 +15,9 @@ const lang = (v) => {
 function createDuaRouter(getCollection, adminKey, jwtSecret) {
   const router = express.Router(),
     admin = (req, res, next) => {
-      if (adminKey && req.get("x-admin-key") === adminKey) return next();
+      if (req.admin?.role === "admin" || (adminKey && req.get("x-admin-key") === adminKey)) return next();
       try {
-        const token = clean(req.get("authorization"), 500).replace(
+        const token = clean(req.get("authorization")).replace(
             /^Bearer\s+/i,
             "",
           ),
@@ -40,6 +41,7 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
     category: clean(b.category, 200) || "General",
     order: Math.max(1, Number(b.order) || 1),
     published: b.published !== false,
+    ...publicationFields(b),
   });
   router.get("/api/admin/duas", admin, async (req, res) => {
     try {
@@ -82,6 +84,35 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
           .status(409)
           .json({ message: "This Dua has already been imported." });
       res.status(500).json({ message: "Unable to save Dua." });
+    }
+  });
+  router.put("/api/admin/duas/rename-category", admin, async (req, res) => {
+    const from = typeof req.body?.from === "string" ? req.body.from.trim() : "";
+    const to = typeof req.body?.to === "string" ? req.body.to.trim() : "";
+    const aliases = ["", "General", "App collection", "Dua & Azkar"];
+    if (!from || !to || from.length > 200 || to.length > 200 || from === to || (to !== "Dua & Azkar" && aliases.includes(to))) {
+      return res.status(400).json({ message: "Enter a different, valid category name." });
+    }
+    const oldNames = from === "Dua & Azkar" ? aliases : [from];
+    const translations = { $objectToArray: { $ifNull: ["$translations", {}] } };
+    const baseMatches = { $in: [{ $ifNull: ["$category", ""] }, { $literal: oldNames }] };
+    const translationMatches = { $in: ["$entry.v.category", { $literal: oldNames }] };
+    try {
+      const result = await getCollection().updateMany({ $expr: { $or: [baseMatches, { $anyElementTrue: [{ $map: { input: translations, as: "entry", in: translationMatches } }] }] } }, [{
+        $set: {
+          category: { $cond: [baseMatches, { $literal: to }, "$category"] },
+          translations: { $arrayToObject: { $map: { input: translations, as: "entry", in: {
+            k: "$entry.k",
+            v: { $cond: [translationMatches, { $mergeObjects: ["$entry.v", { category: { $literal: to } }] }, "$entry.v"] },
+          } } } },
+          updatedAt: new Date(),
+        },
+      }]);
+      if (!result.matchedCount) return res.status(404).json({ message: "No saved Duas use that category." });
+      return res.json({ message: "Category renamed.", data: { updated: result.modifiedCount } });
+    } catch (error) {
+      console.error("Dua category rename failed:", error);
+      return res.status(500).json({ message: "Unable to rename the category." });
     }
   });
   router.put("/api/admin/duas/:id", admin, async (req, res) => {
@@ -135,7 +166,7 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
     try {
       const language = lang(req.query.language),
         rows = await getCollection()
-          .find({ published: { $ne: false } })
+          .find({ published: { $ne: false }, ...visibleOnPlatform(req) })
           .sort({ order: 1, name: 1 })
           .toArray();
       res.json({

@@ -1,5 +1,6 @@
 "use client";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import PasswordInput from "./PasswordInput";
 import { HadithWorkspace } from "./HadithWorkspace";
 import { TafsirWorkspace } from "./TafsirWorkspace";
@@ -788,7 +789,7 @@ function IslamicCalendar({ onBack, language }: { onBack: () => void; language: s
 
   return (
     <div className='islamic-calendar-page'>
-      <button className='calendar-back' onClick={onBack}>← Back to home</button>
+      <button type='button' className='calendar-back' onClick={onBack}><span style={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', verticalAlign: 'middle' }}><ArrowLeft size={16} aria-hidden='true' style={{ flexShrink: 0 }} /><span>Back to home</span></span></button>
       <section className='calendar-hero'>
         <div>
           <small>ISLAMIC CALENDAR</small>
@@ -3270,24 +3271,41 @@ function Quran({
     </>
   );
 }
-function DuasAmol({ query, language }: { query: string; language: string }) {
-  const initial = () => {
-    const parts = window.location.pathname.split("/").filter(Boolean);
-    return parts[1] === "duas" ? "duas" : parts[1] === "amol" ? "amol" : "hub";
+type DuasAmolSection = "hub" | "duas" | "amol";
+
+const duasAmolNavigationEvent = "deenislam-duas-amol-navigation";
+
+function subscribeToDuasAmolNavigation(sync: () => void) {
+  window.addEventListener("popstate", sync);
+  window.addEventListener(duasAmolNavigationEvent, sync);
+  return () => {
+    window.removeEventListener("popstate", sync);
+    window.removeEventListener(duasAmolNavigationEvent, sync);
   };
-  const [section, setSection] = useState<"hub" | "duas" | "amol">(initial);
-  useEffect(() => {
-    const sync = () => setSection(initial());
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
-  const open = (next: "hub" | "duas" | "amol") => {
-    setSection(next);
+}
+
+function readDuasAmolSection(): DuasAmolSection {
+  const [, section] = window.location.pathname.split("/").filter(Boolean);
+  return section === "duas" || section === "amol" ? section : "hub";
+}
+
+function serverDuasAmolSection(): DuasAmolSection {
+  return "hub";
+}
+
+function DuasAmol({ query, language }: { query: string; language: string }) {
+  const section = useSyncExternalStore(
+    subscribeToDuasAmolNavigation,
+    readDuasAmolSection,
+    serverDuasAmolSection,
+  );
+  const open = (next: DuasAmolSection) => {
     window.history.pushState(
       {},
       "",
-      next === "hub" ? "/duas-amol" : "/duas-amol/" + next,
+      next === "hub" ? "/duas-and-amol" : "/duas-and-amol/" + next,
     );
+    window.dispatchEvent(new Event(duasAmolNavigationEvent));
   };
   if (section === "duas")
     return (
@@ -3429,7 +3447,7 @@ function AmolLibrary({
       );
       setSelected(x.data);
       setSelectedPart(null);
-      window.history.pushState({}, "", "/duas-amol/amol/" + item.slug);
+      window.history.pushState({}, "", "/duas-and-amol/amol/" + item.slug);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to open Amol");
     } finally {
@@ -3451,7 +3469,7 @@ function AmolLibrary({
             className='section-back'
             onClick={() => {
               setSelected(null);
-              window.history.pushState({}, "", "/duas-amol/amol");
+              window.history.pushState({}, "", "/duas-and-amol/amol");
             }}
           >
             ← All Amol
@@ -3635,7 +3653,7 @@ function Duas({ query, language }: { query: string; language: string }) {
           (
             item.name +
             " " +
-            item.meaning +
+            descriptionText(item.meaning) +
             " " +
             item.pronunciation +
             " " +
@@ -3653,15 +3671,20 @@ function Duas({ query, language }: { query: string; language: string }) {
     });
     return [...values.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [rows]);
+  const shortDescription = descriptionText(selected?.description);
   if (selected)
     return (
       <div className='dua-reader'>
-        <button className='section-back' onClick={() => setSelected(null)}>← All Duas</button>
+        <button type='button' className='section-back' onClick={() => setSelected(null)}><ArrowLeft size={16} aria-hidden='true' /><span>All Duas</span></button>
         <article className='dua-full-card'>
-          <header className='dua-reader-title'><small>DAILY SUPPLICATION</small><h2>{selected.name}</h2><p>Read, reflect and remember Allah</p></header>
+          <header className='dua-reader-title'><small>DAILY SUPPLICATION</small><h2>{selected.name}</h2></header>
           <p className='dua-full-arabic' dir='rtl'>{selected.arabic}</p>
           {selected.pronunciation && <section className='dua-pronunciation'><small>PRONUNCIATION</small><em>{descriptionText(selected.pronunciation)}</em></section>}
           <section className='dua-meaning-section'><small>MEANING</small><p className='dua-full-meaning'>{descriptionText(selected.meaning)}</p></section>
+          {shortDescription && <section className='dua-description-card' aria-labelledby='dua-description-heading'>
+            <h3 id='dua-description-heading'>About this dua</h3>
+            <p>{shortDescription}</p>
+          </section>}
           {selected.source && <aside><small>AUTHENTIC SOURCE</small><b>{selected.source}</b></aside>}
           <footer><button onClick={() => bookmark(selected.name, "Dua & Azkar")}>♡ Bookmark</button><button onClick={() => navigator.clipboard?.writeText(`${selected.arabic}\n${descriptionText(selected.pronunciation || "")}\n${descriptionText(selected.meaning)}`)}>Copy Dua</button></footer>
         </article>
@@ -3695,7 +3718,7 @@ function Duas({ query, language }: { query: string; language: string }) {
             onClick={() => setSelected(item)}
           >
             <i>{String(index + 1).padStart(2, "0")}</i>
-            <div><h3>{item.name}</h3><b dir='rtl'>{item.arabic}</b><p>{item.meaning}</p></div><span>›</span>
+            <div><h3>{item.name}</h3><b dir='rtl'>{descriptionText(item.arabic)}</b><p>{descriptionText(item.meaning)}</p></div><span>›</span>
           </button>
         ))}
       </div>
@@ -7003,7 +7026,7 @@ function Account({ language }: { language: string }) {
           {
             icon: "Watch Ads & Unlock Premium",
             title: "Watch Ads & Unlock Premium",
-            sub: "20 verified ads = 10 AI credits",
+            sub: "30 verified ads = 5 AI credits",
             go: () => void openRewards(),
           },
         ]}

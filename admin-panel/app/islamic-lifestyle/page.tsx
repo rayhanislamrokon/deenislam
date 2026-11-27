@@ -1,4 +1,6 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import AdminLanguagePicker, {
   ADMIN_LANGUAGES,
 } from "../components/AdminLanguagePicker";
@@ -70,6 +72,8 @@ export default function LifestyleContentPage() {
         ADMIN_LANGUAGES,
       ),
     [languageQuery, setLanguageQuery] = useState("");
+ const sectionDraft = useSectionDraft(form, setForm, "islamic-lifestyle");
+
   useEffect(() => {
     setToken(sessionStorage.getItem("deenislam_admin_token") || "");
     fetch(API + "/api/translate/languages")
@@ -301,7 +305,7 @@ export default function LifestyleContentPage() {
       <span>{label}</span>
       <input
         value={String(form[key])}
-        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, [key]: e.target.value }))}
       />
     </label>
   );
@@ -310,7 +314,7 @@ export default function LifestyleContentPage() {
       <span>{label}</span>
       <textarea
         value={String(form[key])}
-        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, [key]: e.target.value }))}
       />
     </label>
   );
@@ -501,7 +505,7 @@ export default function LifestyleContentPage() {
               <span>Content type</span>
               <select
                 value={form.kind}
-                onChange={(e) => setForm({ ...form, kind: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, kind: e.target.value }))}
               >
                 <option value="category">Category card</option>
                 <option value="chapter">Chapter inside category</option>
@@ -511,7 +515,7 @@ export default function LifestyleContentPage() {
               <span>Section</span>
               <select
                 value={form.section}
-                onChange={(e) => setForm({ ...form, section: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, section: e.target.value }))}
               >
                 <option>Core Islamic Living</option>
                 <option>General Muslim Life</option>
@@ -525,7 +529,7 @@ export default function LifestyleContentPage() {
                   required
                   value={form.parentCategorySlug}
                   onChange={(e) =>
-                    setForm({ ...form, parentCategorySlug: e.target.value })
+                    (sectionDraft.markChanged(), setForm({ ...form, parentCategorySlug: e.target.value }))
                   }
                 >
                   <option value="">Select category</option>
@@ -572,21 +576,12 @@ export default function LifestyleContentPage() {
                   kind="structured-book"
                   onMessage={setMessage}
                   onChange={(pages, content) =>
-                    setForm((current) => ({ ...current, pages, content }))
+                    (sectionDraft.markChanged(), setForm((current) => ({ ...current, pages, content })))
                   }
                 />
               </div>
             )}
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(e) =>
-                  setForm({ ...form, published: e.target.checked })
-                }
-              />{" "}
-              Publish in mobile app
-            </label>
+            <PublicationTargets value={(form as typeof form & { publicationTargets?: PublicationTarget[] }).publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm(current => ({ ...current, publicationTargets, published: publicationTargets.length > 0 })); }} />
           </div>
           <div className="formActions">
             <button
@@ -618,7 +613,7 @@ export default function LifestyleContentPage() {
             </div>
           )}
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save"}</button></div>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save"}</button></div>
 </form>
         <section className="panel list">
           <div className="panelHead">

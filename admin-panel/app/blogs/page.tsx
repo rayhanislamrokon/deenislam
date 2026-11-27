@@ -1,5 +1,8 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminAlert } from "../components/adminDialog";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import StandaloneAdminNav from "../components/StandaloneAdminNav";
@@ -143,6 +146,8 @@ export default function BlogsAdminPage() {
 
   // Form State
   const [form, setForm] = useState<AdminBlogPost>(emptyPost);
+ const sectionDraft = useSectionDraft(form, setForm, "blogs");
+
 
   // Form fields for current selected translation (when language !== 'en')
   const [transTitle, setTransTitle] = useState("");
@@ -196,7 +201,7 @@ export default function BlogsAdminPage() {
       }
 
       if (uploadedUrl) {
-        setForm((prev) => ({ ...prev, image: uploadedUrl }));
+        (sectionDraft.markChanged(), setForm((prev) => ({ ...prev, image: uploadedUrl })));
         setMessage("Cover image uploaded and applied successfully!");
       }
     } catch (err: any) {
@@ -411,7 +416,7 @@ export default function BlogsAdminPage() {
       setTimeout(() => setMessage(""), 3000);
       void load();
     } catch (err: any) {
-      alert(err.message || "Failed to toggle status.");
+      adminAlert(err.message || "Failed to toggle status.");
     }
   }
 
@@ -434,7 +439,7 @@ export default function BlogsAdminPage() {
       setDeleteTarget(null);
       void load();
     } catch (err: any) {
-      alert(err.message || "Failed to delete article.");
+      adminAlert(err.message || "Failed to delete article.");
     } finally {
       setDeleting(false);
     }
@@ -445,17 +450,17 @@ export default function BlogsAdminPage() {
     e.preventDefault();
 
     if (language !== "en" && !form.id) {
-      alert(`Please select an existing article to add or edit its ${activeLanguageName} translation.`);
+      adminAlert(`Please select an existing article to add or edit its ${activeLanguageName} translation.`);
       return;
     }
 
     if (language === "en" && !form.titleEn.trim() && !form.titleBn.trim()) {
-      alert("Please enter a Title in English.");
+      adminAlert("Please enter a Title in English.");
       return;
     }
 
     if (language !== "en" && !transTitle.trim()) {
-      alert(`Please enter a translated Title in ${activeLanguageName}.`);
+      adminAlert(`Please enter a translated Title in ${activeLanguageName}.`);
       return;
     }
 
@@ -537,13 +542,13 @@ export default function BlogsAdminPage() {
   // Dynamic sections handlers
   const addSection = () => {
     if (language === "en") {
-      setForm((prev) => ({
+      (sectionDraft.markChanged(), setForm((prev) => ({
         ...prev,
         contentEn: {
           ...prev.contentEn,
           sections: [...(prev.contentEn.sections || []), { heading: "", body: "" }],
         },
-      }));
+      })));
     } else {
       setTransSections((prev) => [...prev, { heading: "", body: "" }]);
     }
@@ -551,13 +556,13 @@ export default function BlogsAdminPage() {
 
   const removeSection = (index: number) => {
     if (language === "en") {
-      setForm((prev) => ({
+      (sectionDraft.markChanged(), setForm((prev) => ({
         ...prev,
         contentEn: {
           ...prev.contentEn,
           sections: prev.contentEn.sections.filter((_, i) => i !== index),
         },
-      }));
+      })));
     } else {
       setTransSections((prev) => prev.filter((_, i) => i !== index));
     }
@@ -565,13 +570,13 @@ export default function BlogsAdminPage() {
 
   const addChecklistItem = () => {
     if (language === "en") {
-      setForm((prev) => ({
+      (sectionDraft.markChanged(), setForm((prev) => ({
         ...prev,
         contentEn: {
           ...prev.contentEn,
           checklist: [...(prev.contentEn.checklist || []), ""],
         },
-      }));
+      })));
     } else {
       setTransChecklist((prev) => [...prev, ""]);
     }
@@ -579,13 +584,13 @@ export default function BlogsAdminPage() {
 
   const removeChecklistItem = (index: number) => {
     if (language === "en") {
-      setForm((prev) => ({
+      (sectionDraft.markChanged(), setForm((prev) => ({
         ...prev,
         contentEn: {
           ...prev.contentEn,
           checklist: prev.contentEn.checklist.filter((_, i) => i !== index),
         },
-      }));
+      })));
     } else {
       setTransChecklist((prev) => prev.filter((_, i) => i !== index));
     }
@@ -802,12 +807,12 @@ export default function BlogsAdminPage() {
                           onChange={(e) => {
                             const val = e.target.value;
                             const meta = CATEGORIES.find((c) => c.id === val);
-                            setForm((prev) => ({
+                            (sectionDraft.markChanged(), setForm((prev) => ({
                               ...prev,
                               category: val,
                               categoryNameEn: meta?.en || "General",
                               categoryNameBn: meta?.bn || "সাধারণ",
-                            }));
+                            })));
                           }}
                         >
                           {CATEGORIES.map((c) => (
@@ -823,7 +828,7 @@ export default function BlogsAdminPage() {
                           type="text"
                           placeholder="e.g. fajr-and-morning-adhkar"
                           value={form.slug}
-                          onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, slug: e.target.value }))}
                         />
                       </label>
                     </div>
@@ -835,7 +840,7 @@ export default function BlogsAdminPage() {
                           type="text"
                           placeholder="e.g. The Golden Morning: Transforming Your Life"
                           value={form.titleEn}
-                          onChange={(e) => setForm({ ...form, titleEn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, titleEn: e.target.value }))}
                         />
                       </label>
                       <label>
@@ -844,7 +849,7 @@ export default function BlogsAdminPage() {
                           type="text"
                           placeholder="e.g. সকালের বরকত: ফজরের নামাজ ও মাসনুন আমল"
                           value={form.titleBn}
-                          onChange={(e) => setForm({ ...form, titleBn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, titleBn: e.target.value }))}
                         />
                       </label>
                     </div>
@@ -856,7 +861,7 @@ export default function BlogsAdminPage() {
                           rows={3}
                           placeholder="Short engaging hook displayed in blog feeds..."
                           value={form.excerptEn}
-                          onChange={(e) => setForm({ ...form, excerptEn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, excerptEn: e.target.value }))}
                         />
                       </label>
                       <label>
@@ -865,7 +870,7 @@ export default function BlogsAdminPage() {
                           rows={3}
                           placeholder="ফিডে প্রদর্শিত আকর্ষণীয় সংক্ষিপ্ত ভূমিকা..."
                           value={form.excerptBn}
-                          onChange={(e) => setForm({ ...form, excerptBn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, excerptBn: e.target.value }))}
                         />
                       </label>
                     </div>
@@ -876,7 +881,7 @@ export default function BlogsAdminPage() {
                         <input
                           type="text"
                           value={form.authorEn}
-                          onChange={(e) => setForm({ ...form, authorEn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, authorEn: e.target.value }))}
                         />
                       </label>
                       <label>
@@ -885,7 +890,7 @@ export default function BlogsAdminPage() {
                           type="text"
                           placeholder="5 min read"
                           value={form.readTimeEn}
-                          onChange={(e) => setForm({ ...form, readTimeEn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, readTimeEn: e.target.value }))}
                         />
                       </label>
                       <label>
@@ -893,7 +898,7 @@ export default function BlogsAdminPage() {
                         <input
                           type="text"
                           value={form.date}
-                          onChange={(e) => setForm({ ...form, date: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, date: e.target.value }))}
                         />
                       </label>
                       <label>
@@ -901,30 +906,20 @@ export default function BlogsAdminPage() {
                         <input
                           type="number"
                           value={form.order}
-                          onChange={(e) => setForm({ ...form, order: Number(e.target.value) || 1 })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, order: Number(e.target.value) || 1 }))}
                         />
                       </label>
                     </div>
 
                     {/* Status Toggles in Form */}
                     <div className="toggleStrip">
-                      <label className="checkboxLabel">
-                        <input
-                          type="checkbox"
-                          checked={form.published}
-                          onChange={(e) => setForm({ ...form, published: e.target.checked })}
-                        />
-                        <span>
-                          <b>Published Live</b>
-                          <small>Visible immediately on web feeds and mobile app.</small>
-                        </span>
-                      </label>
+                      <PublicationTargets value={(form as typeof form & { publicationTargets?: PublicationTarget[] }).publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm(current => ({ ...current, publicationTargets, published: publicationTargets.length > 0 })); }} />
 
                       <label className="checkboxLabel">
                         <input
                           type="checkbox"
                           checked={form.featured}
-                          onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, featured: e.target.checked }))}
                         />
                         <span>
                           <b>★ Featured Spotlight</b>
@@ -1074,7 +1069,7 @@ export default function BlogsAdminPage() {
                         type="button"
                         key={img.url}
                         className={`presetCard ${form.image === img.url ? "selected" : ""}`}
-                        onClick={() => setForm({ ...form, image: img.url })}
+                        onClick={() => (sectionDraft.markChanged(), setForm({ ...form, image: img.url }))}
                       >
                         <img
                           src={img.url}
@@ -1104,7 +1099,7 @@ export default function BlogsAdminPage() {
                       type="text"
                       placeholder="https://... or /images/blogs/your-image.png"
                       value={form.image}
-                      onChange={(e) => setForm({ ...form, image: e.target.value })}
+                      onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, image: e.target.value }))}
                     />
                   </label>
                   {form.image && (
@@ -1114,7 +1109,7 @@ export default function BlogsAdminPage() {
                         <button
                           type="button"
                           className="removeCoverButton"
-                          onClick={() => setForm({ ...form, image: "" })}
+                          onClick={() => (sectionDraft.markChanged(), setForm({ ...form, image: "" }))}
                         >
                           ✕ Remove Cover
                         </button>
@@ -1149,7 +1144,7 @@ export default function BlogsAdminPage() {
                     className="arabicInput"
                     placeholder="رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا"
                     value={form.arabicVerse || ""}
-                    onChange={(e) => setForm({ ...form, arabicVerse: e.target.value })}
+                    onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, arabicVerse: e.target.value }))}
                   />
                 </label>
 
@@ -1162,7 +1157,7 @@ export default function BlogsAdminPage() {
                           rows={3}
                           placeholder="The two rak'ahs before the Fajr prayer are better than this world..."
                           value={form.verseTranslationEn || ""}
-                          onChange={(e) => setForm({ ...form, verseTranslationEn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, verseTranslationEn: e.target.value }))}
                         />
                       </label>
                       <label>
@@ -1171,7 +1166,7 @@ export default function BlogsAdminPage() {
                           rows={3}
                           placeholder="ফজরের দুই রাকাত সুন্নত সমগ্র পৃথিবী এবং পৃথিবীর মধ্যে যা কিছু আছে তার চেয়েও উত্তম..."
                           value={form.verseTranslationBn || ""}
-                          onChange={(e) => setForm({ ...form, verseTranslationBn: e.target.value })}
+                          onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, verseTranslationBn: e.target.value }))}
                         />
                       </label>
                     </div>
@@ -1182,7 +1177,7 @@ export default function BlogsAdminPage() {
                         type="text"
                         placeholder="e.g. Sahih Muslim (725) or Surah Al-Baqarah 2:186"
                         value={form.verseSource || ""}
-                        onChange={(e) => setForm({ ...form, verseSource: e.target.value })}
+                        onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, verseSource: e.target.value }))}
                       />
                     </label>
                   </>
@@ -1207,7 +1202,7 @@ export default function BlogsAdminPage() {
                         type="text"
                         placeholder="e.g. Sahih Muslim (725) or Surah Al-Baqarah 2:186"
                         value={form.verseSource || ""}
-                        onChange={(e) => setForm({ ...form, verseSource: e.target.value })}
+                        onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, verseSource: e.target.value }))}
                       />
                     </label>
                   </>
@@ -1234,10 +1229,10 @@ export default function BlogsAdminPage() {
                             placeholder="Opening thoughts..."
                             value={form.contentEn?.intro || ""}
                             onChange={(e) =>
-                              setForm({
+                              (sectionDraft.markChanged(), setForm({
                                 ...form,
                                 contentEn: { ...form.contentEn, intro: e.target.value },
-                              })
+                              }))
                             }
                           />
                         </label>
@@ -1248,10 +1243,10 @@ export default function BlogsAdminPage() {
                             placeholder="প্রারম্ভিক আলোচনা..."
                             value={form.contentBn?.intro || ""}
                             onChange={(e) =>
-                              setForm({
+                              (sectionDraft.markChanged(), setForm({
                                 ...form,
                                 contentBn: { ...form.contentBn, intro: e.target.value },
-                              })
+                              }))
                             }
                           />
                         </label>
@@ -1287,10 +1282,10 @@ export default function BlogsAdminPage() {
                               onChange={(e) => {
                                 const updated = [...form.contentEn.sections];
                                 updated[idx].heading = e.target.value;
-                                setForm({
+                                (sectionDraft.markChanged(), setForm({
                                   ...form,
                                   contentEn: { ...form.contentEn, sections: updated },
-                                });
+                                }));
                               }}
                             />
                           </label>
@@ -1304,10 +1299,10 @@ export default function BlogsAdminPage() {
                               onChange={(e) => {
                                 const updated = [...form.contentEn.sections];
                                 updated[idx].body = e.target.value;
-                                setForm({
+                                (sectionDraft.markChanged(), setForm({
                                   ...form,
                                   contentEn: { ...form.contentEn, sections: updated },
-                                });
+                                }));
                               }}
                             />
                           </label>
@@ -1326,10 +1321,10 @@ export default function BlogsAdminPage() {
                           rows={2}
                           value={form.contentEn?.keyTakeaway || ""}
                           onChange={(e) =>
-                            setForm({
+                            (sectionDraft.markChanged(), setForm({
                               ...form,
                               contentEn: { ...form.contentEn, keyTakeaway: e.target.value },
-                            })
+                            }))
                           }
                         />
                       </label>
@@ -1352,10 +1347,10 @@ export default function BlogsAdminPage() {
                               onChange={(e) => {
                                 const updated = [...form.contentEn.checklist];
                                 updated[idx] = e.target.value;
-                                setForm({
+                                (sectionDraft.markChanged(), setForm({
                                   ...form,
                                   contentEn: { ...form.contentEn, checklist: updated },
-                                });
+                                }));
                               }}
                             />
                             <button type="button" className="btnDeleteIcon" onClick={() => removeChecklistItem(idx)}>
@@ -1371,10 +1366,10 @@ export default function BlogsAdminPage() {
                           rows={3}
                           value={form.contentEn?.closingDua || ""}
                           onChange={(e) =>
-                            setForm({
+                            (sectionDraft.markChanged(), setForm({
                               ...form,
                               contentEn: { ...form.contentEn, closingDua: e.target.value },
-                            })
+                            }))
                           }
                         />
                       </label>
@@ -1540,7 +1535,7 @@ export default function BlogsAdminPage() {
                     : "New article will be added to the database."
                   : `Saving will store the ${activeLanguageName} version in database.`}
               </span>
-              <button type="submit" className="btnSaveLarge" disabled={saving}>
+              <SectionDraftControls draft={sectionDraft}/><button type="submit" className="btnSaveLarge" disabled={saving}>
                 {saving
                   ? "Saving..."
                   : language === "en"

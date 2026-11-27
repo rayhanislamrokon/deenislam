@@ -1,4 +1,5 @@
 "use client";
+import { adminConfirm, adminPrompt, adminAlert } from "./components/adminDialog";
 import AdminLanguagePicker, {
   ADMIN_LANGUAGES,
 } from "./components/AdminLanguagePicker";
@@ -6,7 +7,9 @@ import { FormEvent, useEffect, useState } from "react";
 import PasswordInput from "./components/PasswordInput";
 import "./components/grant-premium.css";
 import { createPortal } from "react-dom";
+import PublicationTargets, { type PublicationTarget } from "./components/PublicationTargets";
 import BookPageBuilder from "./books/BookPageBuilder";
+import { useBookDrafts } from "./books/useBookDrafts";
 const bookDescriptionSummary = (value: string) => {
   const text = String(value || "")
     .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "")
@@ -44,10 +47,21 @@ import RichTextEditor, {
 import BookPdfUploader from "./books/BookPdfUploader";
 import { deleteManagedImage, uploadImageToS3 } from "./lib/imageUpload";
 import VisitorAnalyticsSummary from "./components/VisitorAnalyticsSummary";
+import PersonalHistory from "./components/PersonalHistory";
 import ContentEngagementSummary from "./components/ContentEngagementSummary";
 import PermissionAwareOverview from "./components/PermissionAwareOverview";
 import OverviewSyncStatus from './components/OverviewSyncStatus';
 import { hasPermission, tokenPermissions } from "./lib/adminPermissions";
+type CountryCount = { countryCode: string; count: number };
+type Account = DeviceActivity & { id: string; name?: string; email?: string; banned?: boolean; authProvider?: string; createdAt?: string; premiumActive?: boolean; premiumUntil?: string; countryCode?: string };
+type DeviceActivity = { deviceId?: string; appOpenCount?: number; city?: string; region?: string; firstOpenedAt?: string; lastOpenedAt?: string; lastLocationAt?: string; latitude?: number; longitude?: number; recentOpenTimes?: string[] };
+type Device = DeviceActivity & { id: string; deviceId: string; countryCode?: string; platform?: string; openCount?: number; appVersion?: string; firstSeenAt?: string; lastSeenAt?: string; user?: Account };
+type AdDaily = { date: string; countryCode?: string; deviceId: string; user?: Account; impressions: number; clicks: number };
+type AdEvent = { id: string; countryCode?: string; deviceId: string; user?: Account; type: string; placement?: string; adFormat?: string; adUnitId?: string; createdAt?: string };
+type SeriesRow = Record<string, number | string | undefined> & { date: string };
+type BookPart = React.ComponentProps<typeof BookPageBuilder>["pages"][number];
+type BookRecord = { slug: string; title: string; author: string; category: string; language: string; languageCode: string; description: string; copyright: string; license: string; sourceUrl: string; coverImageUrl: string; coverImageKey: string; content: string; pages: BookPart[]; publicDomain: boolean; published: boolean; publicationTargets?: PublicationTarget[]; extraction: { sourceFile?: string; pendingMedia?: boolean; pageCount?: number; averageConfidence?: number; method?: string; chapterCount?: number; needsReview?: unknown[]; storage?: unknown; pageDisplay?: unknown; extractedAt?: string }; _pendingRequestId?: string; _pendingRevision?: number; _pendingUpdatedAt?: string; _pendingStatus?: string };
+const errorMessage = (error: unknown) => error instanceof Error ? error.message : "";
 const baseSettings = {
   appName: "DeenIslam",
   announcement: "",
@@ -80,7 +94,8 @@ const dateValue = (daysAgo = 0) => {
   return d.toISOString().slice(0, 10);
 };
 const emptyAnalytics = {
-  daily: [] as any[],
+  daily: [] as SeriesRow[],
+  range: undefined as { from: string; to: string; days: number } | undefined,
   totals: { installs: 0, opens: 0, adImpressions: 0, adClicks: 0 },
 };
 const COUNTRY_MAP: Record<string, string> = {
@@ -124,7 +139,7 @@ const getCountryInfo = (code: string) => {
   const upper = code.toUpperCase();
   if (COUNTRY_MAP[upper]) return { code: upper, name: COUNTRY_MAP[upper] };
   try {
-    const name = new (Intl as any).DisplayNames(["en"], { type: "region" }).of(
+    const name = new Intl.DisplayNames(["en"], { type: "region" }).of(
       upper,
     );
     if (name) return { code: upper, name };
@@ -132,14 +147,14 @@ const getCountryInfo = (code: string) => {
   return { code: upper, name: upper };
 };
 
-const countryLabel = (code: string) => {
+const countryLabel = (code?: string) => {
   if (!code) return "Unknown";
   const { code: c, name } = getCountryInfo(code);
   return `${name} (${c})`;
 };
-const countryBreakdown = (items: any[]) =>
+const countryBreakdown = (items: { countryCode?: string }[]) =>
   Object.entries(
-    items.reduce((counts: Record<string, number>, item: any) => {
+    items.reduce((counts: Record<string, number>, item) => {
       if (item.countryCode)
         counts[item.countryCode] = (counts[item.countryCode] || 0) + 1;
       return counts;
@@ -148,7 +163,7 @@ const countryBreakdown = (items: any[]) =>
     .map(([countryCode, count]) => ({ countryCode, count: Number(count) }))
     .sort((a, b) => b.count - a.count);
 function NavIcon({ name }: { name: string }) {
-  const paths: Record<string, any> = {
+  const paths: Record<string, React.ReactNode> = {
     overview: (
       <>
         <rect x='3' y='3' width='7' height='7' rx='1' />
@@ -252,7 +267,7 @@ function AnalyticsBars({
   firstColor = "#059669",
   secondColor = "#6366f1",
 }: {
-  data: any[];
+  data: SeriesRow[];
   first: string;
   second?: string;
   firstColor?: string;
@@ -330,7 +345,7 @@ export default function Home() {
     [loginCode, setLoginCode] = useState(""),
     [loginEmail, setLoginEmail] = useState(""),
     [token, setToken] = useState(""),
-    [data, setData] = useState<any>(baseSettings),
+    [data, setData] = useState(baseSettings),
     [stats, setStats] = useState({
       users: 0,
       joinedToday: 0,
@@ -338,18 +353,18 @@ export default function Home() {
       books: 0,
       published: 0,
     }),
-    [analytics, setAnalytics] = useState<any>(emptyAnalytics),
+    [analytics, setAnalytics] = useState(emptyAnalytics),
     [analyticsFrom, setAnalyticsFrom] = useState(dateValue(13)),
     [analyticsTo, setAnalyticsTo] = useState(dateValue()),
     [analyticsLoading, setAnalyticsLoading] = useState(false),
     [message, setMessage] = useState(""),
     [connected, setConnected] = useState(false),
     [loading, setLoading] = useState(false),
-    [members, setMembers] = useState<any[]>([]),
-    [countryStats, setCountryStats] = useState<any[]>([]),
+    [members, setMembers] = useState<Account[]>([]),
+    [countryStats, setCountryStats] = useState<CountryCount[]>([]),
     [countryFilter, setCountryFilter] = useState(""),
-    [library, setLibrary] = useState<any[]>([]),
-    [bookForm, setBookForm] = useState<any>({
+    [library, setLibrary] = useState<BookRecord[]>([]),
+    [bookForm, setBookForm] = useState<BookRecord>({
       slug: "",
       title: "",
       author: "",
@@ -375,19 +390,19 @@ export default function Home() {
     [bookLibrarySearch, setBookLibrarySearch] = useState(""),
     [bookLibraryLanguage, setBookLibraryLanguage] = useState(""),
     [bookLibraryStatus, setBookLibraryStatus] = useState(""),
-    [bookLanguages, setBookLanguages] = useState<any[]>(ADMIN_LANGUAGES),
+    [bookLanguages, setBookLanguages] = useState(ADMIN_LANGUAGES),
     [batchLoading, setBatchLoading] = useState(false),
     [bookUploadProgress, setBookUploadProgress] = useState(0),
     [bookUploadStage, setBookUploadStage] = useState("Waiting for a PDF"),
     [pdfLoading, setPdfLoading] = useState(false),
     [coverLoading, setCoverLoading] = useState(false),
-    [devices, setDevices] = useState<any[]>([]),
-    [adHistory, setAdHistory] = useState<any>({
-      items: [],
+    [devices, setDevices] = useState<Device[]>([]),
+    [adHistory, setAdHistory] = useState({
+      items: [] as AdEvent[],
       summary: { impressions: 0, clicks: 0 },
       pagination: { page: 1, pages: 1, total: 0 },
     }),
-    [adDaily, setAdDaily] = useState<any[]>([]),
+    [adDaily, setAdDaily] = useState<AdDaily[]>([]),
     [adSearch, setAdSearch] = useState(""),
     [adType, setAdType] = useState(""),
     [adFrom, setAdFrom] = useState(dateValue(29)),
@@ -402,6 +417,8 @@ export default function Home() {
       | "deletion-requests"
       | "user-deletion-requests"
       | "activity-log"
+      | "my-activity"
+      | "my-request-history"
       | "devices"
       | "ads"
       | "ad-rewards"
@@ -452,12 +469,80 @@ export default function Home() {
     [confirmPassword, setConfirmPassword] = useState(""),
     [changeMessage, setChangeMessage] = useState(""),
     [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const bookDrafts = useBookDrafts(bookForm, token, api, view === "books" || view === "book-library", commitRichTextUploads);
+  function openBookForm(next: typeof bookForm) {
+    bookDrafts.markClean(next);
+    setBookForm(next);
+  }
+  function acceptBookSave(submitted: typeof bookForm, saved: typeof bookForm) {
+    const current = bookDrafts.latest.current;
+    bookDrafts.remove(submitted);
+    if (current === submitted) {
+      openBookForm({ ...submitted, ...saved });
+    } else if (current.slug === submitted.slug && current.category === submitted.category) {
+      const { slug, _pendingRequestId, _pendingRevision, _pendingUpdatedAt, _pendingStatus } = saved;
+      setBookForm({ ...current, slug: slug || current.slug, _pendingRequestId, _pendingRevision, _pendingUpdatedAt, _pendingStatus });
+    }
+  }
+  const [requestCount, setRequestCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!token || adminRole !== "super_admin") return;
+
+    let controller: AbortController | undefined;
+    const refreshCount = async () => {
+      if (document.hidden) return;
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      const root = api.replace(/\/$/, "");
+      const headers = { Authorization: "Bearer " + token };
+      try {
+        let response = await fetch(root + "/api/admin/content-requests/count", {
+          headers, cache: "no-store", signal: request.signal,
+        });
+        let count: unknown;
+        if (response.ok) {
+          count = (await response.json()).count;
+        } else if (response.status === 404) {
+          response = await fetch(root + "/api/admin/content-requests", {
+            headers, cache: "no-store", signal: request.signal,
+          });
+          if (!response.ok) return;
+          const { data } = await response.json();
+          if (Array.isArray(data) && data.length < 300) count = data.length;
+        }
+        if (!request.signal.aborted && typeof count === "number" && Number.isSafeInteger(count) && count >= 0) {
+          setRequestCount(count);
+        }
+      } catch {
+        // Retry on the next refresh.
+      }
+    };
+    const onReview = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && event.data === "deen-content-requests-updated") {
+        void refreshCount();
+      }
+    };
+    void refreshCount();
+    const timer = window.setInterval(refreshCount, 30_000);
+    document.addEventListener("visibilitychange", refreshCount);
+    window.addEventListener("message", onReview);
+    return () => {
+      controller?.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshCount);
+      window.removeEventListener("message", onReview);
+    };
+  }, [api, token, adminRole]);
   const headers = {
     "Content-Type": "application/json",
     Authorization: "Bearer " + token,
   };
   useEffect(() => {
-    setPreviewPage(0);
+    const timer = window.setTimeout(() => {
+      setPreviewPage(0);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [bookForm.pages?.length]);
   useEffect(() => {
     if (!otpSeconds) return;
@@ -467,16 +552,7 @@ export default function Home() {
     );
     return () => clearInterval(timer);
   }, [otpSeconds]);
-  useEffect(() => {
-    if (!token) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("view") === "masala") setView("masala");
-    const slug = params.get("editBook");
-    if (!slug) return;
-    setView("books");
-    void editBook({ slug });
-    window.history.replaceState({}, "", window.location.pathname);
-  }, [token]);
+
   useEffect(() => {
     if (!mobileNavOpen) return;
     const close = (event: KeyboardEvent) => {
@@ -490,19 +566,25 @@ export default function Home() {
     };
   }, [mobileNavOpen]);
   useEffect(() => {
-    if (!["books", "book-library"].includes(view)) return;
-    const category = view === "book-library" ? "PDF Books" : "Books";
-    if (bookForm.category === category) return;
-    setBookForm((current: any) => ({ ...current, category }));
+    const timer = window.setTimeout(() => {
+      if (!["books", "book-library"].includes(view)) return;
+      const category = view === "book-library" ? "PDF Books" : "Books";
+      if (bookForm.category === category) return;
+      setBookForm((current) => ({ ...current, category }));
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [view, bookForm.category]);
   const [deviceOverviewTarget, setDeviceOverviewTarget] =
     useState<HTMLElement | null>(null);
   useEffect(() => {
-    setDeviceOverviewTarget(
-      view === "devices"
-        ? document.querySelector<HTMLElement>("#devices .userOverview")
-        : null,
-    );
+    const timer = window.setTimeout(() => {
+      setDeviceOverviewTarget(
+        view === "devices"
+          ? document.querySelector<HTMLElement>("#devices .userOverview")
+          : null,
+      );
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [view]);
   const canOverview = hasPermission(tokenPermissions(token), "dashboard.view");
   useEffect(() => {
@@ -594,19 +676,22 @@ export default function Home() {
     setConnected(true);
   }
   useEffect(() => {
-    const savedToken = sessionStorage.getItem("deenislam_admin_token"),
-      savedEmail = sessionStorage.getItem("deenislam_admin_email");
-    if (!savedToken) {
-      setRestoring(false);
-      return;
-    }
-    if (savedEmail) setEmail(savedEmail);
-    openSession(savedToken)
-      .catch(() => {
-        sessionStorage.removeItem("deenislam_admin_token");
-        sessionStorage.removeItem("deenislam_admin_email");
-      })
-      .finally(() => setRestoring(false));
+    const timer = window.setTimeout(() => {
+      const savedToken = sessionStorage.getItem("deenislam_admin_token"),
+        savedEmail = sessionStorage.getItem("deenislam_admin_email");
+      if (!savedToken) {
+        setRestoring(false);
+        return;
+      }
+      if (savedEmail) setEmail(savedEmail);
+      openSession(savedToken)
+        .catch(() => {
+          sessionStorage.removeItem("deenislam_admin_token");
+          sessionStorage.removeItem("deenislam_admin_email");
+        })
+        .finally(() => setRestoring(false));
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
   async function login(e: FormEvent) {
     e.preventDefault();
@@ -637,8 +722,8 @@ export default function Home() {
       setPassword("");
       setLoginChallenge("");
       setLoginCode("");
-    } catch (e: any) {
-      setMessage(e.message || "Unable to sign in");
+    } catch (e) {
+      setMessage(errorMessage(e) || "Unable to sign in");
     } finally {
       setLoading(false);
     }
@@ -664,8 +749,8 @@ export default function Home() {
       } else setMessage(j.message);
       setOtpSeconds(60);
       setRecovery("otp");
-    } catch (e: any) {
-      setMessage(e.message);
+    } catch (e) {
+      setMessage(errorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -688,8 +773,8 @@ export default function Home() {
         j = await r.json();
       if (!r.ok) throw Error(j.message);
       setRecovery("reset");
-    } catch (e: any) {
-      setMessage(e.message);
+    } catch (e) {
+      setMessage(errorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -714,8 +799,8 @@ export default function Home() {
       setCode("");
       setNewPassword("");
       setRecovery("login");
-    } catch (e: any) {
-      setMessage(e.message);
+    } catch (e) {
+      setMessage(errorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -746,8 +831,8 @@ export default function Home() {
         setAnalyticsFrom(j.data.range.from);
         setAnalyticsTo(j.data.range.to);
       }
-    } catch (e: any) {
-      setMessage(e.message || "Unable to filter analytics");
+    } catch (e) {
+      setMessage(errorMessage(e) || "Unable to filter analytics");
     } finally {
       setAnalyticsLoading(false);
     }
@@ -789,8 +874,8 @@ export default function Home() {
       if (!dailyResponse.ok) throw Error(dailyBody.message);
       setAdHistory(j.data);
       setAdDaily(dailyBody.data || []);
-    } catch (e: any) {
-      setMessage(e.message || "Unable to load ad history");
+    } catch (e) {
+      setMessage(errorMessage(e) || "Unable to load ad history");
     } finally {
       setAdLoading(false);
     }
@@ -819,16 +904,16 @@ export default function Home() {
       setChangePassword("");
       setConfirmPassword("");
       setChangeMessage(j.message);
-    } catch (e: any) {
-      setChangeMessage(e.message || "Unable to change password");
+    } catch (e) {
+      setChangeMessage(errorMessage(e) || "Unable to change password");
     } finally {
       setLoading(false);
     }
   }
-  async function banUser(user: any) {
+  async function banUser(user: Account) {
     const next = !user.banned;
     if (
-      !window.confirm(
+      !await adminConfirm(
         next
           ? "Ban " + user.email + "? They will not be able to sign in."
           : "Unban " + user.email + "?",
@@ -857,15 +942,15 @@ export default function Home() {
         ),
       );
       setMessage(j.message);
-    } catch (e: any) {
-      setMessage(e.message || "Unable to update user");
+    } catch (e) {
+      setMessage(errorMessage(e) || "Unable to update user");
     } finally {
       setUserAction("");
     }
   }
-  async function deleteUser(user: any) {
+  async function deleteUser(user: Account) {
     if (
-      !window.confirm(
+      !await adminConfirm(
         "Permanently delete " + user.email + "? This cannot be undone.",
       )
     )
@@ -889,35 +974,35 @@ export default function Home() {
         users: Math.max(0, current.users - 1),
       }));
       setMessage(j.message);
-    } catch (e: any) {
-      setMessage(e.message || "Unable to delete user");
+    } catch (e) {
+      setMessage(errorMessage(e) || "Unable to delete user");
     } finally {
       setUserAction("");
     }
   }
-  async function updateComplimentaryPremium(user: any) {
+  async function updateComplimentaryPremium(user: Account) {
     const revoke = !!user.premiumActive;
     let days = 30,
       lifetime = false;
     if (revoke) {
       if (
-        !window.confirm("Revoke complimentary Premium from " + user.email + "?")
+        !await adminConfirm("Revoke complimentary Premium from " + user.email + "?")
       )
         return;
     } else {
-      const value = window.prompt(
+      const value = await adminPrompt(
         "Complimentary Premium duration in days. Enter 0 for lifetime access.",
         "30",
       );
       if (value === null) return;
       days = Math.floor(Number(value));
       if (!Number.isFinite(days) || days < 0 || days > 3650) {
-        window.alert("Enter 0 for lifetime or a duration from 1 to 3650 days.");
+        adminAlert("Enter 0 for lifetime or a duration from 1 to 3650 days.");
         return;
       }
       lifetime = days === 0;
       if (
-        !window.confirm(
+        !await adminConfirm(
           "Grant " +
             (lifetime ? "lifetime" : days + " days") +
             " of free Premium to " +
@@ -955,8 +1040,8 @@ export default function Home() {
         ),
       );
       setMessage(j.message);
-    } catch (e: any) {
-      setMessage(e.message || "Unable to update complimentary Premium");
+    } catch (e) {
+      setMessage(errorMessage(e) || "Unable to update complimentary Premium");
     } finally {
       setUserAction("");
     }
@@ -969,7 +1054,7 @@ export default function Home() {
     setBookMessage("Uploading cover image...");
     try {
       const details = await uploadImageToS3(api, token, file);
-      setBookForm((current: any) => ({
+      setBookForm((current) => ({
         ...current,
         coverImageUrl: details.publicUrl,
         coverImageKey: details.key,
@@ -977,18 +1062,20 @@ export default function Home() {
       setBookUploadProgress(100);
       setBookUploadStage("Cover ready");
       setBookMessage("Cover converted to WebP and uploaded successfully.");
-    } catch (e: any) {
-      setBookMessage(e.message || "Unable to upload cover image.");
+    } catch (e) {
+      setBookMessage(errorMessage(e) || "Unable to upload cover image.");
     } finally {
       setCoverLoading(false);
     }
   }
-  async function deletePdfPageImages(pages: any[]) {
+  async function deletePdfPageImages(pages: BookPart[]) {
     const images: { key?: string; url?: string }[] = [];
-    const visit = (value: any) => {
+    const visit = (value: unknown) => {
       if (!value || typeof value !== "object") return;
-      if (value.imageKey || value.imageUrl)
-        images.push({ key: value.imageKey, url: value.imageUrl });
+      if (!Array.isArray(value)) {
+        const { imageKey, imageUrl } = value as { imageKey?: string; imageUrl?: string };
+        if (imageKey || imageUrl) images.push({ key: imageKey, url: imageUrl });
+      }
       Object.values(value).forEach(visit);
     };
     visit(pages || []);
@@ -998,7 +1085,7 @@ export default function Home() {
   }
   async function removePdf() {
     if (
-      !window.confirm(
+      !await adminConfirm(
         "Remove this PDF? Its extracted page data and uploaded page images will be permanently removed.",
       )
     )
@@ -1016,7 +1103,7 @@ export default function Home() {
         setLibrary((items) =>
           items.map((item) => (item.slug === bookForm.slug ? body.data : item)),
         );
-        setBookForm((current: any) => ({
+        setBookForm((current) => ({
           ...current,
           content: "",
           pages: [],
@@ -1026,7 +1113,7 @@ export default function Home() {
         setBookMessage(body.message);
       } else {
         await deletePdfPageImages(bookForm.pages || []);
-        setBookForm((current: any) => ({
+        setBookForm((current) => ({
           ...current,
           content: "",
           pages: [],
@@ -1037,8 +1124,8 @@ export default function Home() {
       }
       setBookUploadProgress(0);
       setBookUploadStage("Waiting for a PDF");
-    } catch (error: any) {
-      setBookMessage(error.message || "Unable to remove this PDF.");
+    } catch (error) {
+      setBookMessage(errorMessage(error) || "Unable to remove this PDF.");
     } finally {
       setPdfLoading(false);
     }
@@ -1073,7 +1160,7 @@ export default function Home() {
                 title: "Full Book",
                 reference: "Imported complete PDF",
                 pages: (report.pages || []).map(
-                  (page: any, pageIndex: number) => ({
+                  (page: BookPart, pageIndex: number) => ({
                     ...page,
                     number: pageIndex + 1,
                     originalPage: page.number || pageIndex + 1,
@@ -1083,7 +1170,7 @@ export default function Home() {
             ];
       setBookUploadProgress(100);
       setBookUploadStage("Text conversion complete · Ready to preview");
-      setBookForm((current: any) => ({
+      setBookForm((current) => ({
         ...current,
         title: current.title || file.name.replace(/\.pdf$/i, ""),
         language: current.language,
@@ -1117,8 +1204,8 @@ export default function Home() {
           ". Page images are ready to save." +
           review,
       );
-    } catch (e: any) {
-      setBookMessage(e.message || "Unable to scan PDF.");
+    } catch (e) {
+      setBookMessage(errorMessage(e) || "Unable to scan PDF.");
     } finally {
       setPdfLoading(false);
     }
@@ -1152,7 +1239,7 @@ export default function Home() {
       if (j.data?.status === 'pending') {
         const draft = j.data.draft;
         if (draft) {
-          setBookForm((current: any) => ({ ...current, ...draft }));
+          acceptBookSave(bookForm, draft);
           setLibrary((items) => {
             const found = items.some(item => item.slug === draft.slug || item._pendingRequestId === j.data.requestId);
             return found ? items.map(item => item.slug === draft.slug || item._pendingRequestId === j.data.requestId ? { ...item, ...draft } : item) : [draft, ...items];
@@ -1172,10 +1259,10 @@ export default function Home() {
           books: current.books + 1,
           published: current.published + (j.data.published ? 1 : 0),
         }));
-      setBookForm((current: any) => ({ ...current, ...j.data }));
+      acceptBookSave(bookForm, j.data);
       setBookMessage(j.message);
-    } catch (e: any) {
-      setBookMessage(e.message || "Unable to add book");
+    } catch (e) {
+      setBookMessage(errorMessage(e) || "Unable to add book");
     } finally {
       setLoading(false);
     }
@@ -1184,7 +1271,7 @@ export default function Home() {
     const files = Array.from(fileList || []);
     if (!files.length) return;
     if (
-      !window.confirm(
+      !await adminConfirm(
         "Convert and save " +
           files.length +
           " PDF book(s) as " +
@@ -1197,7 +1284,7 @@ export default function Home() {
     setBookUploadProgress(3);
     setBookUploadStage("Preparing " + files.length + " PDFs");
     setBookMessage("Converting 0 of " + files.length + " PDFs...");
-    const added: any[] = [];
+    const added: BookRecord[] = [];
     try {
       for (let index = 0; index < files.length; index++) {
         const file = files[index];
@@ -1239,7 +1326,7 @@ export default function Home() {
                   title: "Full Book",
                   reference: "Imported complete PDF",
                   pages: (report.pages || []).map(
-                    (page: any, pageIndex: number) => ({
+                    (page: BookPart, pageIndex: number) => ({
                       ...page,
                       number: pageIndex + 1,
                       originalPage: page.number || pageIndex + 1,
@@ -1289,10 +1376,10 @@ export default function Home() {
           bookForm.language +
           " book(s) converted to text and saved in MongoDB successfully.",
       );
-    } catch (e: any) {
+    } catch (e) {
       if (added.length) setLibrary((items) => [...added, ...items]);
       setBookMessage(
-        (e.message || "Batch import failed") +
+        (errorMessage(e) || "Batch import failed") +
           (added.length
             ? " · " + added.length + " book(s) were saved before the error."
             : ""),
@@ -1301,7 +1388,7 @@ export default function Home() {
       setBatchLoading(false);
     }
   }
-  async function editBook(book: any) {
+  async function editBook(book: Pick<BookRecord, "slug">) {
     setBookAction(book.slug);
     setBookMessage("Loading complete book...");
     try {
@@ -1313,7 +1400,7 @@ export default function Home() {
         ),
         j = await r.json();
       if (!r.ok) throw Error(j.message);
-      setBookForm({
+      openBookForm({
         ...j.data,
         slug: book.slug,
         copyright: j.data.copyright || j.data.extraction?.copyright || "",
@@ -1328,16 +1415,29 @@ export default function Home() {
       setPreviewPage(0);
       setBookMessage(j.data._pendingRequestId ? "Editing your latest pending draft. Save again to update the same approval request." : "Editing " + j.data.title);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (e: any) {
-      setBookMessage(e.message || "Unable to load book");
+    } catch (e) {
+      setBookMessage(errorMessage(e) || "Unable to load book");
     } finally {
       setBookAction("");
     }
   }
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!token) return;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("view") === "masala") setView("masala");
+      const slug = params.get("editBook");
+      if (!slug) return;
+      setView("books");
+      void editBook({ slug });
+      window.history.replaceState({}, "", window.location.pathname);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [token]);
   async function clearBookForm() {
     if (
       (bookForm.title || bookForm.content || bookForm.coverImageUrl) &&
-      !window.confirm(
+      !await adminConfirm(
         "Clear the current upload form? Unsaved text and the selected cover will be removed.",
       )
     )
@@ -1346,12 +1446,13 @@ export default function Home() {
       setBookMessage("Removing unsaved PDF pages...");
       try {
         await deletePdfPageImages(bookForm.pages || []);
-      } catch (error: any) {
-        setBookMessage(error.message || "Unable to remove unsaved PDF pages.");
+      } catch (error) {
+        setBookMessage(errorMessage(error) || "Unable to remove unsaved PDF pages.");
         return;
       }
     }
-    setBookForm({
+    bookDrafts.remove(bookForm);
+    openBookForm({
       slug: "",
       title: "",
       author: "",
@@ -1374,9 +1475,9 @@ export default function Home() {
     setBookUploadStage("Waiting for a PDF");
     setBookMessage("");
   }
-  async function clearBook(book: any) {
+  async function clearBook(book: BookRecord) {
     if (
-      !window.confirm(
+      !await adminConfirm(
         "Permanently clear " +
           book.title +
           " from the app and database? Its cover and every PDF page image will also be permanently deleted. This cannot be undone.",
@@ -1408,14 +1509,14 @@ export default function Home() {
         ),
       }));
       setBookMessage(j.message);
-    } catch (e: any) {
-      setBookMessage(e.message || "Unable to clear this book.");
+    } catch (e) {
+      setBookMessage(errorMessage(e) || "Unable to clear this book.");
     } finally {
       setBookAction("");
     }
   }
   const bookLibraryItems = library.filter(
-      (book: any) =>
+      (book) =>
         !["Sahaba", "Male Sahaba", "Female Sahabiyat", "Amol"].includes(
           book.category,
         ) &&
@@ -1424,7 +1525,7 @@ export default function Home() {
           : book.category !== "PDF Books" && !book.extraction?.sourceFile),
     ),
     visibleLibrary = bookLibraryItems.filter(
-      (book: any) =>
+      (book) =>
         (!bookLibraryLanguage || book.languageCode === bookLibraryLanguage) &&
         (!bookLibraryStatus ||
           (bookLibraryStatus === "published"
@@ -1463,14 +1564,14 @@ export default function Home() {
               "After PDF conversion, the extracted book text will appear here exactly as readers will see it inside the app.",
           },
         ],
-    previewPages = previewParts.flatMap((part: any, partIndex: number) =>
-      Array.isArray(part?.pages) && part.pages.length
-        ? part.pages.map((page: any, pageIndex: number) => ({
+    previewPages = previewParts.flatMap((part, partIndex: number) =>
+      Array.isArray(part?.pages) && (part.pages?.length || 0)
+        ? part.pages?.map((page, pageIndex: number) => ({
             ...page,
             partTitle: part.title || `Part ${partIndex + 1}`,
             partIndex,
             pageIndex,
-            pagesInPart: part.pages.length,
+            pagesInPart: part.pages?.length || 0,
           }))
         : [
             {
@@ -1795,6 +1896,11 @@ export default function Home() {
             >
               <NavIcon name='security' />
               <span>Add & Edit Requests</span>
+              {requestCount !== null && (
+                <span className="admin-request-count" aria-label={requestCount + " requests awaiting review"}>
+                  {requestCount.toLocaleString()}
+                </span>
+              )}
             </button>
           )}
           <button
@@ -1816,7 +1922,7 @@ export default function Home() {
             onClick={() => setView("activity-log")}
           >
             <NavIcon name='ads' />
-            <span>Admin Activity Log</span>
+            <span>{adminRole === "super_admin" ? "All Activity Logs" : "Admin Activity Log"}</span>
           </button>
           <button
             className={view === "devices" ? "active" : ""}
@@ -1962,7 +2068,7 @@ export default function Home() {
             className={view === "amol" ? "active" : ""}
             onClick={() => {
               setView("amol");
-              setBookForm((current: any) => ({ ...current, category: "Amol" }));
+              setBookForm((current) => ({ ...current, category: "Amol" }));
             }}
           >
             <NavIcon name='lifestyle' />
@@ -2047,6 +2153,14 @@ export default function Home() {
           >
             <NavIcon name='security' />
             <span>Change Password</span>
+          </button>
+          <button type="button" className={view === "my-activity" ? "active" : ""} onClick={() => setView("my-activity")}>
+            <NavIcon name="security" />
+            <span>My Activity Log</span>
+          </button>
+          <button type="button" className={view === "my-request-history" ? "active" : ""} onClick={() => setView("my-request-history")}>
+            <NavIcon name="books" />
+            <span>My Add &amp; Edit History</span>
           </button>
         </nav>
         <button
@@ -2163,6 +2277,9 @@ export default function Home() {
             />
           </section>
         )}
+        {(view === "my-activity" || view === "my-request-history") && (
+          <PersonalHistory key={view} kind={view === "my-activity" ? "activity" : "requests"} token={token} api={api} />
+        )}
         {view === "activity-log" && (
           <section
             style={{
@@ -2174,7 +2291,7 @@ export default function Home() {
             }}
           >
             <iframe
-              title='Admin Activity Log'
+              title={adminRole === "super_admin" ? "All Activity Logs" : "Admin Activity Log"}
               src='/activity-log'
               style={{ width: "100%", height: "100%", border: 0 }}
             />
@@ -2702,12 +2819,12 @@ export default function Home() {
               </div>
               <div>
                 <small>PREMIUM USERS</small>
-                <b>{members.filter((u: any) => u.premiumActive).length}</b>
+                <b>{members.filter((u) => u.premiumActive).length}</b>
                 <span>Active complimentary access</span>
               </div>
               <div>
                 <small>FREE USERS</small>
-                <b>{members.filter((u: any) => !u.premiumActive).length}</b>
+                <b>{members.filter((u) => !u.premiumActive).length}</b>
                 <span>Can receive Premium</span>
               </div>
             </div>
@@ -2722,12 +2839,12 @@ export default function Home() {
             )}
             <div className='premiumMemberGrid'>
               {members
-                .filter((u: any) =>
+                .filter((u) =>
                   `${u.name || ""} ${u.email || ""}`
                     .toLowerCase()
                     .includes(userSearch.toLowerCase()),
                 )
-                .map((u: any) => (
+                .map((u) => (
                   <article key={u.id} className={`premiumMemberCard ${u.premiumActive ? 'isPremium' : ''}`}>
                     <div className='premiumMemberIdentity'>
                       <span className='avatar'>
@@ -2789,7 +2906,7 @@ export default function Home() {
                   </article>
                 ))}
             </div>
-            {!members.some((u: any) => `${u.name || ""} ${u.email || ""}`.toLowerCase().includes(userSearch.toLowerCase())) && (
+            {!members.some((u) => `${u.name || ""} ${u.email || ""}`.toLowerCase().includes(userSearch.toLowerCase())) && (
               <p className='empty'>{members.length ? "No users match your search." : "No registered users yet."}</p>
             )}
           </section>
@@ -3243,12 +3360,12 @@ export default function Home() {
                   </thead>
                   <tbody>
                     {adDaily
-                      .filter((row: any) =>
+                      .filter((row) =>
                         `${row.user?.name || ""} ${row.user?.email || ""} ${row.deviceId}`
                           .toLowerCase()
                           .includes(adSearch.toLowerCase()),
                       )
-                      .map((row: any) => (
+                      .map((row) => (
                         <tr key={`${row.date}-${row.user?.id || row.deviceId}`}>
                           <td>
                             <b>{row.date}</b>
@@ -3313,7 +3430,7 @@ export default function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {adHistory.items.map((item: any) => (
+                  {adHistory.items.map((item) => (
                     <tr key={item.id}>
                       <td>
                         <span
@@ -3408,7 +3525,7 @@ export default function Home() {
                     disabled={!countryStats.length}
                   >
                     <option value=''>All detected countries</option>
-                    {countryStats.map((row: any) => (
+                    {countryStats.map((row) => (
                       <option key={row.countryCode} value={row.countryCode}>
                         {countryLabel(row.countryCode)} — {row.count}
                       </option>
@@ -3454,7 +3571,7 @@ export default function Home() {
                 <b>
                   {countryFilter
                     ? countryStats.find(
-                        (row: any) => row.countryCode === countryFilter,
+                        (row) => row.countryCode === countryFilter,
                       )?.count || 0
                     : members.length}
                 </b>
@@ -3465,7 +3582,7 @@ export default function Home() {
             </div>
             {countryStats.length ? (
               <div className='countrySummary'>
-                {countryStats.map((row: any) => (
+                {countryStats.map((row) => (
                   <button
                     type='button'
                     key={row.countryCode}
@@ -3630,7 +3747,7 @@ export default function Home() {
                           {u.lastOpenedAt
                             ? new Date(u.lastOpenedAt).toLocaleString()
                             : "No opens yet"}
-                          {u.recentOpenTimes?.length > 0 && (
+                          {u.recentOpenTimes && u.recentOpenTimes.length > 0 && (
                             <details className='openHistory'>
                               <summary>
                                 Recent {u.recentOpenTimes.length} opens
@@ -4070,7 +4187,7 @@ export default function Home() {
                           .includes(deviceSearch.toLowerCase()),
                     )
                     .map((d) => {
-                      const cInfo = getCountryInfo(d.countryCode);
+                      const cInfo = getCountryInfo(d.countryCode || "");
                       const isWeb =
                         String(d.platform || "").toLowerCase() === "web";
                       const isAndroid = String(d.platform || "")
@@ -4290,6 +4407,7 @@ export default function Home() {
         {(view === "books" || view === "book-library") && (
           <section className='booksWorkspace'>
             <form className='bookFormPanel' onSubmit={addBook}>
+              {bookDrafts.error && <div className="notice" role="status">{bookDrafts.error}</div>}
               {bookForm._pendingRequestId && <p className='notice' role='status'>Your latest draft is saved privately and awaiting approval. You can keep editing and save again to update this same request. Last saved: {bookForm._pendingUpdatedAt ? new Date(bookForm._pendingUpdatedAt).toLocaleString() : "just now"}.</p>}
               <div className='bookFormHead'>
                 <div>
@@ -4489,7 +4607,7 @@ export default function Home() {
                                   coverImageKey: "",
                                 }),
                               )
-                              .catch((error) => setBookMessage(error.message))
+                              .catch((error) => setBookMessage(errorMessage(error)))
                           }
                         >
                           Remove image
@@ -4566,18 +4684,22 @@ export default function Home() {
                   />{" "}
                   Copyright-free / authorized
                 </label>
-                <label>
-                  <input
-                    type='checkbox'
-                    checked={bookForm.published}
-                    onChange={(e) =>
-                      setBookForm({ ...bookForm, published: e.target.checked })
-                    }
-                  />{" "}
-                  Publish in mobile app
-                </label>
+                <PublicationTargets value={bookForm.publicationTargets} published={bookForm.published} onChange={publicationTargets => setBookForm(current => ({ ...current, publicationTargets, published: publicationTargets.length > 0 }))} />
               </div>
               <div className='bookFormActions bookFormBottomActions'>
+                <button
+                  type="button"
+                  disabled={!bookDrafts.currentDraft || loading || pdfLoading || coverLoading}
+                  onClick={async () => {
+                    if (!await adminConfirm("Restore this draft and replace the current form?")) return;
+                    const draft = bookDrafts.getCurrentDraft();
+                    if (!draft) return;
+                    openBookForm(draft.form);
+                    setBookMessage("Local draft restored. Save Book when ready.");
+                  }}
+                >
+                  Restore draft
+                </button>
                 <button type='button' onClick={() => setBookPreviewOpen(true)}>
                   Preview
                 </button>

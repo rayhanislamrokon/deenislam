@@ -1,3 +1,4 @@
+const { publicationFields, isPublishedOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 
@@ -25,7 +26,7 @@ function createHelpContentRouter(getSettings, jwtSecret) {
       const item = await getSettings().findOne({ _id: "primary" }, { projection: { helpPage: 1 } });
       const data = publicContent(item);
       res.set("Cache-Control", "no-store");
-      res.json({ data: data.published === false ? defaults : data });
+      res.json({ data: isPublishedOnPlatform(data, _req) ? data : defaults });
     } catch { res.status(500).json({ message: "Unable to load Help Center." }); }
   });
   router.use("/api/admin/help-content", (req, res, next) => {
@@ -42,7 +43,7 @@ function createHelpContentRouter(getSettings, jwtSecret) {
   });
   router.put("/api/admin/help-content", async (req, res) => {
     try {
-      const helpPage = { title: clean(req.body.title, 100) || defaults.title, subtitle: clean(req.body.subtitle, 180) || defaults.subtitle, body: clean(req.body.body, 16000) || defaults.body, published: req.body.published !== false, updatedAt: new Date(), updatedBy: req.helpAdmin?.email || "" };
+      const helpPage = { title: clean(req.body.title, 100) || defaults.title, subtitle: clean(req.body.subtitle, 180) || defaults.subtitle, body: clean(req.body.body, 16000) || defaults.body, published: req.body.published !== false, ...publicationFields(req.body), updatedAt: new Date(), updatedBy: req.helpAdmin?.email || "" };
       await getSettings().updateOne({ _id: "primary" }, { $set: { helpPage }, $setOnInsert: { createdAt: new Date() } }, { upsert: true });
       res.json({ data: helpPage, message: "Help Center saved." });
     } catch { res.status(500).json({ message: "Unable to save Help Center." }); }

@@ -1,4 +1,6 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminLanguagePicker, {
@@ -22,6 +24,7 @@ type Source = {
   coverImageKey?: string;
   order?: number;
   published: boolean;
+  publicationTargets?: PublicationTarget[];
   managed?: boolean;
   external?: boolean;
 };
@@ -47,6 +50,8 @@ export default function TafsirBooksPage() {
     [saving, setSaving] = useState(false),
     [uploading, setUploading] = useState(false),
     [loading, setLoading] = useState(true);
+ const sectionDraft = useSectionDraft(form, setForm, "tafsir-books");
+
   const headers = () => ({
     "Content-Type": "application/json",
     Authorization: "Bearer " + token,
@@ -102,11 +107,11 @@ export default function TafsirBooksPage() {
     setMessage("");
     try {
       const body = await uploadImageToS3(API, token, file);
-      setForm((current) => ({
+      (sectionDraft.markChanged(), setForm((current) => ({
         ...current,
         coverImageUrl: body.publicUrl,
         coverImageKey: body.key,
-      }));
+      })));
       setMessage("Cover converted to WebP and uploaded successfully.");
     } catch (error) {
       setMessage(
@@ -192,7 +197,7 @@ export default function TafsirBooksPage() {
               <input
                 required
                 value={form.sourceId}
-                onChange={(e) => setForm({ ...form, sourceId: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, sourceId: e.target.value }))}
                 placeholder="e.g. 195 or bn-tafsir-jalalayn"
               />
             </label>
@@ -201,7 +206,7 @@ export default function TafsirBooksPage() {
               <input
                 required
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, name: e.target.value }))}
               />
             </label>
             <label>
@@ -209,7 +214,7 @@ export default function TafsirBooksPage() {
               <input
                 value={form.author_name}
                 onChange={(e) =>
-                  setForm({ ...form, author_name: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, author_name: e.target.value }))
                 }
               />
             </label>
@@ -233,7 +238,7 @@ export default function TafsirBooksPage() {
               <input
                 value={form.coverImageUrl || ""}
                 onChange={(e) =>
-                  setForm({ ...form, coverImageUrl: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, coverImageUrl: e.target.value }))
                 }
                 placeholder="https://..."
               />
@@ -247,11 +252,11 @@ export default function TafsirBooksPage() {
                   const selected = ADMIN_LANGUAGES.find(
                     (item) => item.code === code,
                   );
-                  setForm({
+                  (sectionDraft.markChanged(), setForm({
                     ...form,
                     language: code,
                     language_name: (selected?.label || code).toLowerCase(),
-                  });
+                  }));
                 }}
                 statusFor={(code) => {
                   const count = items.filter(
@@ -271,20 +276,11 @@ export default function TafsirBooksPage() {
               <textarea
                 value={form.description || ""}
                 onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, description: e.target.value }))
                 }
               />
             </label>
-            <label className="check wide">
-              <input
-                type="checkbox"
-                checked={form.published !== false}
-                onChange={(e) =>
-                  setForm({ ...form, published: e.target.checked })
-                }
-              />{" "}
-              Published in mobile app and web
-            </label>
+            <PublicationTargets value={form.publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
           </div>
           {(form.id || form._id) && (
             <button type="button" className="cancel" onClick={reset}>
@@ -292,7 +288,7 @@ export default function TafsirBooksPage() {
             </button>
           )}
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving}>
               {saving
                 ? "Saving..."
                 : form.id || form._id
@@ -314,7 +310,7 @@ export default function TafsirBooksPage() {
           </div>
           <div className="coverPreview">
             {form.coverImageUrl ? (
-              <div><img src={form.coverImageUrl} alt="Tafsir book cover" /><button type="button" onClick={() => void deleteManagedImage(API, token, { key: form.coverImageKey, url: form.coverImageUrl }).then(() => setForm((current) => ({ ...current, coverImageUrl: "", coverImageKey: "" }))).catch((error) => setMessage(error.message))}>Delete image</button></div>
+              <div><img src={form.coverImageUrl} alt="Tafsir book cover" /><button type="button" onClick={() => void deleteManagedImage(API, token, { key: form.coverImageKey, url: form.coverImageUrl }).then(() => (sectionDraft.markChanged(), setForm((current) => ({ ...current, coverImageUrl: "", coverImageKey: "" })))).catch((error) => setMessage(error.message))}>Delete image</button></div>
             ) : (
               <div className="generatedPreview">
                 <b>ق</b>

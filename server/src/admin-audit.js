@@ -1,6 +1,16 @@
 ﻿const express = require("express");
 const jwt = require("jsonwebtoken");
 
+const AUDIT_RETENTION_DAYS = 60;
+const DAY_MS = 24 * 60 * 60 * 1000;
+function auditCutoff(requestedDays) {
+  const days = Number(requestedDays);
+  return new Date(Date.now() - ([1, 7, 30, AUDIT_RETENTION_DAYS].includes(days) ? days : AUDIT_RETENTION_DAYS) * DAY_MS);
+}
+const ACTIVITY_SAMPLE = "work_sample";
+const CONTENT_PATH = /^\/api\/admin\/(?:books|library-books|quran|tafsir|hadith|duas|amol|blogs|masala|sahaba|prophets|islamic-history|islamic-lifestyle|daily-prayer)(?:[/?]|$)/;
+const AUXILIARY_CONTENT_PATH = /\/(?:cover-upload|icon-upload|image-upload|extract-pdf|commentary-match)(?:\?|$)/;
+
 function createAdminAuditRouter(getLogs, getAdmins, jwtSecret) {
   const router = express.Router();
   const actor = (req) => {
@@ -21,6 +31,62 @@ function createAdminAuditRouter(getLogs, getAdmins, jwtSecret) {
     (p.adminRole === "super_admin" ||
       p.permissions?.includes("*") ||
       p.permissions?.includes("audit.view"));
+  router.post("/api/admin/activity-log/sample", async (req, res, next) => {
+    const email = actor(req)?.email;
+    if (!email) return res.sendStatus(401);
+    const { id, seconds, clicks } = req.body || {};
+    if (typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id) ||
+        !Number.isInteger(seconds) || seconds < 0 || seconds > 20 ||
+        !Number.isInteger(clicks) || clicks < 0 || clicks > 300 ||
+        (seconds === 0 && clicks === 0)) return res.sendStatus(400);
+    try {
+      const now = new Date();
+      await getLogs().updateOne({ _id: "work:" + email + ":" + id }, {
+        $setOnInsert: { email, action: ACTIVITY_SAMPLE, seconds, clicks, createdAt: now },
+      }, { upsert: true });
+      res.sendStatus(204);
+    } catch (error) {
+      if (error.code === 11000) return res.sendStatus(204);
+      next(error);
+    }
+  });
+  router.get("/api/admin/activity-log/mine", async (req, res, next) => {
+    const email = actor(req)?.email;
+    if (!email) return res.status(401).json({ message: "Sign in to view your activity." });
+    try {
+      const scope = { email, createdAt: { $gte: auditCutoff(req.query.days) } };
+      const activityFilter = { ...scope, action: { $ne: ACTIVITY_SAMPLE } };
+      const action = req.query.action;
+      if (["create", "update", "delete", "login", "login_failed", "login_code_requested", "action"].includes(action)) activityFilter.action.$eq = action;
+      if (req.query.status === "success" || req.query.status === "failed") activityFilter.success = req.query.status === "success";
+      const logs = getLogs();
+      const [items, summaries] = await Promise.all([
+        logs.find(activityFilter, { projection: {
+        action: 1, method: 1, path: 1, contentLabel: 1, success: 1, createdAt: 1,
+        } }).sort({ createdAt: -1 }).toArray(),
+        logs.aggregate([
+          { $match: { ...scope, $or: [
+            { action: ACTIVITY_SAMPLE },
+            { action: { $in: ["create", "update"] }, success: true, path: { $regex: CONTENT_PATH, $not: AUXILIARY_CONTENT_PATH } },
+          ] } },
+          { $group: {
+            _id: null,
+            adds: { $sum: { $cond: [{ $eq: ["$action", "create"] }, 1, 0] } },
+            edits: { $sum: { $cond: [{ $eq: ["$action", "update"] }, 1, 0] } },
+            seconds: { $sum: "$seconds" },
+            clicks: { $sum: "$clicks" },
+          } },
+          { $project: { _id: 0 } },
+        ]).toArray(),
+      ]);
+      res.set("Cache-Control", "no-store").json({
+        data: items.map(({ _id, ...row }) => ({ ...row, id: String(_id) })),
+        summary: summaries[0] || { adds: 0, edits: 0, seconds: 0, clicks: 0 },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
   router.get("/api/admin/activity-log", async (req, res) => {
     try {
       const p = actor(req);
@@ -28,10 +94,10 @@ function createAdminAuditRouter(getLogs, getAdmins, jwtSecret) {
         return res.status(403).json({
           message: "You do not have permission to view admin activity.",
         });
-      const limit = Math.min(500, Math.max(20, Number(req.query.limit) || 200)),
-        query = {};
+      const limit = req.query.limit == null ? 0 : Math.min(500, Math.max(20, Math.floor(Number(req.query.limit) || 200))),
+        query = { createdAt: { $gte: auditCutoff() }, action: { $ne: ACTIVITY_SAMPLE } };
       if (req.query.role) query.adminRole = String(req.query.role);
-      if (req.query.action) query.action = String(req.query.action);
+      if (req.query.action) query.action.$eq = String(req.query.action);
       if (req.query.email)
         query.email = {
           $regex: String(req.query.email).replace(/[^a-zA-Z0-9@._+-]/g, ""),
@@ -161,17 +227,19 @@ function createAdminAuditRouter(getLogs, getAdmins, jwtSecret) {
   });
   return router;
 }
-const DAY_MS = 24 * 60 * 60 * 1000;
-function startAdminAuditCleanup(
-  getLogs,
-  { retentionDays = 30, cleanupEveryDays = 15 } = {},
-) {
+function startAdminAuditCleanup(getLogs, getCompletedRequests) {
   const cleanup = async () => {
-    const cutoff = new Date(Date.now() - retentionDays * DAY_MS);
-    const result = await getLogs().deleteMany({ createdAt: { $lt: cutoff } });
+    const cutoff = auditCutoff();
+    const [result] = await Promise.all([
+      getLogs().deleteMany({ createdAt: { $lt: cutoff } }),
+      getCompletedRequests?.().deleteMany({
+        status: { $in: ["approved", "rejected"] },
+        createdAt: { $lt: cutoff },
+      }),
+    ]);
     if (result.deletedCount)
       console.log(
-        `Admin audit cleanup removed ${result.deletedCount} record(s) older than ${retentionDays} days.`,
+        `Admin audit cleanup removed ${result.deletedCount} record(s) older than ${AUDIT_RETENTION_DAYS} days.`,
       );
   };
   void cleanup().catch((error) =>
@@ -181,8 +249,8 @@ function startAdminAuditCleanup(
     void cleanup().catch((error) =>
       console.error("Admin audit cleanup failed:", error),
     );
-  }, cleanupEveryDays * DAY_MS);
+  }, 60 * 60 * 1000);
   if (typeof timer.unref === "function") timer.unref();
   return timer;
 }
-module.exports = { createAdminAuditRouter, startAdminAuditCleanup };
+module.exports = { createAdminAuditRouter, startAdminAuditCleanup, auditCutoff, isContentWritePath: path => CONTENT_PATH.test(path) && !AUXILIARY_CONTENT_PATH.test(path) };

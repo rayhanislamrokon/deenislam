@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
@@ -159,7 +160,7 @@ const publicItem = (item, language = "en", adminView = false) => {
     pages: localized.pages?.length ? localized.pages : item.pages || [],
     icon: item.icon,
     order: item.order,
-    published: item.published,
+    published: item.published, publicationTargets: item.publicationTargets,
     quran: localized.quran || item.quran || null,
     introduction: localized.introduction?.length
       ? localized.introduction
@@ -212,7 +213,7 @@ function createLifestyleRouter(getCollection, adminKey, jwtSecret) {
     pages: structuredPages(body.pages),
     icon: clean(body.icon, 20) || "\u25C6",
     order: Math.max(1, Math.min(999, Number(body.order) || 1)),
-    published: body.published !== false,
+    published: body.published !== false, ...publicationFields(body),
     quran:
       body.quran && typeof body.quran === "object"
         ? {
@@ -249,7 +250,7 @@ function createLifestyleRouter(getCollection, adminKey, jwtSecret) {
         collection = getCollection();
       await ensureSharedCategories(collection);
       const items = await collection
-        .find({ published: true })
+        .find({ published: true, ...visibleOnPlatform(req) })
         .sort({ section: 1, parentCategorySlug: 1, order: 1, title: 1 })
         .toArray();
       res.set("Cache-Control", "no-store, max-age=0");

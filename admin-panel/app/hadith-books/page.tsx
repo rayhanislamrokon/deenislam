@@ -1,4 +1,7 @@
 "use client";
+import PublicationTargets from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
@@ -146,6 +149,8 @@ export default function HadithBooksPage() {
     [saving, setSaving] = useState(false),
     [uploading, setUploading] = useState(false),
     [message, setMessage] = useState("");
+ const sectionDraft = useSectionDraft(form, setForm, "hadith-books");
+
   const headers = () => ({
     "Content-Type": "application/json",
     Authorization: "Bearer " + token,
@@ -201,11 +206,11 @@ export default function HadithBooksPage() {
     setUploading(true);
     try {
       const payload = await uploadImageToS3(API, token, file);
-      setForm((value: any) => ({
+      (sectionDraft.markChanged(), setForm((value: any) => ({
         ...value,
         coverImageUrl: payload.publicUrl,
         coverImageKey: payload.key,
-      }));
+      })));
       setMessage("Cover converted to WebP and uploaded successfully.");
     } catch (error) {
       setMessage(
@@ -245,7 +250,7 @@ export default function HadithBooksPage() {
     }
   };
   const remove = async () => {
-    if (!form.id || !confirm("Delete this empty collection card?")) return;
+    if (!form.id || !await adminConfirm("Delete this empty collection card?")) return;
     const response = await fetch(
         API + "/api/admin/hadith/collections/" + form.id,
         { method: "DELETE", headers: headers() },
@@ -296,12 +301,12 @@ export default function HadithBooksPage() {
                 value={form.collectionId}
                 placeholder="riyad-us-saliheen"
                 onChange={(e) =>
-                  setForm({
+                  (sectionDraft.markChanged(), setForm({
                     ...form,
                     collectionId: e.target.value
                       .toLowerCase()
                       .replace(/[^a-z0-9-]/g, "-"),
-                  })
+                  }))
                 }
               />
             </label>
@@ -311,7 +316,7 @@ export default function HadithBooksPage() {
                 required
                 value={form.collectionName}
                 onChange={(e) =>
-                  setForm({ ...form, collectionName: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, collectionName: e.target.value }))
                 }
               />
             </label>
@@ -321,7 +326,7 @@ export default function HadithBooksPage() {
                 dir="rtl"
                 value={form.arabicTitle}
                 onChange={(e) =>
-                  setForm({ ...form, arabicTitle: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, arabicTitle: e.target.value }))
                 }
               />
             </label>
@@ -329,7 +334,7 @@ export default function HadithBooksPage() {
               Author / compiler
               <input
                 value={form.author}
-                onChange={(e) => setForm({ ...form, author: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, author: e.target.value }))}
               />
             </label>
             <label>
@@ -352,7 +357,7 @@ export default function HadithBooksPage() {
               <input
                 value={form.coverImageUrl}
                 onChange={(e) =>
-                  setForm({ ...form, coverImageUrl: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, coverImageUrl: e.target.value }))
                 }
               />
             </label>
@@ -363,7 +368,7 @@ export default function HadithBooksPage() {
                 min="0"
                 value={form.hadithCount}
                 onChange={(e) =>
-                  setForm({ ...form, hadithCount: Number(e.target.value) })
+                  (sectionDraft.markChanged(), setForm({ ...form, hadithCount: Number(e.target.value) }))
                 }
               />
             </label>
@@ -371,7 +376,7 @@ export default function HadithBooksPage() {
               Section
               <select
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, category: e.target.value }))}
               >
                 <option>Major</option>
                 <option>Classical</option>
@@ -383,7 +388,7 @@ export default function HadithBooksPage() {
                 value={form.languages}
                 placeholder="English, Arabic, Bengali"
                 onChange={(e) =>
-                  setForm({ ...form, languages: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, languages: e.target.value }))
                 }
               />
             </label>
@@ -392,19 +397,10 @@ export default function HadithBooksPage() {
               <input
                 maxLength={8}
                 value={form.mark}
-                onChange={(e) => setForm({ ...form, mark: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, mark: e.target.value }))}
               />
             </label>
-            <label className="check wide">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(e) =>
-                  setForm({ ...form, published: e.target.checked })
-                }
-              />{" "}
-              Publish in app and web
-            </label>
+            <PublicationTargets value={form.publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
           </div>
           <div className="actions">
             <button
@@ -425,7 +421,7 @@ export default function HadithBooksPage() {
             )}
           </div>
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving || uploading}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving || uploading}>
               {saving ? "Saving..." : "Save Book Card"}
             </button></div>
 </form>
@@ -434,7 +430,7 @@ export default function HadithBooksPage() {
           <article>
             <div className="cover">
               {form.coverImageUrl ? (
-                <div><img src={form.coverImageUrl} alt="Hadith cover preview" /><button type="button" onClick={() => void deleteManagedImage(API, token, { key: form.coverImageKey, url: form.coverImageUrl }).then(() => setForm((current: any) => ({ ...current, coverImageUrl: "", coverImageKey: "" }))).catch((error) => setMessage(error.message))}>Delete image</button></div>
+                <div><img src={form.coverImageUrl} alt="Hadith cover preview" /><button type="button" onClick={() => void deleteManagedImage(API, token, { key: form.coverImageKey, url: form.coverImageUrl }).then(() => (sectionDraft.markChanged(), setForm((current: any) => ({ ...current, coverImageUrl: "", coverImageKey: "" })))).catch((error) => setMessage(error.message))}>Delete image</button></div>
               ) : (
                 <b>{form.mark || "◆"}</b>
               )}

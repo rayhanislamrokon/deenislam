@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   getSeoForSlug,
   INDEXABLE_SLUGS,
@@ -58,7 +58,8 @@ export async function generateMetadata({
 }
 
 export default async function FeatureDetailPage({ params }: DetailPageProps) {
-  const { feature } = await params;
+  const { feature, detail } = await params;
+  if (feature === "duas-amol") redirect("/duas-and-amol/" + detail.map(encodeURIComponent).join("/"));
   if (!VALID_FEATURE_SLUGS.has(feature)) notFound();
 
   const { default: HomePage } = await import("../../page");

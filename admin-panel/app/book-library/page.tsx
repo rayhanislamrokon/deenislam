@@ -1,4 +1,7 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 const API = (
@@ -18,11 +21,21 @@ export default function BookLibrary() {
     [pdfTitle, setPdfTitle] = useState(""),
     [pdfAuthor, setPdfAuthor] = useState("DeenIslam Editorial"),
     [pdfLanguage, setPdfLanguage] = useState("en"),
-    [pdfPublished, setPdfPublished] = useState(true),
+    [pdfTargets, setPdfTargets] = useState<PublicationTarget[]>(["mobile", "web", "desktop"]),
     [pdfBusy, setPdfBusy] = useState(false),
     [pdfProgress, setPdfProgress] = useState(0),
     [editing, setEditing] = useState<any | null>(null),
     [editBusy, setEditBusy] = useState(false);
+  const pdfDetails = { pdfTitle, pdfAuthor, pdfLanguage, pdfTargets };
+  const pdfDraft = useSectionDraft(pdfDetails, (value) => {
+    setPdfTitle(value.pdfTitle);
+    setPdfAuthor(value.pdfAuthor);
+    setPdfLanguage(value.pdfLanguage);
+    setPdfTargets(value.pdfTargets ?? ["mobile", "web", "desktop"]);
+  }, "book-library-pdf");
+
+ const sectionDraft = useSectionDraft(editing, setEditing, "book-library");
+
   const headers = {
     "Content-Type": "application/json",
     Authorization: "Bearer " + token,
@@ -127,7 +140,7 @@ export default function BookLibrary() {
     }
   }
   async function remove(book: any) {
-    if (!confirm(`Delete “${book.title}” permanently?`)) return;
+    if (!await adminConfirm(`Delete “${book.title}” permanently?`)) return;
     const r = await fetch(
         API + "/api/admin/library-books/" + encodeURIComponent(book.slug),
         { method: "DELETE", headers },
@@ -178,7 +191,8 @@ export default function BookLibrary() {
             description: `Imported from ${pdfFile.name}`,
             license: "Public domain",
             publicDomain: true,
-            published: pdfPublished,
+            published: pdfTargets.length > 0,
+            publicationTargets: pdfTargets,
             coverImageUrl: "",
             coverImageKey: "",
             content: report.text,
@@ -204,6 +218,7 @@ export default function BookLibrary() {
         },
         ...rows,
       ]);
+      pdfDraft.clearSaved(pdfDetails);
       setPdfProgress(100);
       setPdfFile(null);
       setPdfTitle("");
@@ -236,7 +251,9 @@ export default function BookLibrary() {
         </b>
       </header>
       {message && <div className="message">{message}</div>}
-      <form className="pdfImporter" onSubmit={importPdf}>
+      <form className="pdfImporter" onSubmit={importPdf} onChangeCapture={(event) => {
+        if (!(event.target instanceof HTMLInputElement && event.target.type === "file")) pdfDraft.markChanged();
+      }}>
         <div className="pdfImporterHead">
           <div>
             <small>PDF BOOK UPLOAD</small>
@@ -259,8 +276,8 @@ export default function BookLibrary() {
               onChange={(event) => {
                 const file = event.target.files?.[0] || null;
                 setPdfFile(file);
-                if (file && !pdfTitle)
-                  setPdfTitle(file.name.replace(/\.pdf$/i, ""));
+                if (file && !pdfTitle) { pdfDraft.markChanged();
+                  setPdfTitle(file.name.replace(/\.pdf$/i, "")); }
               }}
             />
           </label>
@@ -297,16 +314,8 @@ export default function BookLibrary() {
           </label>
         </div>
         <div className="pdfImportActions">
-          <label>
-            <input
-              type="checkbox"
-              checked={pdfPublished}
-              disabled={pdfBusy}
-              onChange={(event) => setPdfPublished(event.target.checked)}
-            />
-            Publish in app and web
-          </label>
-          <button type="submit" disabled={pdfBusy || !pdfFile}>
+          <PublicationTargets value={pdfTargets} published={pdfTargets.length > 0} disabled={pdfBusy} onChange={targets => { pdfDraft.markChanged(); setPdfTargets(targets); }} />
+          <SectionDraftControls draft={pdfDraft}/><button type="submit" disabled={pdfBusy || !pdfFile}>
             {pdfBusy ? "Importing PDF..." : "Upload & Import PDF"}
           </button>
         </div>
@@ -424,7 +433,7 @@ export default function BookLibrary() {
                   required
                   value={editing.title || ""}
                   onChange={(event) =>
-                    setEditing({ ...editing, title: event.target.value })
+                    (sectionDraft.markChanged(), setEditing({ ...editing, title: event.target.value }))
                   }
                 />
               </label>
@@ -433,7 +442,7 @@ export default function BookLibrary() {
                 <input
                   value={editing.author || ""}
                   onChange={(event) =>
-                    setEditing({ ...editing, author: event.target.value })
+                    (sectionDraft.markChanged(), setEditing({ ...editing, author: event.target.value }))
                   }
                 />
               </label>
@@ -445,11 +454,11 @@ export default function BookLibrary() {
                     const selected = languages.find(
                       (item) => item.code === event.target.value,
                     );
-                    setEditing({
+                    (sectionDraft.markChanged(), setEditing({
                       ...editing,
                       languageCode: event.target.value,
                       language: selected?.label || editing.language,
-                    });
+                    }));
                   }}
                 >
                   {languages.map((item) => (
@@ -464,26 +473,17 @@ export default function BookLibrary() {
                 <textarea
                   value={editing.description || ""}
                   onChange={(event) =>
-                    setEditing({ ...editing, description: event.target.value })
+                    (sectionDraft.markChanged(), setEditing({ ...editing, description: event.target.value }))
                   }
                 />
               </label>
             </div>
-            <label className="editPublish">
-              <input
-                type="checkbox"
-                checked={editing.published !== false}
-                onChange={(event) =>
-                  setEditing({ ...editing, published: event.target.checked })
-                }
-              />
-              Publish in app and web
-            </label>
+            <PublicationTargets value={editing.publicationTargets} published={editing.published !== false} disabled={editBusy} onChange={publicationTargets => { sectionDraft.markChanged(); setEditing({ ...editing, publicationTargets, published: publicationTargets.length > 0 }); }} />
             <div className="editActions">
               <button type="button" onClick={() => setEditing(null)}>
                 Cancel
               </button>
-              <button type="submit" disabled={editBusy}>
+              <SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={editBusy}>
                 {editBusy ? "Updating..." : "Save Update"}
               </button>
             </div>

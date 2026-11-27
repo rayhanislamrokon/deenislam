@@ -371,7 +371,7 @@ const DEEN_FEATURES: FeatureItem[] = [
   },
   {
     id: "duas-and-amol",
-    route: "/duas-amol",
+    route: "/duas-and-amol",
     category: "worship",
     categoryBn: "সালাত ও ইবাদত",
     categoryEn: "Prayer & Worship",

@@ -1,3 +1,4 @@
+const { publicationFields, isPublishedOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 
@@ -50,7 +51,7 @@ function createAboutContentRouter(getSettings, jwtSecret) {
       );
       const data = publicContent(item);
       res.set("Cache-Control", "no-store");
-      res.json({ data: data.published === false ? defaults : data });
+      res.json({ data: isPublishedOnPlatform(data, _req) ? data : defaults });
     } catch (error) {
       console.error("About content public load failed:", error);
       res.status(500).json({ message: "Unable to load About content." });
@@ -82,7 +83,7 @@ function createAboutContentRouter(getSettings, jwtSecret) {
         title: clean(req.body.title, 100) || defaults.title,
         subtitle: clean(req.body.subtitle, 180) || defaults.subtitle,
         body: clean(req.body.body, 12000) || defaults.body,
-        published: req.body.published !== false,
+        published: req.body.published !== false, ...publicationFields(req.body),
         updatedAt: new Date(),
         updatedBy: req.aboutAdmin?.email || "",
       };

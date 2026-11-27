@@ -1,4 +1,5 @@
 "use client";
+import { adminConfirm } from "../components/adminDialog";
 import RichTextEditor from "../islamic-lifestyle/RichTextEditor";
 
 type SubPage = {
@@ -93,10 +94,10 @@ export default function BookPageBuilder({
         text: "",
       },
     ]);
-  const remove = (index: number) => {
+  const remove = async (index: number) => {
     if (list.length === 1)
       return onMessage(`At least one ${unit.toLowerCase()} is required.`);
-    if (confirm(`Remove ${list[index].title || `${unit} ${index + 1}`}?`))
+    if (await adminConfirm(`Remove ${list[index].title || `${unit} ${index + 1}`}?`))
       commit(list.filter((_, i) => i !== index));
   };
   const move = (index: number, direction: -1 | 1) => {
@@ -124,11 +125,11 @@ export default function BookPageBuilder({
         },
       ],
     });
-  const removeSub = (partIndex: number, pageIndex: number) => {
+  const removeSub = async (partIndex: number, pageIndex: number) => {
     const current = subPages(list[partIndex]);
     if (current.length === 1)
       return onMessage("A part must contain at least one page.");
-    if (confirm(`Remove Page ${pageIndex + 1}?`))
+    if (await adminConfirm(`Remove Page ${pageIndex + 1}?`))
       update(partIndex, { pages: current.filter((_, i) => i !== pageIndex) });
   };
   return (

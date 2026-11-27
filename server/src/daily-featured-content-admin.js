@@ -1,3 +1,4 @@
+const { publicationFields, isPublishedOnPlatform, visibleOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 
@@ -41,6 +42,7 @@ function cleanCard(input, fallback) {
     source: text(input?.source, 240) || fallback.source,
     link: text(input?.link, 500) || fallback.link,
     published: input?.published !== false,
+    ...publicationFields(input),
   };
 }
 function publicData(item) {
@@ -52,17 +54,20 @@ function publicData(item) {
 }
 
 const language = value => /^[a-z]{2,3}(?:-[a-z]{2,8})?$/i.test(String(value || "")) ? String(value).toLowerCase() : "en";
-async function localizedData(item, lang, sources) {
+async function localizedData(item, lang, sources, req) {
   const data = publicData(item);
-  if (data.ayah.surahNumber && data.ayah.ayahNumber) {
+  for (const kind of ["ayah", "hadith"]) {
+    if (!isPublishedOnPlatform(data[kind], req)) data[kind] = { ...defaults[kind], published: false };
+  }
+  if (data.ayah.published && data.ayah.surahNumber && data.ayah.ayahNumber) {
     const surah = await sources.surahs().findOne({ number: Number(data.ayah.surahNumber) }, { projection: { _id: 0 } });
     const ayah = surah?.ayahs?.find(row => Number(row.numberInSurah) === Number(data.ayah.ayahNumber));
     if (ayah) data.ayah = { ...data.ayah, arabic: ayah.text || data.ayah.arabic, translation: (lang === "ar" ? ayah.text : ayah.translations?.[lang] || ayah.translation || ayah.translations?.en) || data.ayah.translation, source: `${surah.englishName || surah.name || "Surah"} (${surah.number}:${ayah.numberInSurah})`, link: `/quran/surah-${surah.number}` };
   }
-  if (data.hadith.hadithId) {
+  if (data.hadith.published && data.hadith.hadithId) {
     const { ObjectId } = require("mongodb");
     if (ObjectId.isValid(data.hadith.hadithId)) {
-      const row = await sources.hadith().findOne({ _id: new ObjectId(data.hadith.hadithId), published: { $ne: false } });
+      const row = await sources.hadith().findOne({ _id: new ObjectId(data.hadith.hadithId), published: { $ne: false }, ...visibleOnPlatform(req) });
       const translated = lang === "en" ? null : row?.translations?.[lang];
       if (row) data.hadith = { ...data.hadith, arabic: row.arabic || data.hadith.arabic, translation: (lang === "ar" ? row.arabic : translated?.text || row.text) || data.hadith.translation, source: translated?.reference || translated?.source || row.reference || row.source || `${row.collectionName || "Hadith"} ${row.hadithNumber || ""}`.trim(), link: `/hadith/${row.collectionId || ""}` };
     }
@@ -76,7 +81,7 @@ function createDailyFeaturedContentRouter(getSettings, jwtSecret, sources) {
     try {
       const item = await getSettings().findOne({ _id: "primary" }, { projection: { dailyFeaturedContent: 1 } });
       res.set("Cache-Control", "no-store");
-      res.json({ data: await localizedData(item, language(_req.query.language), sources) });
+      res.json({ data: await localizedData(item, language(_req.query.language), sources, _req) });
     } catch (error) {
       console.error("Daily featured content load failed:", error);
       res.status(500).json({ message: "Unable to load daily content." });

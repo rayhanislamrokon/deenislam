@@ -954,7 +954,7 @@ export default function Home({
               <i>
                 <DeenIcon name={label} />
               </i>
-              <span>{t(label)}</span>
+              <span className={label === "Islamic Calendar" || label === "Scholars" ? "sidebar-single-line-label" : undefined}>{t(label)}</span>
               <b>›</b>
             </button>
           ))}

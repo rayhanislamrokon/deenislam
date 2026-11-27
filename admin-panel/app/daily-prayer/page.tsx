@@ -1,5 +1,8 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
@@ -92,7 +95,7 @@ const blank = () => ({
   quote: "And whoever does a good deed, We will increase for him in good.",
   quoteReference: "Qur'an 42:23",
   focusText: "Small sincere deeds bring us closer to Allah.",
-  published: true,
+  published: true, publicationTargets: undefined as PublicationTarget[] | undefined,
   prayers: [
     { time: "5:12 AM" },
     { time: "12:28 PM" },
@@ -114,6 +117,8 @@ export default function DailyPrayerControl() {
     [saving, setSaving] = useState(false),
     [uploadingCard, setUploadingCard] = useState<number | null>(null),
     [message, setMessage] = useState("");
+ const sectionDraft = useSectionDraft(form, setForm, "daily-prayer");
+
   const token = () =>
       typeof window === "undefined"
         ? ""
@@ -145,12 +150,12 @@ export default function DailyPrayerControl() {
     [plans],
   );
   function task(index: number, key: string, value: any) {
-    setForm((x: any) => ({
+    (sectionDraft.markChanged(), setForm((x: any) => ({
       ...x,
       tasks: x.tasks.map((item: any, i: number) =>
         i === index ? { ...item, [key]: value } : item,
       ),
-    }));
+    })));
   }
   function changeTaskType(index: number, type: string) {
     const titles: any = {
@@ -169,7 +174,7 @@ export default function DailyPrayerControl() {
       goodDeed: "Do a Good Deed",
       reflection: "Daily Reflection",
     };
-    setForm((current: any) => ({
+    (sectionDraft.markChanged(), setForm((current: any) => ({
       ...current,
       tasks: current.tasks.map((item: any, i: number) =>
         i === index
@@ -192,15 +197,15 @@ export default function DailyPrayerControl() {
             }
           : item,
       ),
-    }));
+    })));
   }
   function prayer(index: number, value: string) {
-    setForm((x: any) => ({
+    (sectionDraft.markChanged(), setForm((x: any) => ({
       ...x,
       prayers: x.prayers.map((item: any, i: number) =>
         i === index ? { ...item, time: value } : item,
       ),
-    }));
+    })));
   }
   async function uploadTaskImage(index: number, file?: File) {
     if (!file) return;
@@ -218,7 +223,7 @@ export default function DailyPrayerControl() {
     }
   }
   function addTask() {
-    setForm((x: any) => ({
+    (sectionDraft.markChanged(), setForm((x: any) => ({
       ...x,
       tasks: [
         ...x.tasks,
@@ -232,7 +237,7 @@ export default function DailyPrayerControl() {
           contentId: "",
         },
       ],
-    }));
+    })));
     requestAnimationFrame(() =>
       document
         .getElementById("daily-task-builder")
@@ -241,12 +246,12 @@ export default function DailyPrayerControl() {
   }
   function reorderTask(from: number, to: number) {
     if (from === to || from < 0 || to < 0) return;
-    setForm((current: any) => {
+    (sectionDraft.markChanged(), setForm((current: any) => {
       const tasks = [...current.tasks];
       const [moved] = tasks.splice(from, 1);
       tasks.splice(to, 0, moved);
       return { ...current, tasks };
-    });
+    }));
   }
   function editTaskCard(index: number) {
     const card = document.getElementById("task-card-" + index);
@@ -260,7 +265,7 @@ export default function DailyPrayerControl() {
     );
   }
   function duplicateTask(index: number) {
-    setForm((x: any) => {
+    (sectionDraft.markChanged(), setForm((x: any) => {
       const original = x.tasks[index];
       const copy = {
         ...original,
@@ -275,7 +280,7 @@ export default function DailyPrayerControl() {
           ...x.tasks.slice(index + 1),
         ],
       };
-    });
+    }));
     requestAnimationFrame(() =>
       document
         .getElementById("daily-task-builder")
@@ -331,7 +336,7 @@ export default function DailyPrayerControl() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function remove(plan: any) {
-    if (!confirm("Delete Daily Prayer plan for " + plan.date + "?")) return;
+    if (!await adminConfirm("Delete Daily Prayer plan for " + plan.date + "?")) return;
     try {
       const r = await fetch(API + "/api/admin/daily-prayer/" + plan.date, {
           method: "DELETE",
@@ -387,32 +392,17 @@ export default function DailyPrayerControl() {
               <input
                 type="date"
                 value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, date: e.target.value }))}
                 required
               />
             </label>
-            <label className="publish">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(e) =>
-                  setForm({ ...form, published: e.target.checked })
-                }
-              />
-              <span>
-                <b>Publish automatically on this date</b>
-                <small>
-                  The app loads it at local midnight; uncheck to keep it as
-                  draft
-                </small>
-              </span>
-            </label>
+            <PublicationTargets value={form.publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
             <label>
               Greeting title
               <input
                 value={form.greetingTitle || ""}
                 onChange={(e) =>
-                  setForm({ ...form, greetingTitle: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, greetingTitle: e.target.value }))
                 }
               />
             </label>
@@ -421,7 +411,7 @@ export default function DailyPrayerControl() {
               <input
                 value={form.greetingSubtitle || ""}
                 onChange={(e) =>
-                  setForm({ ...form, greetingSubtitle: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, greetingSubtitle: e.target.value }))
                 }
               />
             </label>
@@ -429,7 +419,7 @@ export default function DailyPrayerControl() {
               Hero quote
               <textarea
                 value={form.quote}
-                onChange={(e) => setForm({ ...form, quote: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, quote: e.target.value }))}
               />
             </label>
             <label>
@@ -437,7 +427,7 @@ export default function DailyPrayerControl() {
               <input
                 value={form.quoteReference}
                 onChange={(e) =>
-                  setForm({ ...form, quoteReference: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, quoteReference: e.target.value }))
                 }
               />
             </label>
@@ -446,7 +436,7 @@ export default function DailyPrayerControl() {
               <input
                 value={form.focusText}
                 onChange={(e) =>
-                  setForm({ ...form, focusText: e.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, focusText: e.target.value }))
                 }
               />
             </label>
@@ -529,22 +519,22 @@ export default function DailyPrayerControl() {
                     token={token()}
                     item={item}
                     onPatch={(patch) =>
-                      setForm((current: any) => ({
+                      (sectionDraft.markChanged(), setForm((current: any) => ({
                         ...current,
                         tasks: current.tasks.map((row: any, i: number) =>
                           i === index ? { ...row, ...patch } : row,
                         ),
-                      }))
+                      })))
                     }
                     onAddExtra={(extra) =>
-                      setForm((current: any) => ({
+                      (sectionDraft.markChanged(), setForm((current: any) => ({
                         ...current,
                         tasks: [
                           ...current.tasks.slice(0, index + 1),
                           extra,
                           ...current.tasks.slice(index + 1),
                         ],
-                      }))
+                      })))
                     }
                   />
                   {item.type !== "tafsir" && item.type !== "quran" && item.type !== "hadith" && item.type !== "dua" && item.type !== "amol" && item.type !== "books" && item.type !== "islamicLifestyle" && item.type !== "prophets" && item.type !== "sahaba" && item.type !== "islamicHistory" ? (
@@ -641,12 +631,12 @@ export default function DailyPrayerControl() {
                     type="button"
                     className="remove"
                     onClick={() =>
-                      setForm({
+                      (sectionDraft.markChanged(), setForm({
                         ...form,
                         tasks: form.tasks.filter(
                           (_: any, i: number) => i !== index,
                         ),
-                      })
+                      }))
                     }
                   >
                     Remove
@@ -656,7 +646,7 @@ export default function DailyPrayerControl() {
             ))}
           </div>
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving}>
                 {saving ? "Saving..." : "Save Plan"}
               </button></div>
 </form>

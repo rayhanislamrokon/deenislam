@@ -1,3 +1,4 @@
+const { publicationFields } = require("./publication-targets");
 ﻿const express = require("express");
 const jwt = require("jsonwebtoken");
 const clean = (value, max = 12000) =>
@@ -165,6 +166,7 @@ function createQuranAdminRouter(getSurahs, adminKey, jwtSecret) {
               [`translationMeta.${language}`]: {
                 source,
                 reviewedBy,
+                ...publicationFields(req.body),
                 updatedAt: now,
               },
               updatedAt: now,

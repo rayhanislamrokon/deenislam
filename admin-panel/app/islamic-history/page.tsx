@@ -1,4 +1,7 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminLanguagePicker, {
@@ -47,6 +50,8 @@ export default function IslamicHistoryManager() {
     [language, setLanguage] = useState("en"),
     [message, setMessage] = useState(""),
     [saving, setSaving] = useState(false);
+ const sectionDraft = useSectionDraft(form, setForm, "islamic-history");
+
   useEffect(
     () => setToken(sessionStorage.getItem("deenislam_admin_token") || ""),
     [],
@@ -88,12 +93,12 @@ export default function IslamicHistoryManager() {
     setForm(item ? localized(item) : blank);
   };
   const updateChapter = (index: number, key: keyof Chapter, value: string) =>
-    setForm((current) => ({
+    (sectionDraft.markChanged(), setForm((current) => ({
       ...current,
       chapters: current.chapters.map((row, i) =>
         i === index ? { ...row, [key]: value } : row,
       ),
-    }));
+    })));
   const save = async (event: FormEvent) => {
     event.preventDefault();
     if (language !== "en" && !form.id)
@@ -129,7 +134,7 @@ export default function IslamicHistoryManager() {
     }
   };
   const remove = async (item: any) => {
-    if (!confirm("Delete " + item.title + "?")) return;
+    if (!await adminConfirm("Delete " + item.title + "?")) return;
     const response = await fetch(
         API + "/api/admin/islamic-history/" + item.id,
         { method: "DELETE", headers: headers() },
@@ -216,14 +221,14 @@ export default function IslamicHistoryManager() {
               <input
                 required
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, title: e.target.value }))}
               />
             </label>
             <label>
               Timeline / range
               <input
                 value={form.range}
-                onChange={(e) => setForm({ ...form, range: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, range: e.target.value }))}
                 placeholder="610–622 CE"
               />
             </label>
@@ -231,7 +236,7 @@ export default function IslamicHistoryManager() {
               Subtitle
               <input
                 value={form.subtitle}
-                onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, subtitle: e.target.value }))}
               />
             </label>
             <label className="wide">
@@ -239,7 +244,7 @@ export default function IslamicHistoryManager() {
               <textarea
                 required
                 value={form.summary}
-                onChange={(e) => setForm({ ...form, summary: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, summary: e.target.value }))}
               />
             </label>
             <label>
@@ -250,7 +255,7 @@ export default function IslamicHistoryManager() {
                 disabled={language !== "en"}
                 value={form.order}
                 onChange={(e) =>
-                  setForm({ ...form, order: Number(e.target.value) })
+                  (sectionDraft.markChanged(), setForm({ ...form, order: Number(e.target.value) }))
                 }
               />
             </label>
@@ -273,7 +278,7 @@ export default function IslamicHistoryManager() {
             kind="structured-book"
             onMessage={setMessage}
             onChange={(parts) =>
-              setForm((current) => ({
+              (sectionDraft.markChanged(), setForm((current) => ({
                 ...current,
                 chapters: parts.map((part, index) => ({
                   title: part.title || `Part ${index + 1}`,
@@ -285,7 +290,7 @@ export default function IslamicHistoryManager() {
                     .join("\n\n"),
                   about: current.chapters[index]?.about || "",
                 })),
-              }))
+              })))
             }
           />
           {form.chapters.map((chapter, index) => (
@@ -305,19 +310,9 @@ export default function IslamicHistoryManager() {
               </label>
             </article>
           ))}
-          <label className="publish">
-            <input
-              type="checkbox"
-              checked={form.published}
-              disabled={language !== "en"}
-              onChange={(e) =>
-                setForm({ ...form, published: e.target.checked })
-              }
-            />{" "}
-            Published in App and Web
-          </label>
+          <PublicationTargets value={(form as typeof form & { publicationTargets?: PublicationTarget[] }).publicationTargets} published={form.published !== false} disabled={language !== "en"} onChange={publicationTargets => { sectionDraft.markChanged(); setForm(current => ({ ...current, publicationTargets, published: publicationTargets.length > 0 })); }} />
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving}>
               {saving ? "Saving..." : "Save & publish"}
             </button></div>
 </form>

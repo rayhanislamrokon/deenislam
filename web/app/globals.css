@@ -10339,7 +10339,7 @@ button {
 }
 
 @media(max-width:620px) {
-  .calendar-hero {
+.calendar-hero {
     min-height: 130px;
     padding: 20px;
     border-radius: 20px
@@ -10378,7 +10378,7 @@ button {
 }
 
 @media(max-width:480px) {
-  .calendar-hero {
+.calendar-hero {
     align-items: stretch;
     flex-direction: column;
     gap: 16px
@@ -29076,12 +29076,16 @@ body.dialog-open {
 
 /* Dua reading view */
 .dua-reader{width:100%;max-width:900px;margin:0 auto;padding:8px 18px 36px}
-.dua-reader>.section-back{margin-bottom:18px;border-radius:12px;padding:11px 16px;font-size:13px;background:#fff;color:#47725b;border:1px solid #dce8df}
+.dua-reader>.section-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:18px;border-radius:12px;padding:11px 16px;font-size:13px;background:#fff;color:#47725b;border:1px solid #dce8df}
 .dua-reader .dua-full-card{position:relative;padding:0;overflow:hidden;border:1px solid #dce9df;border-radius:24px;background:#fff;box-shadow:0 14px 45px #123e230b}
 .dua-reader-title{padding:30px 34px 26px;background:linear-gradient(120deg,#f0f8f2,#fcfdf9);border-bottom:1px solid #e6eee5}
 .dua-reader-title>small{color:#9d8036;font-size:10px;letter-spacing:1.7px;font-weight:800}
 .dua-reader-title h2{font-size:28px;line-height:1.35;letter-spacing:-.4px;color:#204b37;margin:12px 0 7px}
 .dua-reader-title>p{font-size:12px;color:#83917f;margin:0}
+.dua-reader .dua-description-card{margin:24px 34px;padding:18px 20px;border:1px solid #d8e8dd;border-radius:14px;background:#f1f8f3}
+.dua-reader .dua-description-card h3{margin:0 0 7px;color:#075b3b;font-size:13px;font-weight:750}
+.dua-reader .dua-description-card p{margin:0;color:#385640;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:600px){.dua-reader .dua-description-card{margin:20px 24px;padding:14px 16px}}
 .dua-reader .dua-full-arabic{margin:28px 30px;padding:30px 28px;text-align:center;font-size:32px;line-height:2.1;border-radius:18px;border:1px solid #e0eade;background:#f7faf5;color:#0d6044}
 .dua-reader .dua-pronunciation,.dua-reader .dua-meaning-section{margin:0 34px;padding:22px 0;border-bottom:1px solid #e8eee6}
 .dua-reader .dua-pronunciation{padding-top:0}
@@ -29137,3 +29141,53 @@ body.dialog-open {
 .islamic-book-reading article>nav.sahaba-page-nav>button:hover:not(:disabled){filter:brightness(.96)}
 .islamic-book-reading article>nav.sahaba-page-nav>button:focus-visible{outline:3px solid #cbdab7;outline-offset:3px}
 @media(max-width:540px){.islamic-book-reading article>nav.sahaba-page-nav{gap:8px;padding:10px}.islamic-book-reading article>nav.sahaba-page-nav>button{font-size:11px;padding:9px 10px;min-height:38px}.islamic-book-reading article>nav.sahaba-page-nav>span{min-width:40px;font-size:10px;padding:6px}}
+
+.sidebar nav button > .sidebar-single-line-label { white-space: nowrap; max-width: none; }
+
+.community-post-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(540px, calc(100% - 32px));
+  margin: auto;
+  padding: clamp(24px, 6vw, 42px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid #b9d9c9;
+  border-top: 5px solid #087953;
+  border-radius: 24px;
+  background: #f8fcfa;
+  color: #103b2d;
+  box-shadow: 0 22px 72px #052e2460;
+  text-align: center;
+}
+.community-post-dialog::backdrop { background: #052b24a8; }
+.community-post-dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 20px;
+  background: #dff1e7;
+  color: #08714f;
+}
+.community-post-dialog h2 { margin: 0 0 10px; font-size: clamp(22px, 4vw, 30px); }
+.community-post-dialog p { margin: 0; color: #3c6054; line-height: 1.6; }
+.community-post-dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.community-post-dialog-actions > * {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 120px;
+  padding: 8px 18px;
+  border: 1px solid #b9d9c9;
+  border-radius: 12px;
+  background: #fff;
+  color: #07543e;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.community-post-dialog-actions > a { background: #08714f; color: #fff; border-color: #08714f; }
+.community-post-dialog-actions > :focus-visible { outline: 3px solid #a77520; outline-offset: 3px; }

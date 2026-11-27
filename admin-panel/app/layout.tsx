@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./components/admin-dialog.css";
 import "../../shared/rich-content.css";
 import AdminHeaderTools from "./components/AdminHeaderTools";
 import AdminPermissionGuard from "./components/AdminPermissionGuard";
+import AdminWorkTracker from "./components/AdminWorkTracker";
 import AdminScrollControls from "./components/AdminScrollControls";
 
 const geistSans = Geist({
@@ -40,6 +42,7 @@ export default function RootLayout({
         <AdminHeaderTools />
         <AdminPermissionGuard />
         <AdminScrollControls />
+        <AdminWorkTracker />
       </body>
     </html>
   );

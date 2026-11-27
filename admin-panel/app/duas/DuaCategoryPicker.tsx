@@ -6,21 +6,29 @@ type Props = {
   value: string;
   categories: string[];
   onChange: (value: string) => void;
+  onRename: (from: string, to: string) => Promise<boolean>;
 };
 
-export default function DuaCategoryPicker({ value, categories, onChange }: Props) {
-  const [adding, setAdding] = useState(false);
+export default function DuaCategoryPicker({ value, categories, onChange, onRename }: Props) {
+  const [mode, setMode] = useState<"add" | "edit" | null>(null);
   const [draft, setDraft] = useState("");
+  const [working, setWorking] = useState(false);
   const options = Array.from(
     new Set(["Dua & Azkar", ...categories, value].map((item) => item.trim()).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b));
 
-  const apply = () => {
+  const apply = async () => {
     const next = draft.trim();
-    if (!next) return;
-    onChange(next);
+    if (!next || working || (mode === "edit" && next === value)) return;
+    if (mode === "edit") {
+      setWorking(true);
+      try { if (!await onRename(value, next)) return; }
+      finally { setWorking(false); }
+    } else {
+      onChange(next);
+    }
     setDraft("");
-    setAdding(false);
+    setMode(null);
   };
 
   return (
@@ -35,10 +43,15 @@ export default function DuaCategoryPicker({ value, categories, onChange }: Props
           ))}
         </select>
       </label>
-      {!adding ? (
-        <button type="button" onClick={() => setAdding(true)}>
-          + Add new category
-        </button>
+      {!mode ? (
+        <div className="categoryActions">
+          <button type="button" onClick={() => { setDraft(""); setMode("add"); }}>
+            + Add new category
+          </button>
+          <button type="button" disabled={!value.trim()} onClick={() => { setDraft(value); setMode("edit"); }}>
+            Edit category
+          </button>
+        </div>
       ) : (
         <div className="newCategory">
           <input
@@ -51,16 +64,19 @@ export default function DuaCategoryPicker({ value, categories, onChange }: Props
                 apply();
               }
             }}
-            placeholder="Enter a new category name"
+            aria-label="Category name"
+            maxLength={200}
+            disabled={working}
+            placeholder="Enter a category name"
           />
-          <button type="button" onClick={apply}>Use category</button>
-          <button type="button" className="cancel" onClick={() => setAdding(false)}>
+          <button type="button" onClick={apply} disabled={working || !draft.trim() || (mode === "edit" && draft.trim() === value)}>{mode === "edit" ? "Rename category" : "Use category"}</button>
+          <button type="button" className="cancel" disabled={working} onClick={() => setMode(null)}>
             Cancel
           </button>
         </div>
       )}
       <small>
-        The category is saved with this Dua and automatically appears in Web,
+        A new category is saved with this Dua. Editing an existing category renames it for all saved Duas. Categories appear in Web,
         App and Daily Prayer selection.
       </small>
       <style jsx>{`
@@ -68,6 +84,8 @@ export default function DuaCategoryPicker({ value, categories, onChange }: Props
         label{font-size:11px;font-weight:800}
         select,input{width:100%;margin-top:6px;padding:11px;border:1px solid #c8dccf;border-radius:9px;background:#fff;color:#173d2e}
         button{justify-self:start;padding:8px 11px;border:0;border-radius:8px;background:#087a4d;color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+        .categoryActions{display:flex;gap:8px;flex-wrap:wrap}
+        button:disabled{opacity:.55;cursor:default}
         .newCategory{display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:end}
         .newCategory input{margin:0}
         .cancel{background:#e8f1eb;color:#315847}

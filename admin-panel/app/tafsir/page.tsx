@@ -1,5 +1,8 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminLanguagePicker, { ADMIN_LANGUAGES } from "../components/AdminLanguagePicker";
@@ -139,6 +142,7 @@ type TafsirSource = {
   description?: string;
   order?: number;
   published: boolean;
+  publicationTargets?: PublicationTarget[];
   managed?: boolean;
   external?: boolean;
 };
@@ -157,6 +161,7 @@ type TafsirCommentary = {
   pronunciation?: string;
   text: string;
   published: boolean;
+  publicationTargets?: PublicationTarget[];
   createdAt?: string;
   updatedAt?: string;
 };
@@ -266,6 +271,8 @@ export default function TafsirManager() {
   const [sources, setSources] = useState<TafsirSource[]>([]);
   const [items, setItems] = useState<TafsirCommentary[]>([]);
   const [form, setForm] = useState<TafsirCommentary>(blankForm);
+ const sectionDraft = useSectionDraft(form, setForm, "tafsir");
+
   const [language, setLanguage] = useState("bn");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -298,6 +305,8 @@ export default function TafsirManager() {
     order: 21,
     published: true,
   });
+
+  const sourceDraft = useSectionDraft(newBook, setNewBook, "tafsir-source");
 
   useEffect(() => {
     setToken(sessionStorage.getItem("deenislam_admin_token") || "");
@@ -405,15 +414,15 @@ export default function TafsirManager() {
       (s) => s.language === code || s.language_name?.toLowerCase() === code
     );
     if (matchingBook) {
-      setForm((prev) => ({
+      (sectionDraft.markChanged(), setForm((prev) => ({
         ...prev,
         language: code,
         sourceId: matchingBook.sourceId || matchingBook.id || prev.sourceId,
         sourceName: matchingBook.name,
         authorName: matchingBook.author_name,
-      }));
+      })));
     } else {
-      setForm((prev) => ({ ...prev, language: code }));
+      (sectionDraft.markChanged(), setForm((prev) => ({ ...prev, language: code })));
     }
   };
 
@@ -421,18 +430,18 @@ export default function TafsirManager() {
   const handleSourceSelect = (sourceId: string) => {
     const s = sources.find((x) => (x.sourceId || x.id) === sourceId);
     if (s) {
-      setForm((prev) => ({
+      (sectionDraft.markChanged(), setForm((prev) => ({
         ...prev,
         sourceId: s.sourceId || s.id || sourceId,
         sourceName: s.name,
         authorName: s.author_name,
         language: s.language || prev.language,
-      }));
+      })));
       if (s.language && s.language !== language) {
         setLanguage(s.language);
       }
     } else {
-      setForm((prev) => ({ ...prev, sourceId }));
+      (sectionDraft.markChanged(), setForm((prev) => ({ ...prev, sourceId })));
     }
   };
 
@@ -441,12 +450,12 @@ export default function TafsirManager() {
     const s = SURAHS.find((x) => x.number === num) || SURAHS[0];
     setLibrarySurah(num);
     setFilterSurah(String(num));
-    setForm((prev) => ({
+    (sectionDraft.markChanged(), setForm((prev) => ({
       ...prev,
       surahNumber: num,
       surahName: s.name,
       ayahNumber: Math.min(prev.ayahNumber, s.ayahs),
-    }));
+    })));
     setBulkStartAyah(1);
   };
 
@@ -496,6 +505,7 @@ export default function TafsirManager() {
       pronunciation: item.pronunciation || "",
       text: arrangeTafsirHtml(item.text || ""),
       published: item.published !== false,
+      publicationTargets: item.publicationTargets,
     });
     if (item.language && item.language !== language) {
       setLanguage(item.language);
@@ -554,7 +564,7 @@ export default function TafsirManager() {
   const remove = async (item: TafsirCommentary) => {
     const id = item.id || item._id;
     if (!id) return;
-    if (!confirm(`Delete commentary for Surah ${item.surahNumber}:${item.ayahNumber}?`)) return;
+    if (!await adminConfirm(`Delete commentary for Surah ${item.surahNumber}:${item.ayahNumber}?`)) return;
     try {
       const res = await fetch(API + `/api/admin/tafsir/${id}`, {
         method: "DELETE",
@@ -634,6 +644,7 @@ export default function TafsirManager() {
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.message);
+      sourceDraft.clearSaved(newBook);
       setMessage(`Tafsir Book '${newBook.name}' ${editingId ? "updated" : "created"} successfully.`);
       setNewBook({
         sourceId: "",
@@ -661,6 +672,11 @@ export default function TafsirManager() {
     setNewBook({ ...book, published: book.published !== false });
     window.setTimeout(() => document.getElementById("tafsir-book-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
+
+  function updateSourceDraft(value: TafsirSource) {
+    sourceDraft.markChanged();
+    setNewBook(value);
+  }
 
   const resetBookForm = () => setNewBook({
     sourceId: "", name: "", author_name: "", language: "bn", language_name: "bengali",
@@ -747,7 +763,7 @@ export default function TafsirManager() {
                 max={selectedSurah.ayahs}
                 required
                 value={form.ayahNumber}
-                onChange={(e) => setForm({ ...form, ayahNumber: Number(e.target.value) })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, ayahNumber: Number(e.target.value) }))}
               />
             </label>
 
@@ -755,7 +771,7 @@ export default function TafsirManager() {
               Commentary title / Heading (optional)
               <input
                 value={form.title || ""}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, title: e.target.value }))}
                 placeholder="e.g. বিসমিল্লাহির রাহমানির রাহীম এর তাফসীর"
               />
             </label>
@@ -764,7 +780,7 @@ export default function TafsirManager() {
               Arabic pronunciation / transliteration (optional)
               <textarea
                 value={form.pronunciation || ""}
-                onChange={(e) => setForm({ ...form, pronunciation: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, pronunciation: e.target.value }))}
                 placeholder="e.g. Bismillaahir Rahmaanir Raheem"
                 rows={2}
               />
@@ -775,7 +791,7 @@ export default function TafsirManager() {
               Author / Scholar citation
               <input
                 value={form.authorName || ""}
-                onChange={(e) => setForm({ ...form, authorName: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, authorName: e.target.value }))}
                 placeholder="e.g. Bayaan Foundation / Dr. Muhammad Asadullah"
               />
             </label>
@@ -784,7 +800,7 @@ export default function TafsirManager() {
               Book publication name
               <input
                 value={form.sourceName || ""}
-                onChange={(e) => setForm({ ...form, sourceName: e.target.value })}
+                onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, sourceName: e.target.value }))}
                 placeholder="e.g. Tafsir Ahsanul Bayaan"
               />
             </label>
@@ -804,7 +820,7 @@ export default function TafsirManager() {
             <RichTextEditor
               value={form.text}
               onChange={(value) =>
-                setForm((current) => ({ ...current, text: value }))
+                (sectionDraft.markChanged(), setForm((current) => ({ ...current, text: value })))
               }
               api={API}
               token={token}
@@ -813,14 +829,7 @@ export default function TafsirManager() {
             />
           </section>
 
-          <label className="publish">
-            <input
-              type="checkbox"
-              checked={form.published}
-              onChange={(e) => setForm({ ...form, published: e.target.checked })}
-            />{" "}
-            Published in App and Web
-          </label>
+          <PublicationTargets value={form.publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
 
           {/* Quick Bulk Paste Accordion */}
           <div className="chapterHead">
@@ -905,7 +914,7 @@ export default function TafsirManager() {
                   <input
                     placeholder="e.g. 195 or bn-tafsir-jalalayn"
                     value={newBook.sourceId}
-                    onChange={(e) => setNewBook({ ...newBook, sourceId: e.target.value })}
+                    onChange={(e) => updateSourceDraft({ ...newBook, sourceId: e.target.value })}
                   />
                 </label>
                 <label>
@@ -913,7 +922,7 @@ export default function TafsirManager() {
                   <input
                     placeholder="e.g. Tafsir al-Jalalayn"
                     value={newBook.name}
-                    onChange={(e) => setNewBook({ ...newBook, name: e.target.value })}
+                    onChange={(e) => updateSourceDraft({ ...newBook, name: e.target.value })}
                   />
                 </label>
                 <label>
@@ -921,7 +930,7 @@ export default function TafsirManager() {
                   <input
                     placeholder="e.g. Jalal al-Din al-Suyuti"
                     value={newBook.author_name}
-                    onChange={(e) => setNewBook({ ...newBook, author_name: e.target.value })}
+                    onChange={(e) => updateSourceDraft({ ...newBook, author_name: e.target.value })}
                   />
                 </label>
                 <label>
@@ -931,7 +940,7 @@ export default function TafsirManager() {
                     value={newBook.language}
                     onChange={(code) => {
                       const selected = ADMIN_LANGUAGES.find((item) => item.code === code);
-                      setNewBook({ ...newBook, language: code, language_name: (selected?.label || code).toLowerCase() });
+                      updateSourceDraft({ ...newBook, language: code, language_name: (selected?.label || code).toLowerCase() });
                     }}
                     statusFor={(code) => {
                       const count = sources.filter((source) => source.language === code).length;
@@ -945,16 +954,13 @@ export default function TafsirManager() {
                   <textarea
                     placeholder="Brief description of this tafsir book..."
                     value={newBook.description || ""}
-                    onChange={(e) => setNewBook({ ...newBook, description: e.target.value })}
+                    onChange={(e) => updateSourceDraft({ ...newBook, description: e.target.value })}
                     style={{ minHeight: 60 }}
                   />
                 </label>
-                <label className="publish wide">
-                  <input type="checkbox" checked={newBook.published !== false} onChange={(e) => setNewBook({ ...newBook, published: e.target.checked })} />
-                  Published in mobile app and web
-                </label>
+                <PublicationTargets value={newBook.publicationTargets} published={newBook.published !== false} onChange={publicationTargets => updateSourceDraft({ ...newBook, publicationTargets, published: publicationTargets.length > 0 })} />
               </div>
-              <button
+              <SectionDraftControls draft={sourceDraft}/><button
                 type="button"
                 disabled={saving || !newBook.sourceId || !newBook.name}
                 onClick={handleCreateBook}
@@ -964,7 +970,7 @@ export default function TafsirManager() {
             </article>
           )}
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save & publish"}</button></div>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save & publish"}</button></div>
 </form>
 
         {/* Right Column: Saved Commentaries */}
@@ -1021,7 +1027,7 @@ export default function TafsirManager() {
                       if (selected) {
                         setLibrarySurah(number);
                         handleSurahChange(number);
-                        setForm((current) => ({
+                        (sectionDraft.markChanged(), setForm((current) => ({
                           ...current,
                           id: "",
                           surahNumber: number,
@@ -1030,7 +1036,7 @@ export default function TafsirManager() {
                           title: "",
                           pronunciation: "",
                           text: "",
-                        }));
+                        })));
                       }
                     }
                   }
@@ -1060,7 +1066,7 @@ export default function TafsirManager() {
                     type="button"
                     key={ayahNumber}
                     className={form.surahNumber === librarySurah && form.ayahNumber === ayahNumber ? "surahRow selected" : "surahRow"}
-                    onClick={() => { setForm((current) => ({ ...current, surahNumber: librarySurah, surahName: SURAHS.find((item) => item.number === librarySurah)?.name || current.surahName, ayahNumber, id: "", text: "", title: "", pronunciation: "" })); void loadMobileCommentary(librarySurah, ayahNumber); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                    onClick={() => { (sectionDraft.markChanged(), setForm((current) => ({ ...current, surahNumber: librarySurah, surahName: SURAHS.find((item) => item.number === librarySurah)?.name || current.surahName, ayahNumber, id: "", text: "", title: "", pronunciation: "" }))); void loadMobileCommentary(librarySurah, ayahNumber); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                   >
                     <span>{ayahNumber}</span>
                     <div><b>Ayah {ayahNumber}</b><small>Open existing mobile Tafsir commentary</small></div>
@@ -1076,7 +1082,7 @@ export default function TafsirManager() {
                   type="button"
                   key={surah.number}
                   className={form.surahNumber === surah.number ? "surahRow selected" : "surahRow"}
-                  onClick={() => { handleSurahChange(surah.number); setLibrarySurah(surah.number); setFilterSurah(String(surah.number)); setForm((current) => ({ ...current, surahNumber: surah.number, surahName: surah.name, ayahNumber: 1, id: "", text: "", title: "" })); }}
+                  onClick={() => { handleSurahChange(surah.number); setLibrarySurah(surah.number); setFilterSurah(String(surah.number)); (sectionDraft.markChanged(), setForm((current) => ({ ...current, surahNumber: surah.number, surahName: surah.name, ayahNumber: 1, id: "", text: "", title: "" }))); }}
                 >
                   <span>{surah.number}</span>
                   <div><b>{surah.name}</b><small>{surah.bangla} · {surah.ayahs} Ayahs</small></div>

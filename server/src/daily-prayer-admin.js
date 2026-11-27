@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 ﻿const express = require("express");
 const jwt = require("jsonwebtoken");
 const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
@@ -255,7 +256,7 @@ function normalize(body, date) {
     focusText: clean(body.focusText, 300),
     tasks,
     prayers,
-    published: body.published !== false,
+    published: body.published !== false, ...publicationFields(body),
     updatedAt: new Date(),
   };
 }
@@ -441,10 +442,10 @@ function createDailyPrayerRouter(
       const date = validDate(req.query.date)
         ? String(req.query.date)
         : new Date().toISOString().slice(0, 10);
-      let item = await getCollection().findOne({ date, published: true });
+      let item = await getCollection().findOne({ date, published: true, ...visibleOnPlatform(req) });
       if (!item) {
         item = await getCollection().findOne(
-          { date: { $lte: date }, published: true },
+          { date: { $lte: date }, published: true, ...visibleOnPlatform(req) },
           { sort: { date: -1 } },
         );
       }

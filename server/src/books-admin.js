@@ -1,4 +1,5 @@
 const express = require("express");
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const { createBookCoverUpload } = require("./s3-books");
 function text(v, max = 3000000) {
   return String(v ?? "")
@@ -51,7 +52,7 @@ function createBooksRouter(getBooks, adminKey) {
   };
   r.get("/api/books", async (req, res) => {
     try {
-      const filter = { published: true };
+      const filter = { published: true, ...visibleOnPlatform(req) };
       if (req.query.category) filter.category = text(req.query.category, 40);
       else if (req.query.section === 'sahaba') filter.category = {$in:['Sahaba','Male Sahaba','Female Sahabiyat']};
       res.set('Cache-Control', 'no-store');
@@ -92,6 +93,7 @@ function createBooksRouter(getBooks, adminKey) {
       const item = await getBooks().findOne({
         slug: req.params.slug,
         published: true,
+        ...visibleOnPlatform(req),
       });
       if (!item) return res.status(404).json({ message: "Book not found." });
       res.json({ data: publicBook(item, true) });
@@ -139,7 +141,7 @@ function createBooksRouter(getBooks, adminKey) {
           coverImageKey: text(req.body.coverImageKey, 500),
           coverImageUrl: text(req.body.coverImageUrl, 1000),
           publicDomain: req.body.publicDomain !== false,
-          published: !!req.body.published,
+          published: !!req.body.published, ...publicationFields(req.body),
           content,
           createdAt: now,
           updatedAt: now,
@@ -172,7 +174,7 @@ function createBooksRouter(getBooks, adminKey) {
         coverImageKey: text(req.body.coverImageKey, 500),
         coverImageUrl: text(req.body.coverImageUrl, 1000),
         publicDomain: req.body.publicDomain !== false,
-        published: !!req.body.published,
+        published: !!req.body.published, ...publicationFields(req.body),
         content,
         updatedAt: new Date(),
       };

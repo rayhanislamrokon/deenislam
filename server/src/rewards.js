@@ -1,10 +1,12 @@
 const express = require("express");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
+const { registerCoinRewards } = require("./coin-rewards");
+const { effectivePaidEntitlement } = require("./play-billing");
 
-const REQUIRED = 20;
+const REQUIRED = 30;
 const FREE_PREMIUM_MS = 24 * 60 * 60 * 1000;
-const FREE_PREMIUM_USES = 10;
+const FREE_PREMIUM_USES = 5;
 const FREE_CONTENT_USES = 0;
 const FREE_AI_DAILY_LIMIT = 0;
 const ESSENTIAL_AI_DAILY_LIMIT = 4;
@@ -56,9 +58,8 @@ function summary(account = {}, timeZone = "UTC") {
         : 0,
     completedBatches = Math.floor(totalRewardedAds / REQUIRED),
     cycleCompleted = totalRewardedAds % REQUIRED,
-    paidUntil = account.paidPremiumUntil
-      ? new Date(account.paidPremiumUntil)
-      : null,
+    paidEntitlement = effectivePaidEntitlement(account, now),
+    paidUntil = paidEntitlement.until,
     rewardUntil = account.rewardPremiumUntil
       ? new Date(account.rewardPremiumUntil)
       : null,
@@ -70,11 +71,11 @@ function summary(account = {}, timeZone = "UTC") {
       Number(account.rewardPremiumUsesRemaining) > 0,
     ),
     paidLimit =
-      account.premiumSource === "admin_complimentary"
+      paidEntitlement.source === "admin_complimentary"
         ? COMPLIMENTARY_AI_DAILY_LIMIT
-        : account.premiumPlan === "essential"
+        : paidEntitlement.plan === "essential"
           ? ESSENTIAL_AI_DAILY_LIMIT
-          : account.premiumPlan === "pro"
+          : paidEntitlement.plan === "pro"
             ? PRO_AI_DAILY_LIMIT
             : PAID_AI_DAILY_LIMIT,
     aiUsed =
@@ -124,11 +125,11 @@ function summary(account = {}, timeZone = "UTC") {
     premiumUsesLimit: paidActive
       ? dailyUsageLimit
       : completedBatches * (FREE_PREMIUM_USES + FREE_CONTENT_USES),
-    aiSearchCreditsRemaining: paidActive
+    aiSearchCreditsRemaining: (paidActive
       ? Math.max(0, paidLimit - aiUsed)
       : rewardedActive
         ? Math.max(0, Number(account.rewardPremiumUsesRemaining) || 0)
-        : Math.max(0, FREE_AI_DAILY_LIMIT - aiUsed),
+        : Math.max(0, FREE_AI_DAILY_LIMIT - aiUsed)) + (paidActive ? 0 : Math.max(0, Number(account.coinBalance) || 0)),
     aiSearchCreditsLimit: paidActive
       ? paidLimit
       : rewardedActive
@@ -252,7 +253,7 @@ function base64Url(value) {
 }
 async function verifyingKeys() {
   if (Date.now() < keyCache.expires && keyCache.keys.size) return keyCache.keys;
-  const response = await fetch(KEY_URL);
+  const response = await fetch(KEY_URL, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error("Unable to load AdMob verification keys.");
   const data = await response.json();
   const keys = new Map(
@@ -262,28 +263,39 @@ async function verifyingKeys() {
   keyCache = { expires: Date.now() + 23 * 60 * 60 * 1000, keys };
   return keys;
 }
-async function verifySsv(req) {
-  const raw = String(req.originalUrl || "").split("?")[1] || "";
+async function verifySsv(req, loadKeys = verifyingKeys) {
+  const url = String(req.originalUrl || "");
+  const queryAt = url.indexOf("?");
+  const raw = queryAt < 0 ? "" : url.slice(queryAt + 1);
+  if (raw.length > 8192) return null;
   const signatureAt = raw.indexOf("&signature=");
   const keyAt = raw.indexOf("&key_id=", signatureAt + 1);
   if (signatureAt < 0 || keyAt < 0) return false;
   const content = raw.slice(0, signatureAt);
-  const signature = decodeURIComponent(raw.slice(signatureAt + 11, keyAt));
-  const keyId = decodeURIComponent(raw.slice(keyAt + 8));
-  const pem = (await verifyingKeys()).get(keyId);
-  return Boolean(
+  const signature = raw.slice(signatureAt + 11, keyAt);
+  const keyId = raw.slice(keyAt + 8);
+  if (!/^[A-Za-z0-9_-]+(?:%3[dD]|=){0,2}$/.test(signature) || !/^\d+$/.test(keyId)) return null;
+  const pem = (await loadKeys()).get(keyId);
+  const valid = Boolean(
     pem &&
     crypto.verify(
       "sha256",
       Buffer.from(content, "utf8"),
       pem,
-      base64Url(signature),
+      base64Url(decodeURIComponent(signature)),
     ),
   );
+  if (!valid) return null;
+  const query = new URLSearchParams(content);
+  if (new Set(query.keys()).size !== [...query.keys()].length || query.has("signature") || query.has("key_id")) return null;
+  return query;
 }
 
-function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
+function createRewardsRouter(getAccounts, getEvents, jwtSecret, { client, users, authenticatedOwner }) {
   const router = express.Router();
+  registerCoinRewards(router, {
+    client, users, accounts: getAccounts, events: getEvents, authenticatedOwner, accountFor, verifySsv,
+  });
   router.get("/api/rewards/admob/progress", async (req, res) => {
     try {
       const ownerKey = owner(req, jwtSecret),
@@ -344,10 +356,6 @@ function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
           .status(400)
           .json({ message: "Reward details are incomplete." });
       const account = await accountFor(getAccounts(), ownerKey);
-      const testMode =
-        process.env.NODE_ENV !== "production" &&
-        process.env.ADMOB_REWARD_TEST_MODE === "true" &&
-        String(req.body?.testMode) === "true";
       const event = {
         ownerKey,
         provider: "google_admob",
@@ -359,8 +367,8 @@ function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
           0,
           80,
         ),
-        status: testMode ? "verified" : "pending_ssv",
-        source: testMode ? "development_test_ad" : "client_callback",
+        status: "pending_ssv",
+        source: "client_callback",
         createdAt: new Date(),
       };
       try {
@@ -372,18 +380,15 @@ function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
           data: {
             ...summary(current, timeZone),
             verificationUserId: account.verificationUserId,
-            pendingVerification: !testMode,
+            pendingVerification: true,
           },
         });
       }
-      const updated = testMode
-        ? await recordReward(getAccounts(), account, timeZone)
-        : account;
       res.json({
         data: {
-          ...summary(updated, timeZone),
+          ...summary(account, timeZone),
           verificationUserId: account.verificationUserId,
-          pendingVerification: !testMode,
+          pendingVerification: true,
         },
       });
     } catch (error) {
@@ -525,6 +530,7 @@ function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
     try {
       if (!(await verifySsv(req)))
         return res.status(401).send("Invalid signature");
+      if (req.query.custom_data === "mobile_coin_v1") return res.status(400).send("Incorrect callback URL");
       const verificationUserId = String(req.query.user_id || ""),
         transactionId = String(req.query.transaction_id || ""),
         account = await getAccounts().findOne({ verificationUserId });
@@ -562,4 +568,4 @@ function createRewardsRouter(getAccounts, getEvents, jwtSecret) {
   return router;
 }
 
-module.exports = { createRewardsRouter };
+module.exports = { createRewardsRouter, verifySsv };

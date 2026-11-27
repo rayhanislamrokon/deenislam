@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
@@ -745,6 +746,7 @@ function formatDoc(doc, requestedLang = "en", adminView = false) {
     readTimeBn: doc.readTimeBn || "৫ মিনিট পাঠ",
     featured: Boolean(doc.featured),
     published: doc.published !== false,
+    publicationTargets: doc.publicationTargets,
     order: Number(doc.order) || 1,
     views: Number(doc.views) || 0,
     arabicVerse: doc.arabicVerse || "",
@@ -831,7 +833,7 @@ function createBlogsRouter(getCollection, adminKey, jwtSecret) {
       const col = getCollection();
       const { category, search, featured, limit, language } = req.query;
       const reqLang = clean(language || "en", 20);
-      const query = { published: { $ne: false } };
+      const query = { published: { $ne: false }, ...visibleOnPlatform(req) };
 
       if (category && category !== "all") {
         query.category = String(category);
@@ -882,7 +884,7 @@ function createBlogsRouter(getCollection, adminKey, jwtSecret) {
       }
 
       const doc = await col.findOneAndUpdate(
-        query,
+        { $and: [query, { published: { $ne: false } }, visibleOnPlatform(req)] },
         { $inc: { views: 1 } },
         { returnDocument: "after" }
       );
@@ -1008,7 +1010,7 @@ function createBlogsRouter(getCollection, adminKey, jwtSecret) {
         readTimeEn: clean(body.readTimeEn, 50) || "5 min read",
         readTimeBn: clean(body.readTimeBn, 50) || "৫ মিনিট পাঠ",
         featured: Boolean(body.featured),
-        published: body.published !== false,
+        published: body.published !== false, ...publicationFields(body),
         order: Number(body.order) || 1,
         views: 0,
         arabicVerse: clean(body.arabicVerse, 1000),
@@ -1090,7 +1092,7 @@ function createBlogsRouter(getCollection, adminKey, jwtSecret) {
           readTimeEn: clean(body.readTimeEn || body.readTime, 50) || existing.readTimeEn,
           readTimeBn: clean(body.readTimeBn, 50) || existing.readTimeBn,
           featured: body.featured !== undefined ? Boolean(body.featured) : existing.featured,
-          published: body.published !== undefined ? Boolean(body.published) : existing.published,
+          published: body.published !== undefined ? Boolean(body.published) : existing.published, ...publicationFields(body),
           order: body.order !== undefined ? Number(body.order) : existing.order,
           arabicVerse: body.arabicVerse !== undefined ? clean(body.arabicVerse, 1000) : existing.arabicVerse,
           verseTranslationEn: body.verseTranslationEn !== undefined ? clean(body.verseTranslationEn, 1500) : (body.verseTranslation !== undefined ? clean(body.verseTranslation, 1500) : existing.verseTranslationEn),

@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
@@ -32,7 +33,7 @@ function clean(body, existing = {}) {
     imageUrl: text(body.imageUrl ?? existing.imageUrl, 2000),
     imageKey: text(body.imageKey ?? existing.imageKey, 1000),
     link: text(body.link ?? existing.link, 500),
-    published: body.published !== false,
+    published: body.published !== false, ...publicationFields(body),
     order: Math.max(0, Math.min(999, Math.floor(Number(body.order ?? existing.order) || 0))),
     updatedAt: new Date(),
   };
@@ -46,10 +47,10 @@ const output = (item) => {
 function createHomeEventsRouter(getCollection, jwtSecret) {
   const router = express.Router();
 
-  router.get("/api/home-events", async (_req, res) => {
+  router.get("/api/home-events", async (req, res) => {
     res.set("Cache-Control", "no-store");
     try {
-      const rows = await getCollection().find({ published: true }).sort({ order: 1, eventDate: 1, createdAt: 1 }).limit(20).toArray();
+      const rows = await getCollection().find({ published: true, ...visibleOnPlatform(req) }).sort({ order: 1, eventDate: 1, createdAt: 1 }).limit(20).toArray();
       res.json({ data: rows.map(output) });
     } catch (error) {
       console.error("Home events public load failed:", error);

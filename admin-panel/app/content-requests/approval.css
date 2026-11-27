@@ -64,3 +64,17 @@
 .approvalPage .approvalRaw{border-top:1px solid #e1e9db;padding-top:16px}
 .approvalPage .approvalRaw summary{cursor:pointer;font-size:11px}
 @media(max-width:700px){.approvalPage .approvalHero{padding:24px}.approvalPage .approvalHeroSeal{display:none}.approvalPage .approvalStats{gap:8px}.approvalPage .approvalStats>button{padding:14px 10px}.approvalPage .approvalStats small{display:none}.approvalPage .approvalStats span{font-size:10px}.approvalPage .approvalStats b{font-size:25px}.approvalPage .approvalPreview{padding:12px}.approvalPage .approvalPreviewHeading{align-items:flex-start;flex-direction:column}.approvalPage .approvalActions{padding:8px}.approvalPage .approvalRequest{padding:16px}}
+
+.approvalPage .approvalBadge-add{background:#def4e7;color:#075c3d}
+.approvalPage .approvalBadge-edit{background:#fff0cf;color:#745112}
+.approvalChange{margin:12px 0;padding:14px;border:1px solid #dce8de;border-radius:12px;background:#fff;overflow-wrap:anywhere}
+.approvalChange h4{margin:0 0 9px;color:#244535;text-transform:capitalize}
+.approvalChangeColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.approvalBefore,.approvalAfter{padding:12px;border-radius:9px;white-space:pre-wrap}
+.approvalBefore{background:#f9eeeb;color:#71372e}
+.approvalAfter{background:#eaf6ed;color:#17523b}
+.approvalBefore b,.approvalAfter b{display:block;margin-bottom:6px;font-size:11px}
+.approvalChange dt{font-weight:700}
+.approvalChange dd{margin:0 0 8px}
+.approvalCompareNote{color:#725724}
+@media(max-width:640px){.approvalChangeColumns{grid-template-columns:1fr}}

@@ -1,4 +1,6 @@
 "use client";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
@@ -67,10 +69,13 @@ export default function NotificationsAdmin() {
   const [form, setForm] = useState(blank()),
     [items, setItems] = useState<Notice[]>([]),
     [devices, setDevices] = useState(0),
+    [androidDevices, setAndroidDevices] = useState(0),
     [loading, setLoading] = useState(true),
     [sending, setSending] = useState(false),
     [uploading, setUploading] = useState(false),
     [message, setMessage] = useState("");
+ const sectionDraft = useSectionDraft(form, setForm, "notifications");
+
   async function load() {
     setLoading(true);
     try {
@@ -82,6 +87,7 @@ export default function NotificationsAdmin() {
       if (!response.ok) throw Error(body.message);
       setItems(body.data.items || []);
       setDevices(body.data.activeDevices || 0);
+      setAndroidDevices(body.data.androidFcmDevices || 0);
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -96,13 +102,13 @@ export default function NotificationsAdmin() {
     void load();
   }, []);
   const updateCategory = (category: string) => {
-    setForm((current) => ({
+    (sectionDraft.markChanged(), setForm((current) => ({
       ...current,
       category,
       screen: "notifications",
       surahNumber: "",
       ayahNumber: "",
-    }));
+    })));
   };
   async function upload(file?: File) {
     if (!file) return;
@@ -110,11 +116,11 @@ export default function NotificationsAdmin() {
     setMessage("Preparing notification image...");
     try {
       const body = await uploadImageToS3(API, sessionStorage.getItem("deenislam_admin_token") || "", file);
-      setForm((current) => ({
+      (sectionDraft.markChanged(), setForm((current) => ({
         ...current,
         imageUrl: body.publicUrl,
         imageKey: body.key,
-      }));
+      })));
       setMessage("Notification image uploaded successfully.");
     } catch (error) {
       setMessage(
@@ -127,7 +133,7 @@ export default function NotificationsAdmin() {
   async function send(event: FormEvent) {
     event.preventDefault();
     if (
-      !confirm(
+      !await adminConfirm(
         devices
           ? `Send this notification to ${devices} active device(s)?`
           : "Publish this notification to the inbox? No push-enabled device is registered.",
@@ -144,7 +150,8 @@ export default function NotificationsAdmin() {
         }),
         body = await response.json();
       if (!response.ok) throw Error(body.message);
-      setMessage(body.message);
+      const accepted = body.data?.androidFcmAccepted;
+      setMessage(accepted === undefined ? body.message : `${body.message} Firebase accepted ${accepted} Android push message(s).`);
       if (body.data?.status === 'pending') {
         setForm(prev => ({ ...prev, ...body.data.draft }));
         return;
@@ -161,7 +168,7 @@ export default function NotificationsAdmin() {
   }
   async function remove(item: Notice) {
     if (
-      !confirm(
+      !await adminConfirm(
         `Delete "${item.title}"? It will also disappear from the app and web notification inbox.`,
       )
     )
@@ -197,7 +204,7 @@ export default function NotificationsAdmin() {
         <div className="deviceCount">
           <b>{devices}</b>
           <span>ACTIVE DEVICES</span>
-          <i>Mobile + Web</i>
+          <i>Android FCM: {androidDevices} / Mobile + Web</i>
         </div>
       </header>
       {message && <div className="message">{message}</div>}
@@ -223,7 +230,7 @@ export default function NotificationsAdmin() {
               <input
                 value={form.title}
                 onChange={(event) =>
-                  setForm({ ...form, title: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, title: event.target.value }))
                 }
                 maxLength={100}
                 required
@@ -235,7 +242,7 @@ export default function NotificationsAdmin() {
               <textarea
                 value={form.body}
                 onChange={(event) =>
-                  setForm({ ...form, body: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, body: event.target.value }))
                 }
                 maxLength={500}
                 required
@@ -249,7 +256,7 @@ export default function NotificationsAdmin() {
                 className="fullContent"
                 value={form.fullBody}
                 onChange={(event) =>
-                  setForm({ ...form, fullBody: event.target.value })
+                  (sectionDraft.markChanged(), setForm({ ...form, fullBody: event.target.value }))
                 }
                 maxLength={30000}
                 placeholder="Write the complete article, announcement or details users will read after tapping the notification..."
@@ -284,7 +291,7 @@ export default function NotificationsAdmin() {
                 <input
                   value={form.contentId}
                   onChange={(event) =>
-                    setForm({ ...form, contentId: event.target.value })
+                    (sectionDraft.markChanged(), setForm({ ...form, contentId: event.target.value }))
                   }
                   type="url"
                   placeholder="https://www.deenislam.app/quran?surah=2&ayah=255"
@@ -318,7 +325,7 @@ export default function NotificationsAdmin() {
                     <b>Custom image selected</b>
                     <button
                       type="button"
-                      onClick={() => void deleteManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", { key: form.imageKey, url: form.imageUrl }).then(() => setForm({ ...form, imageUrl: "", imageKey: "" })).catch((error) => setMessage(error.message))}
+                      onClick={() => void deleteManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", { key: form.imageKey, url: form.imageUrl }).then(() => (sectionDraft.markChanged(), setForm({ ...form, imageUrl: "", imageKey: "" }))).catch((error) => setMessage(error.message))}
                     >
                       Use app logo instead
                     </button>
@@ -342,7 +349,7 @@ export default function NotificationsAdmin() {
               </p>
             </div>
           </div>
-        <div className="adminBottomSaveActions"><button type="submit" disabled={sending || uploading}>
+        <div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={sending || uploading}>
               {sending
                 ? "Sending..."
                 : devices

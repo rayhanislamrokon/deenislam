@@ -1,5 +1,7 @@
 "use client";
+import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import BaseRichTextEditor, { commitRichTextUploads } from "../islamic-lifestyle/RichTextEditor";
@@ -8,10 +10,12 @@ const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace
 const RichTextEditor = (
   props: Parameters<typeof BaseRichTextEditor>[0],
 ) => <BaseRichTextEditor {...props} cleanupUnsavedImages />;
-const fallback = { title: "Help Center", subtitle: "Answers, guidance and support for DeenIslam", body: "", published: true };
+const fallback = { title: "Help Center", subtitle: "Answers, guidance and support for DeenIslam", body: "", published: true,publicationTargets: undefined as PublicationTarget[] | undefined };
 
 export default function HelpContentPage() {
   const [form, setForm] = useState(fallback);
+ const sectionDraft = useSectionDraft(form, setForm, "help-content");
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -58,12 +62,12 @@ export default function HelpContentPage() {
     <section className="workspace">
       <form className="panel" onSubmit={save}>
         <div className="panelHead"><div><small>CONTENT EDITOR</small><h2>Help Center</h2></div><div className="actions"><button type="button" className="reload" disabled={saving || loading} onClick={() => void load(true)}>{loading ? "Reloading..." : "Reload"}</button><button disabled={saving || loading}>{saving ? "Saving..." : "Save & Publish"}</button></div></div>
-        <label>Page title<input value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} required maxLength={100} /></label>
-        <label>Hero subtitle<input value={form.subtitle} onChange={event => setForm({ ...form, subtitle: event.target.value })} required maxLength={180} /></label>
-        <div className="editor"><label>Help articles and FAQs</label><RichTextEditor value={form.body} onChange={body => setForm({ ...form, body })} api={API} token={token()} onMessage={setMessage} recordId="help-page:en" /></div>
-        <label className="publish"><input type="checkbox" checked={form.published} onChange={event => setForm({ ...form, published: event.target.checked })} /><span><b>Publish in mobile app and website</b><small>When disabled, the built-in support content is used.</small></span></label>
+        <label>Page title<input value={form.title} onChange={event => (sectionDraft.markChanged(), setForm({ ...form, title: event.target.value }))} required maxLength={100} /></label>
+        <label>Hero subtitle<input value={form.subtitle} onChange={event => (sectionDraft.markChanged(), setForm({ ...form, subtitle: event.target.value }))} required maxLength={180} /></label>
+        <div className="editor"><label>Help articles and FAQs</label><RichTextEditor value={form.body} onChange={body => (sectionDraft.markChanged(), setForm({ ...form, body }))} api={API} token={token()} onMessage={setMessage} recordId="help-page:en" /></div>
+        <PublicationTargets value={form.publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
       
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving || loading}>{saving ? "Saving..." : "Save & Publish"}</button></div>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving || loading}>{saving ? "Saving..." : "Save & Publish"}</button></div>
 </form>
       <aside className="preview"><small>LIVE APP PREVIEW</small><div className="phone"><div className="phoneHead"><i>‹</i><b>Help Center</b><span /></div><div className="hero"><i>?</i><strong>{form.title || "Help Center"}</strong><span>{form.subtitle}</span></div><article dangerouslySetInnerHTML={{ __html: form.body }} /></div></aside>
     </section>

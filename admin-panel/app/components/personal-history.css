@@ -1,0 +1,30 @@
+.personalHistory{border:1px solid #d9e7de;border-radius:18px;background:#fff;padding:clamp(16px,3vw,28px);color:#163c2d}
+.personalHistory header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px}
+.personalHistory h2{margin:0;font-size:22px;font-weight:750}
+.personalHistory p{margin:6px 0 0;color:#526a60}
+.personalHistory button,.personalHistory input{padding:9px 13px;border:1px solid #c9ded2;border-radius:9px;background:#f5faf7;color:#154e38}
+.personalHistory label{display:grid;gap:5px;max-width:340px;font-size:13px;font-weight:700;margin-bottom:14px}
+.personalHistoryTable{overflow-x:auto}
+.personalHistory table{width:100%;min-width:520px;text-align:left;border-collapse:collapse}
+.personalHistory th,.personalHistory td{padding:12px 10px;border-bottom:1px solid #e3ece7}
+.personalHistory th{background:#f2f7f4;font-size:12px}
+.personalHistory td:first-child,.personalHistoryStatus{text-transform:capitalize}
+.personalHistory td small{display:block;margin-top:3px;color:#526a60}
+.personalHistoryStatus{display:inline-block;background:#fff1d2;color:#674a12;padding:4px 8px;border-radius:99px;font-size:12px}
+.personalHistoryStatus:is([data-status=approved],[data-status=successful]){background:#e4f4e9;color:#075a37}
+.personalHistoryStatus:is([data-status=rejected],[data-status=failed]){background:#fae8e5;color:#883a31}
+
+.personalHistorySummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:0 0 20px}
+.personalHistorySummary>div{display:grid;gap:5px;padding:14px 16px;border:1px solid #dbe9e0;border-radius:12px;background:#f5faf7}
+.personalHistorySummary span{font-size:13px;font-weight:700;color:#285643}
+.personalHistorySummary strong{font-size:24px;color:#105139;font-variant-numeric:tabular-nums}
+.personalHistorySummary small{font-size:11px;color:#526a60}
+
+.personalHistoryHeaderControls,.personalHistoryFilters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.personalHistoryFilters{margin-bottom:14px}
+.personalHistoryFilters label,.personalHistoryHeaderControls label{margin-bottom:0}
+.personalHistory select{min-height:38px;padding:8px 12px;border:1px solid #c9ded2;border-radius:9px;background:#f5faf7;color:#154e38}
+@media(max-width:600px){.personalHistory header{flex-wrap:wrap}.personalHistoryFilters label:first-child{flex-basis:100%}}
+
+.personalHistoryStatus:is([data-status=saved],[data-status=submitted]){background:#e4f4e9;color:#075a37}
+.personalHistoryStatus:is([data-status="review not recorded"],[data-status=unavailable]){background:#edf2ef;color:#466054}

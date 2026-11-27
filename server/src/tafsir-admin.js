@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
@@ -693,7 +694,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
       await ensureSeeded();
       const requestedLang = lang(req.query.language || "en");
       const managed = await getCollection()
-        .find({ recordType: "source", published: { $ne: false } })
+        .find({ recordType: "source", published: { $ne: false }, ...visibleOnPlatform(req) })
         .sort({ order: 1, name: 1 })
         .toArray();
 
@@ -778,7 +779,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
           recordType: "commentary",
           surahNumber,
           ayahNumber,
-          published: { $ne: false },
+          published: { $ne: false }, ...visibleOnPlatform(req),
         };
         if (sourceId) {
           query.sourceId = { $in: possibleIds };
@@ -793,7 +794,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
             surahNumber,
             ayahNumber,
             language,
-            published: { $ne: false },
+            published: { $ne: false }, ...visibleOnPlatform(req),
           });
         }
 
@@ -960,7 +961,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         pronunciation: clean(b.pronunciation, 2000),
         text,
         source: clean(b.source, 500),
-        published: b.published !== false,
+        published: b.published !== false, ...publicationFields(b),
         updatedAt: new Date(),
       };
 
@@ -1022,7 +1023,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
           pronunciation: clean(b.pronunciation, 2000),
           text,
           source: clean(b.source, 500),
-          published: b.published !== false,
+          published: b.published !== false, ...publicationFields(b),
           updatedAt: now,
         };
 
@@ -1121,6 +1122,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         published: has("published")
           ? b.published !== false
           : current.published !== false,
+        ...publicationFields(b),
         updatedAt: new Date(),
       };
 
@@ -1200,7 +1202,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         coverImageUrl: clean(b.coverImageUrl, 2000),
         coverImageKey: clean(b.coverImageKey, 1000),
         order: Math.max(1, Number(b.order) || 1),
-        published: b.published !== false,
+        published: b.published !== false, ...publicationFields(b),
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -1232,7 +1234,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         coverImageUrl: clean(b.coverImageUrl, 2000),
         coverImageKey: clean(b.coverImageKey, 1000),
         order: Math.max(1, Number(b.order) || 1),
-        published: b.published !== false,
+        published: b.published !== false, ...publicationFields(b),
         updatedAt: new Date(),
       };
       if (b.sourceId) updateData.sourceId = clean(b.sourceId, 100);

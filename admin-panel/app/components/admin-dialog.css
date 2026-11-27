@@ -1,0 +1,63 @@
+﻿.deen-admin-dialog {
+  --dialog-accent: #08634a;
+  --dialog-icon: #e4f1e8;
+  inline-size: min(440px, calc(100% - 32px));
+  max-block-size: calc(100% - 32px);
+  margin: auto;
+  padding: clamp(20px, 5vw, 28px);
+  box-sizing: border-box;
+  color: #18392d;
+  background: #fffcf5;
+  border: 1px solid #e6d9b8;
+  border-radius: 24px;
+  box-shadow: 0 24px 80px #07291d40;
+  animation: deen-dialog-in 160ms ease-out;
+}
+.deen-admin-dialog[data-tone="danger"] {
+  --dialog-accent: #963b31;
+  --dialog-icon: #fae9e3;
+}
+.deen-admin-dialog::backdrop { background: #08291f9c; }
+.deen-admin-dialog-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 14px;
+  background: var(--dialog-icon);
+  color: var(--dialog-accent);
+  font-size: 22px;
+  font-weight: 800;
+}
+.deen-admin-dialog h2 { margin: 14px 0 6px; font-size: 21px; font-weight: 800; }
+.deen-admin-dialog p { margin: 0; color: #475e52; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.deen-admin-dialog input {
+  inline-size: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #c8dacd;
+  border-radius: 10px;
+  background: #fff;
+}
+.deen-admin-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.deen-admin-dialog-actions button {
+  min-block-size: 42px;
+  min-inline-size: 87px;
+  padding: 8px 15px;
+  border: 1px solid #cfdfd4;
+  border-radius: 11px;
+  background: #edf4ed;
+  color: #174835;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.deen-admin-dialog-actions button[value="confirm"] { color: #fff; background: var(--dialog-accent); border-color: var(--dialog-accent); }
+.deen-admin-dialog-actions button:hover { filter: brightness(.94); }
+.deen-admin-dialog :is(button, input):focus-visible { outline: 2px solid #a77d2a; outline-offset: 3px; }
+@keyframes deen-dialog-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .deen-admin-dialog { animation: none; } }

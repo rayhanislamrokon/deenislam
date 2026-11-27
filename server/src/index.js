@@ -1,3 +1,4 @@
+const { isPublishedOnPlatform } = require("./publication-targets");
 const { createWebGeolocation } = require("./web-geolocation");
 const { createAdminAccess } = require("./admin-access");
 const { createWebInsightsRouter } = require("./web-insights");
@@ -14,6 +15,7 @@ const { createBooksRouter } = require("./books-admin");
 const { storeWebPImage, getStoredImage } = require("./s3-books");
 const { createAppAdminRouter } = require("./admin-panel");
 const { createRewardsRouter } = require("./rewards");
+const { createPlayBillingRouter, effectivePaidEntitlement } = require("./play-billing");
 const { createLifestyleRouter } = require("./lifestyle-admin");
 const { createProphetsRouter } = require("./prophets-admin");
 const { createIslamicHistoryRouter } = require("./islamic-history-admin");
@@ -335,18 +337,17 @@ async function reserveAiUse(userId, timeZone) {
     },
   );
   const account = await accounts.findOne({ ownerKey }),
+    paidEntitlement = effectivePaidEntitlement(account, now),
     planDocument = await appSettings.findOne({ _id: "premium_plans" }),
     configuredPlans = Array.isArray(planDocument?.items)
       ? planDocument.items
       : [],
     planConfig = configuredPlans.find(
       (item) =>
-        item.id === (account?.premiumPlan || "standard") &&
+        item.id === (paidEntitlement.plan || "standard") &&
         item.active !== false,
     ),
-    paidUntil = account?.paidPremiumUntil
-      ? new Date(account.paidPremiumUntil)
-      : null,
+    paidUntil = paidEntitlement.until,
     paidActive = Boolean(paidUntil && paidUntil > now),
     rewardedActive = Boolean(
       account?.rewardPremiumDayKey === today &&
@@ -384,12 +385,15 @@ async function reserveAiUse(userId, timeZone) {
         projection: {
           rewardPremiumUsesRemaining: 1,
           rewardPremiumGrantedBlocksToday: 1,
+          coinBalance: 1,
         },
       },
     );
     const limit =
-        Math.max(1, Number(updated.rewardPremiumGrantedBlocksToday) || 1) * 5,
-      remaining = Math.max(0, Number(updated.rewardPremiumUsesRemaining) || 0);
+        Math.max(1, Number(updated.rewardPremiumGrantedBlocksToday) || 1) * 5 +
+        Math.max(0, Number(updated.coinBalance) || 0),
+      remaining = Math.max(0, Number(updated.rewardPremiumUsesRemaining) || 0) +
+        Math.max(0, Number(updated.coinBalance) || 0);
     return {
       ok: true,
       mode: "rewarded",
@@ -403,15 +407,29 @@ async function reserveAiUse(userId, timeZone) {
       resetsAt: aiNextMidnight(now, timeZone).toISOString(),
     };
   }
+  if (!paidActive) {
+    const wallet = await accounts.findOneAndUpdate(
+      { ownerKey, coinBalance: { $gte: 1 } },
+      { $inc: { coinBalance: -1 }, $set: { lastPremiumUseAt: now } },
+      { returnDocument: "before", projection: { coinBalance: 1 } },
+    );
+    if (wallet) {
+      return {
+        ok: true, mode: "ad_credit", ownerKey, tier: "rewarded",
+        limit: wallet.coinBalance, used: 1, remaining: wallet.coinBalance - 1,
+        outputTokens: 550, wordLimit: 180, resetsAt: null,
+      };
+    }
+  }
   const tier = paidActive
-      ? account.premiumSource === "admin_complimentary"
+      ? paidEntitlement.source === "admin_complimentary"
         ? "complimentary"
         : "paid"
       : "free",
     fallbackLimit =
-      account.premiumPlan === "essential"
+      paidEntitlement.plan === "essential"
         ? ESSENTIAL_AI_DAILY_LIMIT
-        : account.premiumPlan === "pro"
+        : paidEntitlement.plan === "pro"
           ? PRO_AI_DAILY_LIMIT
           : PAID_AI_DAILY_LIMIT,
     limit =
@@ -441,7 +459,7 @@ async function reserveAiUse(userId, timeZone) {
     };
   }
   const used = Math.max(0, Number(updated.aiUsesToday) || 0),
-    plan = account.premiumPlan || "standard",
+    plan = paidEntitlement.plan || "standard",
     fallbackTokens = plan === "essential" ? 550 : plan === "pro" ? 1100 : 850,
     fallbackWords = plan === "essential" ? 150 : plan === "pro" ? 400 : 250,
     outputTokens =
@@ -476,7 +494,12 @@ async function reserveAiUse(userId, timeZone) {
 async function refundAiUse(reservation) {
   if (!reservation?.ok) return;
   try {
-    if (reservation.mode === "rewarded")
+    if (reservation.mode === "ad_credit")
+      await rewardAccounts.updateOne(
+        { ownerKey: reservation.ownerKey },
+        { $inc: { coinBalance: 1 } },
+      );
+    else if (reservation.mode === "rewarded")
       await rewardAccounts.updateOne(
         { ownerKey: reservation.ownerKey },
         { $inc: { rewardPremiumUsesRemaining: 1 } },
@@ -1097,7 +1120,7 @@ app.put("/api/tasbih/progress", async (req, res) => {
 });
 app.use(createAdminAccess(() => adminUsers, jwtSecret, process.env.ADMIN_API_KEY, () => books));
 app.use(createContentSyncRouter(() => appSettings));
-app.use(createContentApprovalRouter(() => contentRequests, jwtSecret, port));
+app.use(createContentApprovalRouter(() => contentRequests, jwtSecret, port, () => adminAuditLogs));
 app.use(createContentRevisionMiddleware(() => appSettings));
 app.use(createDeletionApprovalRouter(() => deletionRequests, () => users, jwtSecret, port));
 app.use(createWebInsightsRouter(() => webInsightEvents, () => appSettings, jwtSecret, createWebGeolocation(requestPublicIp, requestCountryCode)));
@@ -1219,13 +1242,25 @@ app.use(
     () => rewardAccounts,
     () => rewardedAdEvents,
     jwtSecret,
+    {
+      client,
+      users: () => users,
+      authenticatedOwner: req => {
+        const userId = optionalUserId(req);
+        return userId ? "user:" + userId.toString() : "";
+      },
+    },
   ),
 );
+app.use(createPlayBillingRouter({
+  client, purchases: () => billingTransactions, accounts: () => rewardAccounts,
+  users: () => users, settings: () => appSettings, optionalUserId,
+}));
 const languageOf = (x) =>
   String(x || "en")
     .toLowerCase()
     .split("-")[0];
-async function localize(items, lv) {
+async function localize(items, lv, _edition, req) {
   const requested = String(lv || "en"),
     key = requested.toLowerCase(),
     lang = languageOf(requested);
@@ -1305,6 +1340,7 @@ app.get("/api/quran/surahs", async (req, res) => {
         items.map((item) => ({ ...item, ayahs: [] })),
         req.query.language,
         "",
+        req,
       );
     res.set("Cache-Control", "no-store, max-age=0");
     res.json({ data: localized.map(({ ayahs, ...item }) => item) });
@@ -1326,7 +1362,7 @@ app.get("/api/quran/surahs/:number", async (req, res) => {
         .status(404)
         .json({ message: "Surah data has not been added yet." });
     res.json({
-      data: (await localize([item], req.query.language, req.query.edition))[0],
+      data: (await localize([item], req.query.language, req.query.edition, req))[0],
     });
   } catch (e) {
     console.error(e);
@@ -1344,7 +1380,7 @@ app.get("/api/quran/juz/:number", async (req, res) => {
         .find({ "ayahs.juz": number }, { projection: { _id: 0 } })
         .sort({ number: 1 })
         .toArray(),
-      localized = await localize(items, req.query.language, req.query.edition),
+      localized = await localize(items, req.query.language, req.query.edition, req),
       sections = localized
         .map((s) => ({
           number: s.number,
@@ -1371,6 +1407,7 @@ app.get("/api/quran/search", async (req, res) => {
           .toArray(),
         req.query.language,
         req.query.edition,
+        req,
       ),
       needle = q.toLowerCase(),
       suggestions = items
@@ -1604,7 +1641,7 @@ app.get("/api/account/billing-history", async (req, res) => {
         .status(401)
         .json({ message: "Please sign in to view billing history." });
     const items = await billingTransactions
-      .find({ userId }, { projection: { _id: 0, userId: 0 } })
+      .find({ userId }, { projection: { _id: 0, userId: 0, tokenCiphertext: 0 } })
       .sort({ purchasedAt: -1, createdAt: -1 })
       .limit(200)
       .toArray();
@@ -1841,6 +1878,7 @@ async function start() {
   await webInsightEvents.createIndex({type:1,createdAt:1});
   contentRequests = db.collection("content_change_requests");
   await contentRequests.createIndex({status:1,createdAt:-1});
+  await contentRequests.createIndex({requestedBy:1,updatedAt:-1,createdAt:-1});
   deletionRequests = db.collection("deletion_requests");
   adminAuditLogs = db.collection("admin_audit_logs");
   dailyPrayerPlans = db.collection("daily_prayer_plans");
@@ -1932,13 +1970,16 @@ async function start() {
   await uiTranslations.createIndex({ language: 1 }, { unique: true });
   await rewardAccounts.createIndex({ ownerKey: 1 }, { unique: true });
   await rewardAccounts.createIndex({ verificationUserId: 1 }, { unique: true });
+  await rewardAccounts.createIndex({ playObfuscatedAccountId: 1 }, { unique: true, sparse: true });
   await rewardedAdEvents.createIndex({ transactionId: 1 }, { unique: true });
   await rewardedAdEvents.createIndex({ ownerKey: 1, createdAt: -1 });
+  await rewardedAdEvents.createIndex({ ownerKey: 1, source: 1, rewardDay: 1, status: 1 });
   await billingTransactions.createIndex(
     { provider: 1, transactionId: 1 },
     { unique: true, sparse: true },
   );
   await billingTransactions.createIndex({ userId: 1, purchasedAt: -1 });
+  await billingTransactions.createIndex({ provider: 1, userId: 1, entitled: 1, expiresAt: -1 });
   await billingTransactions.createIndex({ purchasedAt: -1, status: 1 });
   await deletionRequests.createIndex({ status: 1, createdAt: -1 });
   await adminAuditLogs.createIndex({ createdAt: -1 });
@@ -1957,10 +1998,7 @@ async function start() {
   await notificationDeliveries.createIndex({ noticeId: 1, deviceId: 1 }, { unique: true });
   await notificationDeliveries.createIndex({ deviceId: 1, updatedAt: -1 });
   await notificationDeliveries.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-  startAdminAuditCleanup(() => adminAuditLogs, {
-    retentionDays: 30,
-    cleanupEveryDays: 15,
-  });
+  startAdminAuditCleanup(() => adminAuditLogs, () => contentRequests);
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD_HASH)
     await adminUsers.updateOne(
       { email: process.env.ADMIN_EMAIL.trim().toLowerCase() },

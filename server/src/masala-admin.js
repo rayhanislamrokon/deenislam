@@ -1,3 +1,4 @@
+const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { ObjectId } = require('mongodb');
@@ -16,7 +17,7 @@ function createMasalaRouter(getCollection, adminKey, secret) {
   router.get(['/api/masala', '/api/admin/masala'], (req, res, next) => req.path.includes('/admin/') ? auth(req, res, next) : next(), async (req, res) => {
     try {
       const admin = req.path.includes('/admin/');
-      const docs = await getCollection().find(admin ? {} : { published: true }).sort({ order: 1, title: 1 }).toArray();
+      const docs = await getCollection().find(admin ? {} : { published: true, ...visibleOnPlatform(req) }).sort({ order: 1, title: 1 }).toArray();
       res.set('Cache-Control', 'no-store').json({ data: docs.map(doc => ({ ...doc, id: String(doc._id) })) });
     } catch { res.status(500).json({ message: 'Unable to load Masala.' }); }
   });
@@ -38,7 +39,7 @@ function createMasalaRouter(getCollection, adminKey, secret) {
           return { id, title: text(part.title), content, reference: text(part.reference), pages };
         }) };
       });
-      const doc = { title: text(body.title), description: text(body.description), language: text(body.language) || 'bn', published: body.published === true, order: Number(body.order) || 0, topics, updatedAt: new Date() };
+      const doc = { title: text(body.title), description: text(body.description), language: text(body.language) || 'bn', published: body.published === true, ...publicationFields(body), order: Number(body.order) || 0, topics, updatedAt: new Date() };
       const categoryKeys = ['Prayer', 'Fasting', 'Zakat', 'Hajj & Umrah', 'Marriage & Family', 'Halal & Haram'];
       if (body.categoryKey && body.categoryKey !== 'custom' && !categoryKeys.includes(body.categoryKey)) throw Error('Select a valid website category.');
       doc.categoryKey = text(body.categoryKey) || (categoryKeys.includes(doc.title) ? doc.title : '');

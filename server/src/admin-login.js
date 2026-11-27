@@ -3,6 +3,44 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 
+function adminLoginEmail(code) {
+  return {
+    subject: 'Your DeenIslam Admin sign-in code',
+    text: [
+      'DeenIslam Admin sign-in verification',
+      `Your sign-in code is ${code}. It expires in 5 minutes.`,
+      'Do not share this code. If you did not request this sign-in, change your password.',
+    ].join("\n\n"),
+    html: `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DeenIslam Admin verification</title></head>
+<body style="margin:0;padding:0;background-color:#eef4ef;font-family:Arial,Helvetica,sans-serif;color:#182b24;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef4ef;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#ffffff;border:1px solid #dce8df;border-radius:18px;">
+<tr><td align="center" bgcolor="#064735" style="padding:25px 20px;background-color:#064735;border-radius:17px 17px 0 0;">
+<div style="color:#f3d88f;font-size:12px;line-height:18px;font-weight:bold;letter-spacing:2px;">ADMIN PORTAL</div>
+<div style="margin-top:5px;color:#ffffff;font-size:27px;line-height:34px;font-weight:bold;">DeenIslam</div>
+</td></tr>
+<tr><td style="padding:28px 22px 24px;">
+<h1 style="margin:0 0 10px;color:#12392b;font-size:23px;line-height:30px;">Verify your sign-in</h1>
+<p style="margin:0 0 20px;color:#41574c;font-size:15px;line-height:23px;">Enter this code in the DeenIslam Admin Portal to finish signing in.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#edf8f2;border:1px solid #b9e5d0;border-radius:12px;">
+<tr><td align="center" style="padding:16px 8px 5px;color:#16533c;font-size:12px;line-height:18px;font-weight:bold;letter-spacing:1px;">SIGN-IN CODE</td></tr>
+<tr><td align="center" dir="ltr" style="padding:0 8px 7px;color:#064735;font-family:Consolas,Courier New,monospace;font-size:32px;line-height:44px;font-weight:bold;letter-spacing:5px;">${code}</td></tr>
+<tr><td align="center" style="padding:0 8px 15px;color:#28664e;font-size:13px;line-height:20px;">Expires in <strong>5 minutes</strong></td></tr>
+</table>
+<p style="margin:20px 0 8px;color:#193d2e;font-size:14px;line-height:21px;"><strong>Keep this code private.</strong></p>
+<p style="margin:0;color:#41574c;font-size:14px;line-height:21px;">If you did not request this sign-in, change your admin password.</p>
+</td></tr>
+<tr><td align="center" style="padding:15px 16px;border-top:1px solid #e4eee7;color:#52685d;font-size:12px;line-height:18px;">DeenIslam Admin &middot; Automated sign-in verification</td></tr>
+</table>
+</td></tr>
+</table>
+</body></html>`,
+  };
+}
+
 function registerAdminLogin(router, getAdmins, auth, roles, defaults, sendMail) {
   const hash = code => crypto.createHmac('sha256', auth.jwtSecret).update(code).digest('hex');
   router.post('/api/admin/login', async (req, res) => {
@@ -18,7 +56,7 @@ function registerAdminLogin(router, getAdmins, auth, roles, defaults, sendMail) 
       const reserved = await getAdmins().updateOne({_id:account._id, $or:[{loginCodeSentAt:{$exists:false}},{loginCodeSentAt:{$lte:new Date(+now-60000)}}]}, {$set:{loginChallengeId:challengeId,loginCodeHash:hash(code),loginCodeExpiresAt:new Date(+now+300000),loginCodeSentAt:now,loginCodeAttempts:0}});
       if (!reserved.modifiedCount) return res.status(429).json({message:'Please wait 60 seconds before requesting another login code.'});
       try {
-        const mail = {from:auth.mailFrom || auth.smtpUser,to:email,subject:'DeenIslam Admin login verification',text:`Your DeenIslam Admin login code is ${code}. It expires in 5 minutes. Do not share this code. If you did not request this login, change your password.`};
+        const mail = {from:auth.mailFrom || auth.smtpUser, to:email, ...adminLoginEmail(code)};
         if (sendMail) await sendMail(mail);
         else await nodemailer.createTransport({host:auth.smtpHost,port:Number(auth.smtpPort||587),secure:String(auth.smtpSecure)==='true',auth:{user:auth.smtpUser,pass:auth.smtpPass},connectionTimeout:10000,socketTimeout:15000}).sendMail(mail);
       } catch {

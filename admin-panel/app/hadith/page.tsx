@@ -1,4 +1,7 @@
 "use client";
+import PublicationTargets from "../components/PublicationTargets";
+import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
+import { adminConfirm } from "../components/adminDialog";
 import AdminLanguagePicker, {
   ADMIN_LANGUAGES,
 } from "../components/AdminLanguagePicker";
@@ -73,6 +76,9 @@ export default function HadithAdmin() {
     [query, setQuery] = useState(""),
     [message, setMessage] = useState(""),
     [saving, setSaving] = useState(false);
+  const collectionDraft = useSectionDraft(bookForm, setBookForm, "hadith-collection");
+ const sectionDraft = useSectionDraft(form, setForm, "hadith");
+
   const headers = () => ({
     "Content-Type": "application/json",
     Authorization: "Bearer " + token,
@@ -121,6 +127,7 @@ export default function HadithAdmin() {
     setCoverUploading(true);
     try {
       const payload = await uploadImageToS3(API, token, file);
+      collectionDraft.markChanged();
       setBookForm((x: any) => ({
         ...x,
         coverImageUrl: payload.publicUrl,
@@ -148,6 +155,7 @@ export default function HadithAdmin() {
         body: JSON.stringify(bookForm),
       }),
       payload = await response.json();
+      if (response.ok) collectionDraft.clearSaved(bookForm);
       if (payload.data?.status === "pending") { if (payload.data.draft) setBookForm((current: any) => ({ ...current, ...payload.data.draft }));  commitRichTextUploads(); setMessage(payload.message || "Change submitted to Super Admin for approval."); return; }
 
     setMessage(payload.message || "Done");
@@ -263,7 +271,7 @@ export default function HadithAdmin() {
     [languageRows, query],
   );
   const set = (key: string, value: any) =>
-    setForm((x: any) => ({ ...x, [key]: value }));
+    (sectionDraft.markChanged(), setForm((x: any) => ({ ...x, [key]: value })));
   return (
     <main>
       <header>
@@ -287,7 +295,9 @@ export default function HadithAdmin() {
         </Link>
       </div>
       <section className="bookManager" hidden>
-        <form onSubmit={saveBook}>
+        <form onSubmit={saveBook} onChangeCapture={(event) => {
+          if (!(event.target instanceof HTMLInputElement && event.target.type === "file")) collectionDraft.markChanged();
+        }}>
           <div className="formHead">
             <div>
               <small>
@@ -431,19 +441,7 @@ export default function HadithAdmin() {
                 }
               />
             </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={bookForm.published}
-                onChange={(e) =>
-                  setBookForm((x: any) => ({
-                    ...x,
-                    published: e.target.checked,
-                  }))
-                }
-              />{" "}
-              Publish in app and web
-            </label>
+            <PublicationTargets value={bookForm.publicationTargets} published={bookForm.published !== false} onChange={publicationTargets => { collectionDraft.markChanged(); setBookForm({ ...bookForm, publicationTargets, published: publicationTargets.length > 0 }); }} />
           </div>
           <button
             type="button"
@@ -453,7 +451,7 @@ export default function HadithAdmin() {
             New card
           </button>
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={bookSaving || coverUploading}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={collectionDraft}/><button type="submit" disabled={bookSaving || coverUploading}>
               {bookSaving ? "Saving..." : "Save Book Card"}
             </button></div>
 </form>
@@ -502,7 +500,7 @@ export default function HadithAdmin() {
               className="delete"
               type="button"
               onClick={async () => {
-                if (!confirm("Delete this empty collection card?")) return;
+                if (!await adminConfirm("Delete this empty collection card?")) return;
                 const response = await fetch(
                     API + "/api/admin/hadith/collections/" + bookForm.id,
                     { method: "DELETE", headers: headers() },
@@ -711,14 +709,7 @@ export default function HadithAdmin() {
                 onChange={(e) => set("source", e.target.value)}
               />
             </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(e) => set("published", e.target.checked)}
-              />{" "}
-              Publish in mobile app
-            </label>
+            <PublicationTargets value={form.publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm({ ...form, publicationTargets, published: publicationTargets.length > 0 }); }} />
           </div>
           <button
             type="button"
@@ -731,7 +722,7 @@ export default function HadithAdmin() {
             Clear form
           </button>
         
-<div className="adminBottomSaveActions"><button type="submit" disabled={saving}>
+<div className="adminBottomSaveActions"><SectionDraftControls draft={sectionDraft}/><button type="submit" disabled={saving}>
               {saving ? "Saving..." : "Save Hadith"}
             </button></div>
 </form>
@@ -789,7 +780,7 @@ export default function HadithAdmin() {
                     <button
                       className="delete"
                       onClick={async () => {
-                        if (!confirm("Delete this Hadith?")) return;
+                        if (!await adminConfirm("Delete this Hadith?")) return;
                         await fetch(API + "/api/admin/hadith/" + x.id, {
                           method: "DELETE",
                           headers: headers(),
