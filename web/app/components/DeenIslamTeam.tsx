@@ -4,13 +4,6 @@ import { useEffect, useState } from "react";
 import { DeenIcon } from "./DeenIcon";
 import styles from "./DeenIslamTeam.module.css";
 
-const roles = [
-  { title: "Islamic Content Research", icon: "Knowledge", art: "research", detail: "Helps verify and organize beneficial Islamic content." },
-  { title: "UI/UX Design", icon: "Features", art: "design", detail: "Makes the website and app easier to use." },
-  { title: "Community Support", icon: "Help Center", art: "support", detail: "Supports users and coordinates with volunteers." },
-  { title: "Quran & Hadith Review", icon: "Quran", art: "review", detail: "Reviews how Quran and Hadith content is organized and presented." },
-] as const;
-
 type TeamMember = { name: string; title: string; avatarPath: string; featured: boolean };
 const teamApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 
@@ -86,15 +79,6 @@ export default function DeenIslamTeam() {
             <div>
               <h3>{member.name}</h3>
               {member.title && <p>{member.title}</p>}
-            </div>
-          </article>
-        ))}
-        {profiles && members.length === 0 && roles.map(({ title, icon, art, detail }) => (
-          <article className={styles.card} key={title}>
-            <div className={`${styles.art} ${styles[art]}`} aria-hidden="true" />
-            <div>
-              <h3><span className={styles.icon}><DeenIcon name={icon} size={22} /></span>{title}</h3>
-              <p>{detail}</p>
             </div>
           </article>
         ))}

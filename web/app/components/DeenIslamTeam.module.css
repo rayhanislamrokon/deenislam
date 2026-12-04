@@ -97,10 +97,6 @@
   font: 700 clamp(18px, 4vw, 35px) / 1 var(--team-display);
 }
 .teamStatus { margin: 18px 0 0; color: #495c54; }
-.research { background-position: 50% 0; }
-.design { background-position: 100% 0; }
-.support { background-position: 0 100%; }
-.review { background-position: 50% 100%; }
 .volunteerArt { background-position: 100% 100%; }
 
 .founderCopy { padding-bottom: 18px; }
