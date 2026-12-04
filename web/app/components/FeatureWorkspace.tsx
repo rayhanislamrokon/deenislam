@@ -14,6 +14,7 @@ import { IslamicAIWorkspace } from "./IslamicAIWorkspace";
 import { KnowledgeWorkspace } from "./KnowledgeWorkspace";
 import { FeaturesWorkspace } from "./FeaturesWorkspace";
 import { CommunityWorkspace } from "./CommunityWorkspace";
+import DeenIslamTeam from "./DeenIslamTeam";
 import { ScholarsWorkspace } from "./ScholarsWorkspace";
 import { HelpCenterWorkspace } from "./HelpCenterWorkspace";
 import { DeenIcon } from "./DeenIcon";
@@ -280,7 +281,7 @@ type AmolBook = {
   content?: string;
   coverImageUrl?: string;
   sourceUrl?: string;
-  pages?: Array<{ number: number; title?: string; reference?: string; text?: string; markdown?: string }>;
+  pages?: Array<{ number: number; title?: string; description?: string; reference?: string; text?: string; markdown?: string }>;
 };
 type LibraryBook = {
   id: string;
@@ -298,6 +299,7 @@ type LibraryBook = {
     number: number;
     title?: string;
     reference?: string;
+    description?: string;
     text?: string;
     markdown?: string;
     imageUrl?: string;
@@ -320,6 +322,7 @@ type LifestyleItem = {
   pages?: Array<{
     number: number;
     title?: string;
+    description?: string;
     reference?: string;
     pages?: Array<{ number: number; text?: string; markdown?: string }>;
   }>;
@@ -635,6 +638,8 @@ function Feature({
     return <FeaturesWorkspace language={language} onBack={onBack} query={query} />;
   if (feature === "Community" || feature === "community")
     return <CommunityWorkspace language={language} onBack={onBack} query={query} />;
+  if (feature === "Deen Islam Team")
+    return <DeenIslamTeam />;
   if (feature === "Scholars" || feature === "scholars")
     return <ScholarsWorkspace language={language} onBack={onBack} query={query} />;
   if (feature === "Islamic Lifestyle")
@@ -1714,12 +1719,13 @@ function IslamicBooks({
     const parts = selected.pages?.length
       ? selected.pages.map((part) => ({
           title: part.title || selected.title,
+          description: part.description || "",
           reference: part.reference || "",
           pages: part.pages?.length
             ? part.pages.map(page => ({ content: page.text || page.markdown || "", imageUrl: page.imageUrl || "", imageWidth: page.imageWidth || 0, imageHeight: page.imageHeight || 0 }))
             : [{ content: part.text || part.markdown || "", imageUrl: part.imageUrl || "", imageWidth: part.imageWidth || 0, imageHeight: part.imageHeight || 0 }],
         }))
-      : [{ title: selected.title, reference: selected.sourceUrl || "", pages: [{ content: selected.content || "", imageUrl: "", imageWidth: 0, imageHeight: 0 }] }];
+      : [{ title: selected.title, description: "", reference: selected.sourceUrl || "", pages: [{ content: selected.content || "", imageUrl: "", imageWidth: 0, imageHeight: 0 }] }];
     const activePart = selectedPart ?? (parts.length === 1 ? 0 : null);
     if (activePart !== null) {
       const part = parts[activePart], activePage = part.pages[selectedPage], content = activePage?.content || "";
@@ -1754,7 +1760,7 @@ function IslamicBooks({
         {selected.coverImageUrl ? <img src={selected.coverImageUrl} alt={selected.title} /> : <div className='book-detail-fallback'>◆</div>}
         <div className='book-overview-copy'><span className='book-overview-label'>ISLAMIC BOOK LIBRARY</span><h2>{selected.title}</h2><b>{selected.author || 'DeenIslam Editorial'}</b><p>{descriptionText(selected.description) || "Read this Islamic book part by part."}</p><small>{parts.length} {parts.length===1?"PART":"PARTS"} · {parts.reduce((total, part) => total + part.pages.length, 0)} PAGES</small></div>
       </header>
-      <div className='amol-parts'>{parts.map((part,index)=><button key={index} onClick={()=>navigateBook(index,0)}><span>PART {index+1} · {part.pages.length} {part.pages.length===1?"PAGE":"PAGES"}</span><h3>{part.title}</h3><p>{part.pages.map(page=>page.content).join(" ").replace(/<[^>]+>/g," ").replace(/[\*_>`-]/g,"").replace(/\s+/g," ").trim().slice(0,260) || selected.description}</p><footer>Open book part <b>›</b></footer></button>)}</div>
+      <div className='amol-parts'>{parts.map((part,index)=><button key={index} onClick={()=>navigateBook(index,0)}><span>PART {index+1} · {part.pages.length} {part.pages.length===1?"PAGE":"PAGES"}</span><h3>{part.title}</h3><p>{part.description || part.pages.map(page=>page.content).join(" ").replace(/<[^>]+>/g," ").replace(/[\*_>`-]/g,"").replace(/\s+/g," ").trim().slice(0,260) || selected.description}</p><footer>Open book part <b>›</b></footer></button>)}</div>
     </div>;
   }
   return (
@@ -2045,12 +2051,13 @@ function SahabaLibrary({
     const parts = selected.pages?.length
       ? selected.pages.map((page) => ({
           title: page.title || "",
+          description: page.description || "",
           reference: page.reference || "",
           pages: page.pages?.length
             ? page.pages.map(item => item.markdown || item.text || "")
             : [page.markdown || page.text || ""],
         }))
-      : [{ title: selected.title, reference: selected.sourceUrl || "", pages: [selected.content || ""] }];
+      : [{ title: selected.title, description: "", reference: selected.sourceUrl || "", pages: [selected.content || ""] }];
     if (selectedPart !== null) {
       const active = parts[selectedPart], activeContent = active.pages[selectedPage] || "";
       const richContent = normalizeRichHtml(activeContent);
@@ -2112,7 +2119,7 @@ function SahabaLibrary({
             <button key={index} onClick={() => { setSelectedPart(index); setSelectedPage(0); }}>
               <span>PART {index + 1} · {part.pages.length} {part.pages.length === 1 ? "PAGE" : "PAGES"}</span>
               <h3>{part.title || selected.title}</h3>
-              <p>{part.pages.join(" ").replace(/<[^>]+>/g, " ").replace(/^#{1,6}\s+/gm, "").replace(/[\*_>`-]/g, "").replace(/\s+/g, " ").trim().slice(0, 260) || selected.description}</p>
+              <p>{part.description || part.pages.join(" ").replace(/<[^>]+>/g, " ").replace(/^#{1,6}\s+/gm, "").replace(/[\*_>`-]/g, "").replace(/\s+/g, " ").trim().slice(0, 260) || selected.description}</p>
               <footer>Read full biography <b>›</b></footer>
             </button>
           ))}
@@ -2245,8 +2252,8 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
   const [items, setItems] = useState<LifestyleItem[]>([]),
     [category, setCategory] = useState<LifestyleItem | null>(null),
     [chapter, setChapter] = useState<LifestyleItem | null>(null),
-    [partIndex, setPartIndex] = useState(0),
-    [pageIndex, setPageIndex] = useState(0),
+    [partIndex, setPartIndex] = useState<number | null>(null),
+    [pageIndex, setPageIndex] = useState<number | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   useEffect(() => {
@@ -2288,12 +2295,28 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
       ),
     [items, category],
   );
-  const push = (path: string) => window.history.pushState({}, "", path);
+  const push = (path: string) => {
+    window.history.pushState({}, "", path);
+    window.scrollTo({ top: 0 });
+  };
   const lifestyleParts = chapter?.pages || [];
-  const activePart = lifestyleParts[partIndex];
+  const activePart = partIndex === null ? undefined : lifestyleParts[partIndex];
   const activePages = activePart?.pages || [];
-  const activePage = activePages[pageIndex];
+  const activePage = pageIndex === null ? undefined : activePages[pageIndex];
   const activePageHtml = activePage?.markdown || activePage?.text || "";
+  const chapterPath = `/islamic-lifestyle/${category?.slug || ""}/${chapter?.slug || ""}`;
+  function openPart(index: number | null) {
+    setPartIndex(index);
+    const firstPage = index !== null && lifestyleParts[index]?.pages?.length;
+    setPageIndex(firstPage ? 0 : null);
+    const partPath = index === null ? chapterPath : `${chapterPath}/${index + 1}`;
+    push(firstPage ? `${partPath}/1` : partPath);
+  }
+  function openPage(index: number) {
+    if (partIndex === null) return;
+    setPageIndex(index);
+    push(`${chapterPath}/${partIndex + 1}/${index + 1}`);
+  }
   useEffect(() => {
     if (!items.length) return;
     const sync = () => {
@@ -2304,70 +2327,133 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
           (item) => item.kind === "category" && item.slug === parts[1],
         ) || null;
       setCategory(nextCategory);
-      setChapter(
-        parts[2]
-          ? items.find(
-              (item) => item.kind === "chapter" && item.slug === parts[2],
-            ) || null
-          : null,
+      const nextChapter = nextCategory && items.find(
+        (item) => item.kind === "chapter" && item.slug === parts[2] &&
+          item.parentCategorySlug === nextCategory.slug,
       );
-      setPartIndex(0);
-      setPageIndex(0);
+      setChapter(nextChapter || null);
+      const nextPartIndex = /^\d+$/.test(parts[3] || "") ? Number(parts[3]) - 1 : -1;
+      const nextPart = nextChapter ? nextChapter.pages?.[nextPartIndex] : undefined;
+      const nextPageIndex = /^\d+$/.test(parts[4] || "") ? Number(parts[4]) - 1 : -1;
+      setPartIndex(nextPart ? nextPartIndex : null);
+      const pages = nextPart?.pages || [];
+      setPageIndex(pages[nextPageIndex] ? nextPageIndex : pages.length ? 0 : null);
     };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, [items]);
+  const chapterNotes = chapter && (
+    <>
+    <LifestyleSection
+      title='Practical action plan'
+      rows={chapter.actions}
+      checked
+    />
+    <LifestyleSection
+      title='Common mistakes to avoid'
+      rows={chapter.mistakes}
+    />
+    <LifestyleSection
+      title='Daily self-check'
+      rows={chapter.checklist}
+      checked
+    />
+    {chapter.practice && (
+      <aside>
+        <b>PUT IT INTO PRACTICE</b>
+        <p>{chapter.practice}</p>
+      </aside>
+    )}
+    {chapter.reflection && (
+      <aside className='reflection'>
+        <b>REFLECT</b>
+        <p>{chapter.reflection}</p>
+      </aside>
+    )}
+    {chapter.summary && (
+      <section>
+        <h3>Chapter summary</h3>
+        <p>{chapter.summary}</p>
+      </section>
+    )}
+    {chapter.sources?.length ? (
+      <section>
+        <h3>Sources & study notes</h3>
+        {chapter.sources.map((source) => (
+          <a
+            key={source.label}
+            href={source.url || "#"}
+            target='_blank'
+            rel='noreferrer'
+          >
+            <b>{source.label}</b>
+            <span>{source.note}</span>
+          </a>
+        ))}
+      </section>
+    ) : null}
+    </>
+  );
   if (chapter)
     return (
-      <div className='lifestyle-reader'>
+      <div className={`lifestyle-reader${lifestyleParts.length ? " lifestyle-reader--structured" : ""}${activePage ? " lifestyle-reader--reading" : ""}`}>
         <button
           className='section-back'
           onClick={() => {
+            if (activePart) return openPart(null);
             setChapter(null);
             push(`/islamic-lifestyle/${category?.slug || ""}`);
           }}
         >
-          ← {category?.title || "Islamic Lifestyle"}
+          ← {activePart ? "All parts" : category?.title || "Islamic Lifestyle"}
         </button>
         <article>
-          <small>
-            ISLAMIC LIFESTYLE · CHAPTER{" "}
-            {String(chapter.order || 1).padStart(2, "0")}
-          </small>
-          <h2>{chapter.title}</h2>
-          {chapter.subtitle && (
-            <p className='lifestyle-lead'>{chapter.subtitle}</p>
+          {!activePage && (
+            <header className='lifestyle-chapter-hero'>
+              <p className='lifestyle-chapter-context'>{activePart ? chapter.title : category?.title || "Islamic Lifestyle"}</p>
+              <h2>{activePart ? activePart.title || `Part ${(partIndex ?? 0) + 1}` : chapter.title}</h2>
+              {!activePart && chapter.subtitle && <p className='lifestyle-lead'>{chapter.subtitle}</p>}
+              {activePart?.reference && <p className='lifestyle-lead'>{activePart.reference}</p>}
+            </header>
           )}
-          {lifestyleParts.length ? (
-            <section className='lifestyle-part-reader'>
-              <nav className='lifestyle-part-tabs'>
+          {lifestyleParts.length > 0 && !activePart && (
+            <section className='lifestyle-directory' aria-label="Parts">
+              <h3>Choose a part</h3>
+              <div className='lifestyle-chapters'>
                 {lifestyleParts.map((part, index) => (
-                  <button
-                    key={`${part.number}-${part.title}`}
-                    className={index === partIndex ? "active" : ""}
-                    onClick={() => { setPartIndex(index); setPageIndex(0); }}
-                  >
-                    <small>PART {String(index + 1).padStart(2, "0")}</small>
-                    <b>{part.title || `Part ${index + 1}`}</b>
+                  <button key={index} type="button" onClick={() => openPart(index)}>
+                    <i aria-hidden="true">{String(index + 1).padStart(2, "0")}</i>
+                    <span>
+                      <strong>{part.title || `Part ${index + 1}`}</strong>
+                      <small>{part.description || part.reference || `${part.pages?.length || 0} ${part.pages?.length === 1 ? "page" : "pages"}`}</small>
+                    </span>
+                    <b aria-hidden="true">›</b>
                   </button>
                 ))}
-              </nav>
+              </div>
+            </section>
+          )}
+          {activePart && !activePage && <p>No pages published in this part yet.</p>}
+          {activePage && pageIndex !== null && partIndex !== null && (
+            <section className='lifestyle-part-reader' aria-labelledby="lifestyle-reading-title">
               <header>
-                <div>
-                  <small>PART {partIndex + 1} · PAGE {pageIndex + 1}</small>
-                  <h3>{activePart?.title || chapter.title}</h3>
-                  {activePart?.reference && <p>{activePart.reference}</p>}
+                <div className='lifestyle-reading-meta'>
+                  <span>{chapter.title}</span>
+                  <span>Page {pageIndex + 1} of {activePages.length}</span>
                 </div>
-                <b>{pageIndex + 1} / {Math.max(activePages.length, 1)}</b>
+                <h2 id="lifestyle-reading-title">{activePart?.title || `Part ${partIndex + 1}`}</h2>
+                {activePart?.reference && <p>{activePart.reference}</p>}
               </header>
               <div className='deen-rich-content' dangerouslySetInnerHTML={{ __html: activePageHtml }} />
-              <footer>
-                <button disabled={pageIndex <= 0} onClick={() => setPageIndex((value) => Math.max(0, value - 1))}>← Previous page</button>
-                <button disabled={pageIndex >= activePages.length - 1} onClick={() => setPageIndex((value) => Math.min(activePages.length - 1, value + 1))}>Next page →</button>
-              </footer>
+              {activePages.length > 1 && (
+                <footer>
+                  <button type="button" disabled={pageIndex <= 0} onClick={() => openPage(pageIndex - 1)}>← Previous page</button>
+                  <button type="button" disabled={pageIndex >= activePages.length - 1} onClick={() => openPage(pageIndex + 1)}>Next page →</button>
+                </footer>
+              )}
             </section>
-          ) : null}
+          )}
           {!lifestyleParts.length && chapter.quran?.arabic && (
             <blockquote>
               <b dir='rtl'>{chapter.quran.arabic}</b>
@@ -2384,54 +2470,7 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
             rows={chapter.lessons}
             numbered
           />}
-          <LifestyleSection
-            title='Practical action plan'
-            rows={chapter.actions}
-            checked
-          />
-          <LifestyleSection
-            title='Common mistakes to avoid'
-            rows={chapter.mistakes}
-          />
-          <LifestyleSection
-            title='Daily self-check'
-            rows={chapter.checklist}
-            checked
-          />
-          {chapter.practice && (
-            <aside>
-              <b>PUT IT INTO PRACTICE</b>
-              <p>{chapter.practice}</p>
-            </aside>
-          )}
-          {chapter.reflection && (
-            <aside className='reflection'>
-              <b>REFLECT</b>
-              <p>{chapter.reflection}</p>
-            </aside>
-          )}
-          {chapter.summary && (
-            <section>
-              <h3>Chapter summary</h3>
-              <p>{chapter.summary}</p>
-            </section>
-          )}
-          {chapter.sources?.length ? (
-            <section>
-              <h3>Sources & study notes</h3>
-              {chapter.sources.map((source) => (
-                <a
-                  key={source.label}
-                  href={source.url || "#"}
-                  target='_blank'
-                  rel='noreferrer'
-                >
-                  <b>{source.label}</b>
-                  <span>{source.note}</span>
-                </a>
-              ))}
-            </section>
-          ) : null}
+          {!lifestyleParts.length && chapterNotes}
         </article>
       </div>
     );
@@ -2458,6 +2497,8 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
               key={item.id}
               onClick={() => {
                 setChapter(item);
+                setPartIndex(null);
+                setPageIndex(null);
                 push(`/islamic-lifestyle/${category.slug}/${item.slug}`);
               }}
             >
@@ -3458,10 +3499,11 @@ function AmolLibrary({
     const parts = selected.pages?.length
       ? selected.pages.map((page) => ({
           title: page.title || "",
+          description: page.description || "",
           reference: page.reference || "",
           content: page.markdown || page.text || "",
         }))
-      : [{ title: "", reference: "", content: selected.content || "" }];
+      : [{ title: "", description: "", reference: "", content: selected.content || "" }];
     if (selectedPart === null) {
       return (
         <div className='amol-reader amol-overview'>
@@ -3497,7 +3539,7 @@ function AmolLibrary({
                 <button key={index} onClick={() => setSelectedPart(index)}>
                   <span>PART {index + 1}</span>
                   <h3>{partTitle}</h3>
-                  <p>{preview || selected.description || "Open this part to read the complete guidance."}</p>
+                  <p>{part.description || preview || selected.description || "Open this part to read the complete guidance."}</p>
                   <aside>
                     <small>AUTHENTIC AMOL GUIDE</small>
                     <b>{part.reference || selected.sourceUrl || selected.author || "DeenIslam Editorial"}</b>
@@ -7302,6 +7344,7 @@ type WebProphet = {
   summary?: string;
   parts?: Array<{
     title: string;
+    description?: string;
     story: string;
     reference?: string;
     pages?: Array<{ number?: number; text?: string; markdown?: string }>;
@@ -7505,11 +7548,11 @@ function Prophets({
               <span>PART {index + 1}</span>
               <h3>{item.title}</h3>
               <p>
-                {item.story
+                {"description" in item && item.description ? item.description : item.story
                   .replace(/^#+\s*/gm, "")
                   .replace(/\*\*/g, "")
                   .slice(0, 360)}
-                {item.story.length > 360 ? "…" : ""}
+                {!("description" in item && item.description) && item.story.length > 360 ? "…" : ""}
               </p>
               {item.reference && (
                 <aside>

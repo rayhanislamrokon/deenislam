@@ -8,10 +8,10 @@ function positiveInt(name, fallback, max) {
   return value;
 }
 
+const BATCH_COOLDOWN_MS = 120_000;
 const config = Object.freeze({
   adsRequired: positiveInt("ADMOB_ADS_REQUIRED", 30, 10000),
   coinsPerBatch: positiveInt("ADMOB_COINS_PER_BATCH", 5, 10000),
-  dailyCompletedAdsLimit: positiveInt("ADMOB_DAILY_LIMIT", 10, 1000),
   progressExpires: false,
   timeZone: process.env.ADMOB_REWARD_TIME_ZONE || "Asia/Dhaka",
 });
@@ -60,6 +60,7 @@ function registerCoinRewards(router, { client, users, accounts, events, authenti
       ...config, enabled: configured(), verificationUserId: account.verificationUserId,
       coinBalance: account.coinBalance ?? 0, completed: account.coinAdProgress ?? 0,
       totalVerified: account.coinAdsVerified ?? 0, completedToday,
+      cooldownUntil: account.coinAdCooldownUntil ?? null,
     } });
   }));
 
@@ -97,19 +98,22 @@ function registerCoinRewards(router, { client, users, accounts, events, authenti
         const account = await accounts().findOne({ verificationUserId }, { session });
         if (!account || !(await active(account.ownerKey, session))) return 400;
         const ownerKey = account.ownerKey;
-        const completedToday = await events().countDocuments({ ownerKey, source, rewardDay, status: "verified" }, { session });
-        const capped = completedToday >= config.dailyCompletedAdsLimit;
-        const reward = capped ? { credited: 0 } : applyReward(account);
-        if (!capped) {
+        const cooldown = timestamp < Number(account.coinAdCooldownUntil ?? 0);
+        const status = cooldown ? "cooldown" : "verified";
+        const reward = status === "verified" ? applyReward(account) : { credited: 0 };
+        if (status === "verified") {
           await accounts().updateOne({ _id: account._id }, {
-            $set: { coinAdProgress: reward.progress },
+            $set: {
+              coinAdProgress: reward.progress,
+              ...(reward.credited > 0 ? { coinAdCooldownUntil: new Date(Date.now() + BATCH_COOLDOWN_MS) } : {}),
+            },
             $inc: { coinAdsVerified: 1, coinBalance: reward.credited },
           }, { session });
         }
         await events().insertOne({
           ownerKey, transactionId, source, provider: "google_admob", adType: "rewarded",
           adUnitId: unit, rewardDay, createdAt, verifiedAt: new Date(),
-          rewardAmount, rewardType, coins: reward.credited, status: capped ? "daily_limit" : "verified",
+          rewardAmount, rewardType, coins: reward.credited, status,
         }, { session });
         return 200;
       }));

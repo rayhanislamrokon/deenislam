@@ -2,7 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
+const { cleanupReplacedImages, deleteStoredImages } = require("./s3-books");
 
 const text = (value, max = 180) => String(value || "").trim().slice(0, max);
 const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ""));
@@ -92,8 +92,8 @@ function createHomeEventsRouter(getCollection, jwtSecret) {
       if (!existing) return res.status(404).json({ message: "Event card not found." });
       const update = clean(req.body, existing);
       const item = await getCollection().findOneAndUpdate({ _id }, { $set: update }, { returnDocument: "after" });
-      await deleteReplacedImages(existing, item);
-      res.json({ data: output(item), message: "Event card updated successfully." });
+      const cleanup = await cleanupReplacedImages(existing, item);
+      res.json({ data: output(item), message: "Event card updated successfully." + cleanup });
     } catch (error) {
       res.status(400).json({ message: error.message || "Unable to update event card." });
     }

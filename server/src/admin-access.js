@@ -1,5 +1,78 @@
 const jwt = require('jsonwebtoken');
 const {ObjectId} = require('mongodb');
+const {createBookCoverUpload, adminProfileImageUrl, deleteBookCover, promoteDraftMedia} = require('./s3-books');
+
+function adminProfile(account, fallbackEmail) {
+  return {
+    name: account.name || '',
+    email: account.email || fallbackEmail || '',
+    role: account.role,
+    title: account.profileTitle || '',
+    avatarUrl: account.profileImageUrl || '',
+    joinedAt: account.createdAt || null,
+  };
+}
+
+async function updateOwnProfile(admins, account, body, fallbackEmail, res) {
+  const {name, title, imageKey, imageReceipt} = body || {};
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 ||
+      typeof title !== 'string' || title.trim().length > 100) {
+    return res.status(400).json({message:'Enter a full name and keep the name and role title within 100 characters.'});
+  }
+  const update = {name:name.trim(), profileTitle:title.trim(), updatedAt:new Date()};
+  if (imageKey !== undefined) {
+    const avatarUrl = imageKey === '' ? '' : adminProfileImageUrl(String(account._id), imageKey, imageReceipt);
+    if (imageKey !== '' && !avatarUrl) return res.status(400).json({message:'Upload a valid profile image before saving.'});
+    update.profileImageKey = imageKey;
+    update.profileImageUrl = avatarUrl;
+  }
+  const media = await promoteDraftMedia(update);
+  let previous;
+  try {
+    previous = await admins.findOneAndUpdate(
+      {_id:account._id, active:true}, {$set:update}, {returnDocument:'before'},
+    );
+  } catch (error) {
+    await media.rollback();
+    throw error;
+  }
+  if (!previous) {
+    await media.rollback();
+    return res.status(401).json({message:'Admin account is inactive or unavailable.'});
+  }
+  await media.commit().catch((error) => console.error('Profile media finalization failed:', error?.name));
+  if (imageKey !== undefined && previous.profileImageKey && previous.profileImageKey !== imageKey) {
+    try {
+      await deleteBookCover(previous.profileImageKey, true);
+    } catch (error) {
+      console.error('Profile image cleanup failed:', error?.name);
+    }
+  }
+  return res.json({data:adminProfile({...previous, ...update}, fallbackEmail)});
+}
+
+function createPublicTeamHandler(getAdmins, founderEmail) {
+  const founder = String(founderEmail || '').trim().toLowerCase();
+  return async (_req, res) => {
+    try {
+      const accounts = await getAdmins().find(
+        {active:true, role:{$in:['super_admin','admin','moderator']}},
+        {projection:{_id:0, name:1, email:1, profileTitle:1, profileImageKey:1}},
+      ).sort({name:1}).toArray();
+      const data = accounts.map((account) => ({
+        name:typeof account.name === 'string' ? account.name.trim() : '',
+        title:typeof account.profileTitle === 'string' ? account.profileTitle.trim() : '',
+        avatarPath:account.profileImageKey
+          ? '/api/media/' + account.profileImageKey.split('/').map(encodeURIComponent).join('/')
+          : '',
+        featured:Boolean(founder && account.email?.toLowerCase() === founder),
+      }));
+      res.set('Cache-Control', 'no-store').json({data});
+    } catch {
+      res.status(503).json({message:'Team profiles are temporarily unavailable.'});
+    }
+  };
+}
 
 const sections = {
   team:'admins.manage', dashboard:'dashboard.view', analytics:'dashboard.view',
@@ -26,12 +99,18 @@ function allowed(user, path, method) {
   if(root === 'library-books' && method === 'GET' && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
   if(root === 'library-books' && ['POST','PUT','PATCH'].includes(method) && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
   if(root === 'session' || root === 'change-password') return true;
+  if(path === '/api/admin/profile') return method === 'PATCH';
+  if(path === '/api/admin/profile/image-upload') return method === 'POST';
   if(root === 'activity-log' && ((path === '/api/admin/activity-log/mine' && method === 'GET') || (path === '/api/admin/activity-log/sample' && method === 'POST'))) return true;
   if(root === 'content-requests') return method === 'GET' && ['/api/admin/content-requests/mine', '/api/admin/content-requests/history'].includes(path);
   if(root === 'media' || root === 'content-engagement') return permissions.some(p => /\.manage$/.test(p) || p === '*' || p === 'dashboard.view');
   if(root === 'users') return has(/\/premium(?:\/|$)/.test(path) ? 'premium.manage' : method === 'GET' ? 'users.view' : 'users.manage');
-  // Shared cover uploads are used by both book editors.
-  if(path === '/api/admin/books/cover-upload') return ['books.manage','pdf_books.manage','sahaba.manage','amol.manage'].some(has);
+  if(path === '/api/admin/books/cover-upload' && method === 'POST') {
+    return ['books.manage','pdf_books.manage','sahaba.manage','amol.manage',
+      'hadith.manage','tafsir.manage','lifestyle.manage','prophets.manage',
+      'islamic_history.manage','duas.manage','blogs.manage','daily_prayer.manage',
+      'notifications.manage'].some(has);
+  }
   return Boolean(sections[root] && has(sections[root]));
 }
 function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
@@ -51,6 +130,23 @@ function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
       const permissions = account.role === 'super_admin' ? ['*'] : Array.isArray(account.permissions) ? account.permissions : [];
       const current = {...claims, adminRole:account.role, permissions};
       if(!allowed(current,req.path,req.method)) return res.status(403).json({message:'This team account does not have access to this section.'});
+      if(req.path === '/api/admin/profile/image-upload' && req.method === 'POST') {
+        const profileOwner = String(account._id);
+        if (!/^[a-f0-9]{24}$/.test(profileOwner)) return res.status(400).json({message:'This account cannot upload a profile image.'});
+        try {
+          const data = await createBookCoverUpload({
+            fileName:String(req.body?.fileName || '').slice(0,180),
+            contentType:req.body?.contentType,
+            profileOwner,
+          });
+          return res.json({data});
+        } catch (error) {
+          return res.status(400).json({message:error.message || 'Unable to prepare profile image upload.'});
+        }
+      }
+      if(req.path === '/api/admin/profile' && req.method === 'PATCH') {
+        return await updateOwnProfile(getAdmins(), account, req.body, current.email, res);
+      }
       if(root === 'library-books' && ['POST','PUT','PATCH'].includes(req.method) && account.role !== 'super_admin' && !permissions.includes('*') && !permissions.includes('books.manage')) {
         const manages = category => (permissions.includes('sahaba.manage') && ['Sahaba','Male Sahaba','Female Sahabiyat'].includes(category)) || (permissions.includes('amol.manage') && category === 'Amol') || (permissions.includes('pdf_books.manage') && category === 'PDF Books');
         if(!manages(req.body?.category)) return res.status(403).json({message:'You can submit content only for your assigned categories.'});
@@ -78,7 +174,10 @@ function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
           return json(body);
         };
       }
-      if(root === 'session' && req.method === 'GET') return res.json({data:{token:refreshed, permissions, adminRole:account.role}});
+      if(root === 'session' && req.method === 'GET') return res.json({data:{
+        token:refreshed, permissions, adminRole:account.role,
+        profile:adminProfile(account, current.email),
+      }});
       next();
     } catch(error) {
       if(error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') return res.status(401).json({message:'Admin session is invalid or expired.'});
@@ -86,4 +185,4 @@ function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
     }
   };
 }
-module.exports = {createAdminAccess, allowed};
+module.exports = {createAdminAccess, createPublicTeamHandler, allowed};

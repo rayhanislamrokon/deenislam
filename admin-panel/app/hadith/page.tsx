@@ -1,4 +1,5 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets from "../components/PublicationTargets";
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
@@ -11,7 +12,7 @@ import { transliterate } from "transliteration";
 import BaseRichTextEditor, {
   commitRichTextUploads,
 } from "../islamic-lifestyle/RichTextEditor";
-import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
+import { deleteManagedImage, uploadManagedImage } from "../lib/imageUpload";
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 ).replace(/\/$/, "");
@@ -126,14 +127,14 @@ export default function HadithAdmin() {
     if (!file) return;
     setCoverUploading(true);
     try {
-      const payload = await uploadImageToS3(API, token, file);
+      const payload = await uploadManagedImage(API, token, file);
       collectionDraft.markChanged();
       setBookForm((x: any) => ({
         ...x,
         coverImageUrl: payload.publicUrl,
         coverImageKey: payload.key,
       }));
-      setMessage("Cover converted to WebP and uploaded successfully.");
+      setMessage("Cover uploaded successfully.");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Cover upload failed.",
@@ -367,21 +368,12 @@ export default function HadithAdmin() {
                 }
               />
             </label>
-            <label>
-              Upload cover image
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => void uploadCover(e.target.files?.[0])}
-              />
-              <small>
-                {coverUploading
-                  ? "Uploading..."
-                  : bookForm.coverImageUrl
-                    ? "Cover ready"
-                    : "JPG, PNG or WebP"}
-              </small>
-            </label>
+            <div>
+              <span>Cover image</span>
+              <ImageUploadField key={bookForm.slug || "new"} imageUrl={bookForm.coverImageUrl} imageKey={bookForm.coverImageKey} uploading={coverUploading}
+                onSelect={(file) => void uploadCover(file)}
+                onImageChange={(url, key) => setBookForm((current: any) => ({ ...current, coverImageUrl: url, coverImageKey: key }))} />
+            </div>
             <label>
               Or cover image URL
               <input

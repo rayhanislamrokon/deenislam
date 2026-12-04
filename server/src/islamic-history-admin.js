@@ -2,7 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
+const { cleanupReplacedImages, deleteStoredImages } = require("./s3-books");
 
 const clean = (value, max = 50000) =>
   String(value ?? "")
@@ -24,6 +24,7 @@ const chapters = (body) =>
     .slice(0, 100)
     .map((chapter, index) => ({
       title: clean(chapter?.title, 250),
+      description: clean(chapter?.description, 500),
       content: clean(chapter?.content, 100000),
       about: clean(chapter?.about, 5000),
       reference: clean(chapter?.reference, 3000),
@@ -181,8 +182,8 @@ function createIslamicHistoryRouter(getCollection, adminKey, jwtSecret) {
         return res
           .status(404)
           .json({ message: "Historical period not found." });
-      await deleteReplacedImages(existing, item);
-      res.json({ data: publicItem(item, "en", true) });
+      const cleanup = await cleanupReplacedImages(existing, item);
+      res.json({ data: publicItem(item, "en", true), message: "Content saved." + cleanup });
     } catch {
       return res
         .status(500)

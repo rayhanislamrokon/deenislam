@@ -6,14 +6,16 @@ The Android package is `com.digitalnexgen.deenislam`. In its Play Console, creat
 
 Map every purchasable plan and duration. The existing screen can select 1 to 12 months, but it only opens checkout for durations with a matching, available Google Play base plan. For monthly and yearly, use `months: 1` and `months: 12`. There is no client-generated price or automatic multiplication for Android checkout. The screen reads the price from the matching single-phase Google Play offer. This integration does not sell introductory, installment or multi-phase offers.
 
+The configured Google Play product is `deen_islam_premium` with auto-renewing base plan `monthly` and a one-day grace period configured in Play Console. This product maps to the app's Essential plan for one month. Standard and Pro use `deen_islam_standard` and `deen_islam_pro` respectively, each with the `monthly` base plan. Other durations require additional Play base plans.
+
 ## Backend environment
 
-Set these variables in the server environment. Keep service account credentials and the encryption secret on the server.
+Set these variables in the deployed API process environment or the deployed backend's `server/.env`. Place the JSON credential from Google Cloud project `deen-islam-billing` in a protected directory outside the repository, such as `/opt/deen-islam-secrets/google-play-service-account.json`. Give the API service account read access and use its absolute path in `GOOGLE_APPLICATION_CREDENTIALS`. Keep the file and encryption secret out of app builds, EAS variables and source control.
 
 ```dotenv
-PLAY_BILLING_PLAN_MAP=[{"planId":"essential","months":1,"productId":"REPLACE_WITH_PRODUCT_ID","basePlanId":"REPLACE_WITH_BASE_PLAN_ID"}]
+PLAY_BILLING_PLAN_MAP=[{"planId":"essential","months":1,"productId":"deen_islam_premium","basePlanId":"monthly"},{"planId":"standard","months":1,"productId":"deen_islam_standard","basePlanId":"monthly"},{"planId":"pro","months":1,"productId":"deen_islam_pro","basePlanId":"monthly"}]
 PLAY_BILLING_SECRET=REPLACE_WITH_A_STABLE_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS
-GOOGLE_APPLICATION_CREDENTIALS=/secure/path/to/play-publisher-service-account.json
+GOOGLE_APPLICATION_CREDENTIALS=/opt/deen-islam-secrets/google-play-service-account.json
 PLAY_RTDN_AUDIENCE=https://api.deenislam.app/api/billing/google-play/rtdn
 PLAY_RTDN_SERVICE_ACCOUNT=REPLACE_WITH_PUBSUB_PUSH_SERVICE_ACCOUNT_EMAIL
 ```
@@ -21,6 +23,26 @@ PLAY_RTDN_SERVICE_ACCOUNT=REPLACE_WITH_PUBSUB_PUSH_SERVICE_ACCOUNT_EMAIL
 Use stable credentials. Workload Identity or another Application Default Credentials mechanism can replace the JSON file. The Play publisher service account needs access to the app in Play Console and permissions to view financial data and orders and to manage orders and subscriptions. Enable the Google Play Android Developer API in its Cloud project. Keep the existing `PLAY_BILLING_SECRET` stable across instances and restarts. Rotation needs migration of encrypted tokens and a plan for previously generated obfuscated account IDs.
 
 MongoDB must support transactions. The API reuses `billing_transactions` and the current Premium account collection. The existing unique provider/transaction index protects purchase ownership and the transaction ID is the SHA-256 digest of the Play token. Stored tokens needed for restoration are encrypted. Verified Google Play subscriptions are projected into their own fields on the same reward account so an unrelated complimentary or paid entitlement is retained. A cancellation keeps entitlement until the Google-verified expiry when Google reports access is still valid.
+
+## VPS deployment with PM2
+
+Run PM2 commands as the OS account that owns the existing PM2 process. Check the process name and working directory with `pm2 describe deenislam-api`. The backend loads `.env` from its working directory. The expected working directory is `/var/www/deenislam/server`.
+
+Transfer the JSON over SSH into a private staging directory (mode `0700`) in your VPS login account's home directory. Never place it under `/var/www`. On the VPS, identify the actual Node process user and primary group, then install the credential. Use the existing deployment service account and group.
+
+```sh
+api_pid="$(pm2 pid deenislam-api)"
+api_user="$(ps -o user:32= -p "$api_pid" | xargs)"
+test -n "$api_user" || exit 1
+api_group="$(id -gn "$api_user")"
+sudo install -d -o root -g "$api_group" -m 0750 /opt/deen-islam-secrets
+sudo install -o "$api_user" -g "$api_group" -m 0600 \
+  "$HOME/.deen-key-transfer/google-play-service-account.json" \
+  /opt/deen-islam-secrets/google-play-service-account.json
+sudo -u "$api_user" test -r /opt/deen-islam-secrets/google-play-service-account.json
+```
+
+Edit the deployed backend's `.env` with the values above and keep its permissions restricted to the API user (mode `0600`). The package name is fixed in the backend. The server reads the product and base plan from `PLAY_BILLING_PLAN_MAP`. After verifying the final file is readable, remove the staging copy and restart the existing PM2 process with `pm2 restart deenislam-api --update-env`. Complete credential and purchase verification with a licensed Internal Testing account.
 
 ## RTDN
 

@@ -2,7 +2,7 @@ const express = require("express");
 const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { deleteStoredImages } = require("./s3-books");
+const { deleteStoredImages, cleanupReplacedImages } = require("./s3-books");
 const { transliterateArabic } = require("./hadith-admin");
 const clean = (v, n = 30000) =>
   String(v ?? "")
@@ -138,11 +138,13 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
             },
           },
         );
+      const saved = await getCollection().findOne({ _id: id });
+      const cleanup = await cleanupReplacedImages(current, saved);
       res.json({
         message:
           language === "en"
-            ? "Dua updated."
-            : `${language.toUpperCase()} translation saved.`,
+            ? "Dua updated." + cleanup
+            : `${language.toUpperCase()} translation saved.` + cleanup,
       });
     } catch (e) {
       res.status(500).json({ message: "Unable to update Dua." });

@@ -39,6 +39,8 @@ async function run() {
       const stored = await storePdfPageImage({
         input: Buffer.from(await rendered.blob.arrayBuffer()),
         fileName: path.basename(pdfPath),
+        bookTitle: book.title || slug,
+        publish: true,
         pageNumber: index + 1,
       });
       const dims = doc.pageMetrics?.[index]?.dims || {};
@@ -77,7 +79,7 @@ async function run() {
           pages,
           extraction: {
             ...(book.extraction || {}),
-            storage: "mongodb-text-and-s3-page-images",
+            storage: "mongodb-text-and-b2-page-images",
             pageDisplay: "image",
             pageCount: renderedPages.length,
           },

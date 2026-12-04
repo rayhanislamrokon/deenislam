@@ -1,5 +1,5 @@
 export type MasalaPageData = { number: number; markdown?: string; text?: string };
-export type MasalaPart = { id: string; title: string; content?: string; reference?: string; pages?: MasalaPageData[] };
+export type MasalaPart = { id: string; title: string; description?: string; content?: string; reference?: string; pages?: MasalaPageData[] };
 export type MasalaCategory = { id: string; title: string; description?: string; language: string; categoryKey?: string; icon?: string; customIcon?: string; order?: number; published: boolean; hidden?: boolean; topics?: { id: string; title: string; parts: MasalaPart[] }[] };
 export const MASALA_DEFAULTS = [
   { key: "Prayer", bn: "নামাজ", icon: "Landmark" },
@@ -25,7 +25,7 @@ export function masalaParts(category: MasalaCategory) {
 }
 export function masalaText(value = "") { return value.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim(); }
 export function masalaMatches(category: MasalaCategory, part: ReturnType<typeof masalaParts>[number], term: string) {
-  return masalaText([category.title, category.description, part.title, part.topicTitle, part.reference, ...part.pages.map(p => p.markdown)].join(" ")).toLocaleLowerCase().includes(term.toLocaleLowerCase());
+  return masalaText([category.title, category.description, part.title, part.description, part.topicTitle, part.reference, ...part.pages.map(p => p.markdown)].join(" ")).toLocaleLowerCase().includes(term.toLocaleLowerCase());
 }
 export function masalaHtml(content: string) {
   const escaped = (s: string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");

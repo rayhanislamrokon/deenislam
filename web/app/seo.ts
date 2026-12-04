@@ -29,6 +29,7 @@ export const INDEXABLE_SLUGS = new Set([
   "islamic-calendar",
   "knowledge",
   "community",
+  "deen-islam-team",
   "blogs",
   "tafsir",
   "zakat",
@@ -243,6 +244,11 @@ const pageSeo: Record<string, PageSeo> = {
       "Quran and Hadith",
       ...common,
     ],
+  },
+  "deen-islam-team": {
+    title: "Deen Islam Team",
+    description: "Get in touch with the Deen Islam team.",
+    keywords: ["Deen Islam Team", "Deen Islam"],
   },
   community: {
     title: "Deen Islam Muslim Community",

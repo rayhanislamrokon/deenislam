@@ -1,4 +1,5 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
@@ -8,7 +9,7 @@ import BookPageBuilder from '../books/BookPageBuilder';
 import { commitRichTextUploads } from '../islamic-lifestyle/RichTextEditor';
 import { HOME_LANGUAGES } from '../../../web/app/data/homeLanguages';
 import { DeenIcon } from '../../../web/app/components/DeenIcon';
-import { uploadImageToS3 } from '../lib/imageUpload';
+import { uploadManagedImage } from '../lib/imageUpload';
 const ICON_CHOICES = [
   { value: 'BookOpen', label: 'Book', preview: 'Quran' },
   { value: 'Landmark', label: 'Prayer', preview: 'Islamic History' },
@@ -20,7 +21,7 @@ const ICON_CHOICES = [
 ];
 const LANGUAGES = HOME_LANGUAGES.filter(item => !['iw', 'jw'].includes(item.code));
 const MASALA_CATEGORIES = ['Prayer', 'Fasting', 'Zakat', 'Hajj & Umrah', 'Marriage & Family', 'Halal & Haram'];
-type Part = { id: string; title: string; content: string; reference: string; pages?: { number: number; markdown?: string; text?: string }[] };
+type Part = { id: string; title: string; description?: string; content: string; reference: string; pages?: { number: number; markdown?: string; text?: string }[] };
 type Topic = { id: string; title: string; parts: Part[] };
 type Category = { id?: string; hidden?: boolean; categoryKey?: string; icon?: string; customIcon?: string; title: string; description: string; language: string; order: number; published: boolean; topics: Topic[] };
 const empty = (): Category => ({ title: '', description: '', language: 'bn', order: 0, published: false, topics: [{ id: 'new-topic', title: 'Parts', parts: [] }] });
@@ -85,17 +86,33 @@ return <article className='managedIconCard' key={key}><div className='managedCar
       }}><option value='custom'>New / custom category</option>{MASALA_CATEGORIES.map(name => <option key={name} value={name}>{name}</option>)}</select><small>Select an existing card or create a new category, then add parts and pages.</small></label>
       <label>Category title<input required value={form.title} onChange={e => (sectionDraft.markChanged(), setForm({ ...form, title: e.target.value }))} placeholder='Category name in the selected language' /></label>
       <label>Description<textarea value={form.description} onChange={e => (sectionDraft.markChanged(), setForm({ ...form, description: e.target.value }))} /></label>
-      <label id='masala-icon-editor' className='iconUploadArea'><strong>Upload your icon</strong><small>Choose an image, or paste an emoji / image link below.</small><input type='file' accept='image/*' disabled={busy || uploadingIcon} onChange={async e => {
-        const file = e.target.files?.[0]; e.target.value = '';
-        if (!file) return;
-        setUploadingIcon(true);
-        try {
-          const uploaded = await uploadImageToS3(API, sessionStorage.getItem('deenislam_admin_token') || '', file, '/api/admin/masala/icon-upload');
-          (sectionDraft.markChanged(), setForm(previous => ({ ...previous, customIcon: uploaded.publicUrl })));
-          setMessage('Icon uploaded. Save the category to apply it on the website.');
-        } catch (error) { setMessage(error instanceof Error ? error.message : 'Icon upload failed.'); }
-        finally { setUploadingIcon(false); }
-      }} /><small>{uploadingIcon ? 'Uploading icon…' : 'Choose an image up to 10 MB. It will be stored as WebP.'}</small></label>
+      <div id='masala-icon-editor' className='iconUploadArea'>
+        <strong>Upload your icon</strong>
+        <ImageUploadField
+          imageUrl={/^https?:\/\//i.test(form.customIcon || '') ? form.customIcon : undefined}
+          key={form.categoryKey}
+          disabled={busy}
+          uploading={uploadingIcon}
+          help="Uploaded as WebP to Backblaze B2. Maximum 10 MB."
+          onImageChange={(url) => {
+            sectionDraft.markChanged();
+            setForm((current) => ({ ...current, customIcon: url }));
+          }}
+          onSelect={async (file) => {
+            setUploadingIcon(true);
+            try {
+              const uploaded = await uploadManagedImage(API, sessionStorage.getItem('deenislam_admin_token') || '', file, '/api/admin/masala/icon-upload');
+              sectionDraft.markChanged();
+              setForm(previous => ({ ...previous, customIcon: uploaded.publicUrl }));
+              setMessage('Icon uploaded. Save the category to apply it on the website.');
+            } catch (error) {
+              setMessage(error instanceof Error ? error.message : 'Icon upload failed.');
+            } finally {
+              setUploadingIcon(false);
+            }
+          }}
+        />
+      </div>
       <label>Custom icon — paste emoji or image URL<input value={form.customIcon || ''} maxLength={2000} placeholder='🕌 or https://example.com/icon.png' onChange={e => (sectionDraft.markChanged(), setForm({ ...form, customIcon: e.target.value }))} /><small>Paste an emoji or an HTTPS image link. Your custom icon overrides the default icon.</small></label>
       {form.customIcon?.trim() && <div className='customIconPreview'><strong>Icon preview</strong>{/^https?:\/\//i.test(form.customIcon.trim()) ? <img src={form.customIcon.trim()} alt='Custom category icon' width={48} height={48} style={{ objectFit: 'contain' }} /> : <span style={{ fontSize: 36 }}>{form.customIcon}</span>}<button type='button' onClick={() => (sectionDraft.markChanged(), setForm({ ...form, customIcon: '' }))}>Remove custom icon</button></div>}
       <fieldset className='categoryIconPicker'><legend>Category icon — Select an icon</legend><p>This icon will appear on the website category card.</p><div className='categoryIconOptions'>{ICON_CHOICES.map(icon => <button type='button' key={icon.value} aria-label={`Select ${icon.label} icon`} aria-pressed={form.icon === icon.value} className={form.icon === icon.value ? 'chosen' : ''} onClick={() => (sectionDraft.markChanged(), setForm({ ...form, icon: icon.value }))}><DeenIcon name={icon.preview} size={25} /><span>{icon.label}</span>{form.icon === icon.value && <b>✓</b>}</button>)}</div><button type='button' className='resetCategoryIcon' onClick={() => (sectionDraft.markChanged(), setForm({ ...form, icon: '' }))}>Use default icon</button></fieldset>
@@ -103,14 +120,14 @@ return <article className='managedIconCard' key={key}><div className='managedCar
       {form.topics.map((topic, ti) => <section className='topicPanel' key={topic.id}><div className='row'><h3>Parts & Content</h3></div>
 <BookPageBuilder
           kind='structured-book'
-          pages={topic.parts.map((part, index) => ({ number: index + 1, title: part.title, reference: part.reference, markdown: part.content, text: part.content, pages: part.pages }))}
+          pages={topic.parts.map((part, index) => ({ number: index + 1, title: part.title, description: part.description, reference: part.reference, markdown: part.content, text: part.content, pages: part.pages }))}
           content=''
           api={API}
           token={typeof window === 'undefined' ? '' : sessionStorage.getItem('deenislam_admin_token') || ''}
           language={form.language}
           recordId={form.id || topic.id}
           onMessage={setMessage}
-          onChange={(pages) => editTopics(topics => { topics[ti].parts = pages.map((page, index) => ({ id: topic.parts[index]?.id || crypto.randomUUID(), title: page.title || `Part ${index + 1}`, reference: page.reference || '', pages: page.pages, content: page.pages?.map(p => p.markdown || p.text || '').join('\n\n') || page.markdown || page.text || '' })); })}
+          onChange={(pages) => editTopics(topics => { topics[ti].parts = pages.map((page, index) => ({ id: topic.parts[index]?.id || crypto.randomUUID(), title: page.title || `Part ${index + 1}`, description: page.description || '', reference: page.reference || '', pages: page.pages, content: page.pages?.map(p => p.markdown || p.text || '').join('\n\n') || page.markdown || page.text || '' })); })}
         />
       </section>)}
       <footer><button type='button' disabled={busy || uploadingIcon} onClick={async () => { if (await adminConfirm('Clear this editor and start a new category?')) { setForm(empty()); setMessage(''); } }}>New category</button><SectionDraftControls draft={sectionDraft}/><button disabled={busy || uploadingIcon} type='submit'>{busy ? 'Saving…' : 'Save category'}</button>{form.id && <button disabled={busy || uploadingIcon} type='button' onClick={async () => { if (!await adminConfirm('Delete this category, topics and parts?')) return; setBusy(true); try { await request(`/${form.id}`, { method: 'DELETE' }); setForm(empty()); await load(); } catch(e) { setMessage(e instanceof Error ? e.message : 'Delete failed'); } finally { setBusy(false); } }}>Delete category</button>}</footer>

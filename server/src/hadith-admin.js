@@ -2,7 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
+const { cleanupReplacedImages, deleteStoredImages } = require("./s3-books");
 const path = require("path");
 const { gunzipSync } = require("zlib");
 const COMMENTARIES = require(
@@ -334,8 +334,8 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
         { _id: new ObjectId(req.params.id), recordType: "collection" },
         { $set: row },
       );
-      await deleteReplacedImages(current, row);
-      res.json({ message: "Hadith book card updated." });
+      const cleanup = await cleanupReplacedImages(current, row);
+      res.json({ message: "Hadith book card updated." + cleanup });
     } catch (e) {
       res.status(500).json({ message: "Unable to update collection card." });
     }

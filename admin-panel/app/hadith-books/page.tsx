@@ -1,10 +1,11 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets from "../components/PublicationTargets";
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
+import { deleteManagedImage, uploadManagedImage } from "../lib/imageUpload";
 
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
@@ -205,13 +206,13 @@ export default function HadithBooksPage() {
     if (!file) return;
     setUploading(true);
     try {
-      const payload = await uploadImageToS3(API, token, file);
+      const payload = await uploadManagedImage(API, token, file);
       (sectionDraft.markChanged(), setForm((value: any) => ({
         ...value,
         coverImageUrl: payload.publicUrl,
         coverImageKey: payload.key,
       })));
-      setMessage("Cover converted to WebP and uploaded successfully.");
+      setMessage("Cover uploaded successfully.");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Cover upload failed.",
@@ -337,21 +338,15 @@ export default function HadithBooksPage() {
                 onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, author: e.target.value }))}
               />
             </label>
-            <label>
-              Upload cover image
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => void uploadCover(e.target.files?.[0])}
-              />
-              <small>
-                {uploading
-                  ? "Uploading..."
-                  : form.coverImageUrl
-                    ? "Cover ready"
-                    : "JPG, PNG or WebP"}
-              </small>
-            </label>
+            <div>
+              <span>Cover image</span>
+              <ImageUploadField key={form.slug || "new"} imageUrl={form.coverImageUrl} imageKey={form.coverImageKey} uploading={uploading}
+                onSelect={(file) => void uploadCover(file)}
+                onImageChange={(url, key) => {
+                  sectionDraft.markChanged();
+                  setForm((current: typeof empty) => ({ ...current, coverImageUrl: url, coverImageKey: key }));
+                }} />
+            </div>
             <label>
               Or cover image URL
               <input

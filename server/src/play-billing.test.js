@@ -3,15 +3,15 @@ const assert = require("node:assert/strict");
 const { ObjectId } = require("mongodb");
 const { createPlayBillingRouter, effectivePaidEntitlement, parseMapping, verifiedSubscription } = require("./play-billing");
 
-const mapping = [{ planId: "standard", months: 1, productId: "test-premium", basePlanId: "test-monthly" }];
+const mapping = [{ planId: "essential", months: 1, productId: "deen_islam_premium", basePlanId: "monthly" }];
 const now = new Date("2026-11-27T00:00:00.000Z");
 function receipt(state = "ACTIVE", expiresAt = new Date(now.getTime() + 86400000)) {
   return {
     subscriptionState: "SUBSCRIPTION_STATE_" + state,
     acknowledgementState: "ACKNOWLEDGEMENT_STATE_PENDING",
     startTime: now.toISOString(),
-    lineItems: [{ productId: "test-premium", expiryTime: expiresAt.toISOString(),
-      offerDetails: { basePlanId: "test-monthly" }, autoRenewingPlan: { autoRenewEnabled: state === "ACTIVE" } }],
+    lineItems: [{ productId: "deen_islam_premium", expiryTime: expiresAt.toISOString(),
+      offerDetails: { basePlanId: "monthly" }, autoRenewingPlan: { autoRenewEnabled: state === "ACTIVE" } }],
   };
 }
 
@@ -19,7 +19,7 @@ test("mapping identifies the exact Play base plan and rejects ambiguous rows", (
   assert.deepEqual(parseMapping(JSON.stringify(mapping)), mapping);
   assert.throws(() => parseMapping(JSON.stringify([...mapping, { ...mapping[0] }])));
   assert.equal(verifiedSubscription(receipt(), [{ ...mapping[0], basePlanId: "wrong" }], now), null);
-  assert.equal(verifiedSubscription(receipt(), mapping, now).planId, "standard");
+  assert.equal(verifiedSubscription(receipt(), mapping, now).planId, "essential");
 });
 
 test("Play grace period and cancellation keep verified access until expiry", () => {
@@ -50,13 +50,14 @@ test("authenticated verification persists ownership, restores and reconciles a r
       const existing = records.get(key);
       records.set(key, { ...(existing ?? update.$setOnInsert), ...update.$set });
     };
-    const accounts = { updateOne: async (q, update) => apply(premium, q.ownerKey, update) };
+    const accounts = {
+      findOne: async q => premium.get(q.ownerKey), updateOne: async (q, update) => apply(premium, q.ownerKey, update) };
     const purchases = {
       findOne: async q => payment.get(q.transactionId),
       updateOne: async (q, update) => apply(payment, q.transactionId, update),
       find: q => {
         const rows = [...payment.values()].filter(row => String(row.userId) === String(q.userId) &&
-          !row.superseded && (!q.entitled || (row.entitled && row.expiresAt > q.expiresAt.$gt)));
+          !row.superseded && (typeof q.planId === "string" ? row.planId === q.planId : !q.planId || row.planId !== q.planId.$ne) && (!q.entitled || (row.entitled && row.expiresAt > q.expiresAt.$gt)));
         return { sort: () => ({ limit: () => ({ next: async () => rows[0], toArray: async () => rows }) }) };
       },
     };
@@ -66,7 +67,6 @@ test("authenticated verification persists ownership, restores and reconciles a r
     const router = createPlayBillingRouter({
       client: { withSession: run => run({ withTransaction: callback => callback() }) },
       accounts: () => accounts, purchases: () => purchases,
-      settings: () => ({ findOne: async () => null }),
       users: () => ({ findOne: async query => ({ _id: query._id }) }),
       optionalUserId: req => req.userId,
       getPublisherClient: async () => ({
@@ -81,13 +81,13 @@ test("authenticated verification persists ownership, restores and reconciles a r
         },
       }),
     });
-    async function request(path, userId, body) {
+    async function request(path, userId, body, query) {
       const layer = router.stack.find(item => item.route.path === "/api/account/google-play/" + path);
       const res = {
         code: 200, set() { return this; }, status(code) { this.code = code; return this; },
         json(value) { this.value = value; return this; },
       };
-      await layer.route.stack[0].handle({ userId, body }, res);
+      await layer.route.stack[0].handle({ userId, body, query }, res);
       return res;
     }
     assert.equal((await request("catalog", null)).code, 401);
@@ -116,6 +116,17 @@ test("authenticated verification persists ownership, restores and reconciles a r
     unavailable = true;
     assert.equal((await request("verify", owner, { purchaseToken })).code, 503);
     assert.equal(premium.get("user:" + owner).playPremiumUntil, null);
+    unavailable = false;
+    const adFree = (await request("catalog", owner, undefined, { scope: "ad-free" })).value.data.items[0];
+    assert.equal(adFree.productId, "enjoy_deen_islam_without_ads");
+    googleData = receipt("ACTIVE", tomorrow);
+    googleData.lineItems[0].productId = adFree.productId;
+    googleData.externalAccountIdentifiers = { obfuscatedExternalAccountId: catalog.value.data.accountId };
+    const purchase = await request("verify", owner, { purchaseToken: "ad-free-fixture-token" });
+    assert.equal(purchase.value.data.active, true);
+    assert.deepEqual(premium.get("user:" + owner).playAdFreeUntil, tomorrow);
+    assert.equal(premium.get("user:" + owner).playPremiumUntil, null);
+
   } finally {
     for (const [i, key] of ["PLAY_BILLING_PLAN_MAP", "PLAY_BILLING_SECRET"].entries()) {
       if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i];

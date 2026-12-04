@@ -57,6 +57,12 @@ import {
   Lock,
   LogOut,
   Trash2,
+  BriefcaseBusiness,
+  Camera,
+  CloudUpload,
+  PencilLine,
+  Save,
+  X,
 } from "lucide-react";
 const icons: Record<
   string,
@@ -77,6 +83,7 @@ const icons: Record<
   "Islamic Calendar": CalendarDays,
   Knowledge: BookHeart,
   Community: UsersRound,
+  "Deen Islam Team": UsersRound,
   Blogs: FileText,
   Settings: Settings,
   Tafsir: ScrollText,
@@ -137,6 +144,13 @@ const icons: Record<
   "Sign Out": LogOut,
   LogOut: LogOut,
   "Delete Account": Trash2,
+  History,
+  Camera,
+  "Upload photo": CloudUpload,
+  "Edit Profile": PencilLine,
+  "Role title": BriefcaseBusiness,
+  Save,
+  Close: X,
 };
 export function DeenIcon({
   name,

@@ -2,7 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { ObjectId } = require('mongodb');
-const { createBookCoverUpload } = require('./s3-books');
+const { createBookCoverUpload, cleanupReplacedImages } = require('./s3-books');
 
 function createMasalaRouter(getCollection, adminKey, secret) {
   const router = express.Router();
@@ -36,7 +36,7 @@ function createMasalaRouter(getCollection, adminKey, secret) {
           const id = text(part.id) || new ObjectId().toString();
           if (ids.has(id)) throw Error('Part IDs must be unique.');
           ids.add(id);
-          return { id, title: text(part.title), content, reference: text(part.reference), pages };
+          return { id, title: text(part.title), description: text(part.description).slice(0, 500), content, reference: text(part.reference), pages };
         }) };
       });
       const doc = { title: text(body.title), description: text(body.description), language: text(body.language) || 'bn', published: body.published === true, ...publicationFields(body), order: Number(body.order) || 0, topics, updatedAt: new Date() };
@@ -52,12 +52,16 @@ function createMasalaRouter(getCollection, adminKey, secret) {
       doc.customIcon = customIcon;
       // Category appearance can be published before its first part is added.
       let id = req.params.id;
+      let cleanup = '';
       if (req.params.id) {
         if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'Invalid category ID.' });
-        const result = await getCollection().updateOne({ _id: new ObjectId(req.params.id) }, { $set: doc });
-        if (!result.matchedCount) return res.status(404).json({ message: 'Category not found.' });
+        const previous = await getCollection().findOneAndUpdate(
+          { _id: new ObjectId(req.params.id) }, { $set: doc }, { returnDocument: 'before' },
+        );
+        if (!previous) return res.status(404).json({ message: 'Category not found.' });
+        cleanup = await cleanupReplacedImages(previous, { ...previous, ...doc });
       } else { const result = await getCollection().insertOne({ ...doc, createdAt: new Date() }); id = String(result.insertedId); }
-      res.json({ message: 'Masala category saved.', data: { ...doc, id } });
+      res.json({ message: 'Masala category saved.' + cleanup, data: { ...doc, id } });
     } catch (error) { res.status(400).json({ message: error.message || 'Unable to save Masala.' }); }
   };
   router.post('/api/admin/masala', auth, save);

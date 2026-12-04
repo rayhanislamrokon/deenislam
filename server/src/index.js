@@ -1,6 +1,6 @@
 const { isPublishedOnPlatform } = require("./publication-targets");
 const { createWebGeolocation } = require("./web-geolocation");
-const { createAdminAccess } = require("./admin-access");
+const { createAdminAccess, createPublicTeamHandler } = require("./admin-access");
 const { createWebInsightsRouter } = require("./web-insights");
 const { createContentApprovalRouter } = require("./content-approval");
 const express = require("express");
@@ -12,7 +12,7 @@ const { MongoClient, ObjectId } = require("mongodb");
 const { isIP } = require("node:net");
 const { OAuth2Client } = require("google-auth-library");
 const { createBooksRouter } = require("./books-admin");
-const { storeWebPImage, getStoredImage } = require("./s3-books");
+const { storeUploadedImage, getStoredImage, configureMediaDrafts, saveDraftMedia } = require("./s3-books");
 const { createAppAdminRouter } = require("./admin-panel");
 const { createRewardsRouter } = require("./rewards");
 const { createPlayBillingRouter, effectivePaidEntitlement } = require("./play-billing");
@@ -52,7 +52,7 @@ const { seedAmolContent } = require("./amol-seed");
 const { classifyIslamicScope, outOfScopeMessage } = require("./islamic-scope");
 const translationLanguages = require("./languages.json");
 const duaPresets = require("./dua-presets.json");
-require("dotenv").config();
+require("dotenv").config({ path: require("node:path").join(__dirname, "..", ".env") });
 const app = express(),
   port = Number(process.env.PORT || 6002),
   mongoUri = process.env.MONGODB_URI,
@@ -90,14 +90,14 @@ app.put(
   express.raw({ type: ["image/*", "application/octet-stream"], limit: "10mb" }),
   async (req, res) => {
     try {
-      const data = await storeWebPImage(req.params.token, req.body);
-      res.status(201).json({ data, message: "Image converted to WebP and stored in S3." });
+      const data = await storeUploadedImage(req.params.token, req.body);
+      res.status(201).json({ data, message: "Image ready to save." });
     } catch (error) {
       const rawMessage = String(error?.message || "");
       const message = error?.name === "TokenExpiredError"
         ? "This image upload link expired. Choose the image again."
         : /credentials|credential provider/i.test(rawMessage)
-          ? "AWS S3 credentials are missing. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to server/.env, save the file, and restart the backend."
+          ? "Backblaze B2 credentials are missing or invalid. Check the server configuration."
           : rawMessage || "Image upload failed.";
       res.status(error?.name === "TokenExpiredError" ? 410 : 400).json({ message });
     }
@@ -108,6 +108,7 @@ app.get(/^\/api\/media\/(.+)$/, async (req, res) => {
     const key = decodeURIComponent(String(req.params[0] || ""));
     const object = await getStoredImage(key);
     res.set("Content-Type", object.ContentType || "image/webp");
+    res.set("X-Content-Type-Options", "nosniff");
     res.set("Cache-Control", object.CacheControl || "public, max-age=31536000, immutable");
     if (object.ETag) res.set("ETag", object.ETag);
     const bytes = await object.Body.transformToByteArray();
@@ -1119,8 +1120,12 @@ app.put("/api/tasbih/progress", async (req, res) => {
   }
 });
 app.use(createAdminAccess(() => adminUsers, jwtSecret, process.env.ADMIN_API_KEY, () => books));
+app.get("/api/deen-islam-team", createPublicTeamHandler(
+  () => adminUsers, process.env.TEAM_FOUNDER_EMAIL || "mdrokon909000@gmail.com",
+));
 app.use(createContentSyncRouter(() => appSettings));
 app.use(createContentApprovalRouter(() => contentRequests, jwtSecret, port, () => adminAuditLogs));
+app.use(saveDraftMedia);
 app.use(createContentRevisionMiddleware(() => appSettings));
 app.use(createDeletionApprovalRouter(() => deletionRequests, () => users, jwtSecret, port));
 app.use(createWebInsightsRouter(() => webInsightEvents, () => appSettings, jwtSecret, createWebGeolocation(requestPublicIp, requestCountryCode)));
@@ -1254,7 +1259,7 @@ app.use(
 );
 app.use(createPlayBillingRouter({
   client, purchases: () => billingTransactions, accounts: () => rewardAccounts,
-  users: () => users, settings: () => appSettings, optionalUserId,
+  users: () => users, optionalUserId,
 }));
 const languageOf = (x) =>
   String(x || "en")
@@ -1856,6 +1861,7 @@ app.get("/api/account/deletion-status", async (req, res) => {
 async function start() {
   await client.connect();
   const db = client.db(process.env.MONGODB_DB || "deenislam");
+  await configureMediaDrafts(db.collection("media_drafts"));
   users = db.collection("users");
   surahs = db.collection("surahs");
   books = db.collection("books");

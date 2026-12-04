@@ -7,7 +7,8 @@ import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import Blockquote from "@tiptap/extension-blockquote";
 import { Mark, mergeAttributes } from "@tiptap/core";
-import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
+import { deleteManagedImage, uploadManagedImage } from "../lib/imageUpload";
+import ImageUploadField from "../components/ImageUploadField";
 
 const RICH_TEXT_UPLOADS_COMMITTED = "deenislam:rich-text-uploads-committed";
 const PENDING_RICH_TEXT_IMAGES = "deenislam:pending-rich-text-images";
@@ -62,7 +63,7 @@ const forgetPendingImages = (urls?: Set<string>) => {
       localStorage.setItem(PENDING_RICH_TEXT_IMAGES, JSON.stringify(remaining));
     else localStorage.removeItem(PENDING_RICH_TEXT_IMAGES);
   } catch {
-    // Storage cleanup is best-effort; the S3 deletion is authoritative.
+    // Storage cleanup is best-effort; the storage deletion is authoritative.
   }
 };
 
@@ -165,6 +166,7 @@ type Props = {
   token: string;
   onMessage: (message: string) => void;
   recordId: string;
+  bookTitle?: string;
   largeText?: boolean;
   compact?: boolean;
   autoArrange?: (html: string) => string;
@@ -243,15 +245,18 @@ export default function RichTextEditor({
   autoArrange,
   showPreviewTabs = true,
   cleanupUnsavedImages = true,
+  bookTitle,
 }: Props) {
   const initializedRef = useRef(false);
+  const lastEmittedHtml = useRef<string | null>(null);
+  const [initialContent] = useState(() => normalizeEditorHtml(value));
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
-  const fileRef = useRef<HTMLInputElement>(null);
   const imagePositionRef = useRef<number | null>(null);
   const pendingImagesRef = useRef(new Map<string, PendingImage>());
   const linkSelectionRef = useRef({ from: 1, to: 1 });
   const [uploading, setUploading] = useState(false);
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [linkPanel, setLinkPanel] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
@@ -282,7 +287,7 @@ export default function RichTextEditor({
       }),
       Image.configure({ inline: false, allowBase64: false }),
     ],
-    content: normalizeEditorHtml(value),
+    content: initialContent,
     editable: true,
     editorProps: {
       attributes: {
@@ -306,8 +311,11 @@ export default function RichTextEditor({
     onSelectionUpdate: () => refreshToolbar((version) => version + 1),
     // TipTap creates the editor once. Reading the callback from a ref prevents
     // it from writing through an old parent-render closure after form changes.
-    onUpdate: ({ editor: activeEditor }) =>
-      onChangeRef.current(activeEditor.getHTML()),
+    onUpdate: ({ editor: activeEditor }) => {
+      const html = activeEditor.getHTML();
+      lastEmittedHtml.current = html;
+      onChangeRef.current(html);
+    },
   });
 
   useEffect(() => {
@@ -330,7 +338,7 @@ export default function RichTextEditor({
 
     // A tab or browser may have been terminated before its keepalive request
     // completed. Remove those still-pending uploads the next time the admin
-    // editor opens, so abandoned S3 objects do not accumulate.
+    // editor opens, so abandoned images do not accumulate.
     for (const image of readPendingImages().filter(
       (item) => item.sessionId !== RICH_TEXT_SESSION_ID,
     )) {
@@ -368,6 +376,8 @@ export default function RichTextEditor({
         return;
       }
     }
+    if (value === lastEmittedHtml.current) return;
+    lastEmittedHtml.current = null;
     const nextContent = normalizeEditorHtml(value);
     if (editor.getHTML() !== nextContent) {
       editor.commands.setContent(nextContent, { emitUpdate: false });
@@ -462,15 +472,19 @@ export default function RichTextEditor({
 
   const chooseImage = () => {
     imagePositionRef.current = editor.state.selection.from;
-    fileRef.current?.click();
+    setImagePickerOpen((open) => !open);
   };
 
   const uploadImage = async (file?: File) => {
     if (!file) return;
+    if (bookTitle !== undefined && !bookTitle.trim()) {
+      onMessage("Enter the book title before uploading an image.");
+      return;
+    }
     setUploading(true);
     onMessage("");
     try {
-      const payload = await uploadImageToS3(api, token, file);
+      const payload = await uploadManagedImage(api, token, file, undefined, bookTitle, "content");
       if (cleanupUnsavedImages)
         pendingImagesRef.current.set(payload.publicUrl, {
           key: payload.key,
@@ -488,15 +502,15 @@ export default function RichTextEditor({
         })
         .run();
       onMessage(
-        "Image converted to WebP, uploaded and inserted into the chapter.",
+        "Image uploaded and inserted into the chapter.",
       );
+      setImagePickerOpen(false);
     } catch (error) {
       onMessage(
         error instanceof Error ? error.message : "Unable to upload image.",
       );
     } finally {
       setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
     }
   };
 
@@ -527,9 +541,8 @@ export default function RichTextEditor({
     </button>
   );
 
-  const previewHtml =
-    normalizeEditorHtml(value || editor.getHTML()) ||
-    "<p>Start writing to see the preview.</p>";
+  const previewHtml = view === "editor" ? "" :
+    normalizeEditorHtml(value || editor.getHTML()) || "<p>Start writing to see the preview.</p>";
 
   return (
     <div
@@ -723,19 +736,16 @@ export default function RichTextEditor({
               />
             )}
             <Tool
-              title="Upload image"
+              title="Upload image as WebP to Backblaze B2"
               icon="IMG"
               label={uploading ? "Uploading..." : "Image"}
               action={() => !uploading && chooseImage()}
             />
-            <input
-              ref={fileRef}
-              type="file"
-              hidden
-              accept="image/*"
-              onChange={(event) => void uploadImage(event.target.files?.[0])}
-            />
           </div>
+          {imagePickerOpen && (
+            <ImageUploadField uploading={uploading}
+              onSelect={(file) => void uploadImage(file)} />
+          )}
           {colorPanel && (
             <div className="textColorPalette">
               <b>Text colour</b>

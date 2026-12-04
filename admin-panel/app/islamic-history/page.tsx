@@ -13,6 +13,7 @@ const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 ).replace(/\/$/, "");
 type Chapter = {
+  description?: string;
   title: string;
   content: string;
   about: string;
@@ -282,6 +283,7 @@ export default function IslamicHistoryManager() {
                 ...current,
                 chapters: parts.map((part, index) => ({
                   title: part.title || `Part ${index + 1}`,
+                  description: part.description || "",
                   reference: part.reference || "",
                   pages: part.pages || [],
                   content: (part.pages || [])

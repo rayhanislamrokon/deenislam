@@ -1,3 +1,4 @@
+const { cleanupReplacedImages } = require("./s3-books");
 const { publicationFields, isPublishedOnPlatform } = require("./publication-targets");
 const express = require("express");
 const jwt = require("jsonwebtoken");
@@ -87,12 +88,13 @@ function createAboutContentRouter(getSettings, jwtSecret) {
         updatedAt: new Date(),
         updatedBy: req.aboutAdmin?.email || "",
       };
-      await getSettings().updateOne(
+      const previous = await getSettings().findOneAndUpdate(
         { _id: "primary" },
         { $set: { aboutPage }, $setOnInsert: { createdAt: new Date() } },
-        { upsert: true },
+        { upsert: true, returnDocument: "before" },
       );
-      res.json({ data: aboutPage, message: "About page content saved." });
+      const cleanup = await cleanupReplacedImages(previous, { ...previous, aboutPage });
+      res.json({ data: aboutPage, message: "About page content saved." + cleanup });
     } catch (error) {
       console.error("About content save failed:", error);
       res.status(500).json({ message: "Unable to save About content." });

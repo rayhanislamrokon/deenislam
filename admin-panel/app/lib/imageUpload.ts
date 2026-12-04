@@ -1,26 +1,34 @@
-export async function convertImageToWebP(file: File, quality = 0.86): Promise<File> {
-  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+async function convertImageToWebP(file: File): Promise<File> {
+  if (file.type === "image/webp") return file;
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
-  const context = canvas.getContext("2d");
-  if (!context) {
+  try {
+    const scale = Math.min(1, 3000 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("This browser cannot convert the image to WebP.");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  } finally {
     bitmap.close();
-    throw new Error("This browser cannot convert the image.");
   }
-  context.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(value => value ? resolve(value) : reject(new Error("WebP conversion failed.")), "image/webp", quality)
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/webp", 0.86),
   );
-  const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]+/gi, "-") || "image";
-  return new File([blob], `${baseName}.webp`, {type: "image/webp", lastModified: Date.now()});
+  if (!blob || blob.type !== "image/webp") throw new Error("WebP conversion failed.");
+  return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "image"}.webp`, {
+    type: "image/webp",
+  });
 }
 
-export async function prepareWebPUpload(file: File) {
-  const webp = await convertImageToWebP(file);
-  return {file: webp, fileName: webp.name, contentType: "image/webp"};
+export function resolveManagedMediaUrl(value: string, apiBase: string): string {
+  if (value.startsWith("/api/media/") || value.startsWith("/api/media-upload/"))
+    return apiBase.replace(/\/$/, "") + value;
+
+  const localMedia = value.match(
+    /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(\/api\/media(?:-upload)?\/.*)$/i,
+  );
+  return localMedia ? apiBase.replace(/\/$/, "") + localMedia[1] : value;
 }
 
 export async function deleteManagedImage(
@@ -43,33 +51,47 @@ export async function deleteManagedImage(
     keepalive: options.keepalive,
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.message || "Unable to delete image from AWS S3.");
+  if (!response.ok) throw new Error(body.message || "Unable to delete image from media storage.");
 }
 
-export async function uploadImageToS3(apiBase: string, token: string, file: File, uploadPath = '/api/admin/books/cover-upload') {
+export async function uploadManagedImage(
+  apiBase: string,
+  token: string,
+  file: File,
+  uploadPath = '/api/admin/books/cover-upload',
+  bookTitle?: string,
+  bookMediaKind?: "covers" | "content",
+) {
   if (!file || (file.type && !file.type.startsWith("image/")))
     throw new Error("Choose a valid image file.");
   if (file.size > 10 * 1024 * 1024)
     throw new Error("Image must be 10 MB or smaller.");
+  const webp = await convertImageToWebP(file);
+  if (webp.size > 10 * 1024 * 1024)
+    throw new Error("The converted WebP image must be 10 MB or smaller.");
   const root = apiBase.replace(/\/$/, "");
-  const contentType = file.type || "application/octet-stream";
+  const contentType = "image/webp";
   const prepared = await fetch(`${root}${uploadPath}`, {
     method: "POST",
     headers: {"Content-Type": "application/json", Authorization: `Bearer ${token}`},
-    body: JSON.stringify({fileName: file.name, contentType}),
+    body: JSON.stringify({fileName: webp.name, contentType, bookTitle, bookMediaKind}),
   });
   const details = await prepared.json().catch(() => ({}));
   if (!prepared.ok) throw new Error(details.message || "Unable to prepare image upload.");
-  const uploaded = await fetch(details.data.uploadUrl, {
+  const { key, uploadUrl, publicUrl } = details.data || {};
+  if (typeof key !== "string" || typeof uploadUrl !== "string" || typeof publicUrl !== "string")
+    throw new Error("The server did not return a valid image upload URL.");
+  const uploaded = await fetch(resolveManagedMediaUrl(uploadUrl, root), {
     method: "PUT",
     headers: {"Content-Type": contentType},
-    body: file,
+    body: webp,
   });
   const result = await uploaded.json().catch(() => ({}));
   if (!uploaded.ok) throw new Error(result.message || "Image upload failed.");
   return {
-    key: details.data.key as string,
-    publicUrl: details.data.publicUrl as string,
-    contentType: "image/webp",
+    key,
+    cleanupToken: typeof result.data?.cleanupToken === "string" ? result.data.cleanupToken : undefined,
+    publicUrl: resolveManagedMediaUrl(publicUrl, root),
+    contentType: (result.data?.contentType || contentType) as string,
   };
 }

@@ -166,6 +166,7 @@ export default function BookLibrary() {
       form.append("pdf", pdfFile);
       form.append("language", languageName);
       form.append("languageCode", pdfLanguage);
+      form.append("bookTitle", pdfFile.name.replace(/\.pdf$/i, ""));
       const extracted = await fetch(API + "/api/admin/books/extract-pdf", {
           method: "POST",
           headers: { Authorization: "Bearer " + token },
@@ -259,7 +260,7 @@ export default function BookLibrary() {
             <small>PDF BOOK UPLOAD</small>
             <h2>Import a PDF book</h2>
             <p>
-              The PDF is converted into readable pages. The original PDF file
+              Page images are saved as WebP to Backblaze B2. The original PDF
               is discarded after processing.
             </p>
           </div>

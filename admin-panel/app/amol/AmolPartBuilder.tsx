@@ -11,6 +11,7 @@ export type AmolSubPage = {
 export type AmolPart = {
   number: number;
   title?: string;
+  description?: string;
   reference?: string;
   text?: string;
   markdown?: string;

@@ -2,6 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
+const { cleanupReplacedImages } = require("./s3-books");
 
 const clean = (value, max = 50000) =>
   String(value ?? "")
@@ -1078,7 +1079,7 @@ function createBlogsRouter(getCollection, adminKey, jwtSecret) {
         };
 
         const updateDoc = {
-          image: clean(body.image, 500) || existing.image,
+          image: body.image === undefined ? existing.image : clean(body.image, 1500),
           category: cat,
           categoryNameEn: catMeta.en,
           categoryNameBn: catMeta.bn,
@@ -1166,7 +1167,7 @@ function createBlogsRouter(getCollection, adminKey, jwtSecret) {
           updateSet.contentBn = translationDoc.content;
         }
 
-        if (body.image) updateSet.image = clean(body.image, 500);
+        if (body.image !== undefined) updateSet.image = clean(body.image, 1500);
         if (body.arabicVerse !== undefined) updateSet.arabicVerse = clean(body.arabicVerse, 1000);
         if (body.verseSource !== undefined) updateSet.verseSource = clean(body.verseSource, 300);
 
@@ -1174,9 +1175,10 @@ function createBlogsRouter(getCollection, adminKey, jwtSecret) {
       }
 
       const updated = await col.findOne({ _id: existing._id });
+      const cleanup = await cleanupReplacedImages(existing, updated);
 
       res.json({
-        message: language === "en" ? "Blog post updated successfully." : `Translation for '${language}' saved successfully.`,
+        message: (language === "en" ? "Blog post updated successfully." : `Translation for '${language}' saved successfully.`) + cleanup,
         data: formatDoc(updated, language, true),
       });
     } catch (error) {

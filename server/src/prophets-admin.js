@@ -2,7 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { deleteStoredImages } = require("./s3-books");
+const { deleteStoredImages, cleanupReplacedImages } = require("./s3-books");
 
 const clean = (value, max = 1000) =>
   String(value ?? "")
@@ -28,6 +28,7 @@ const localized = (body) => ({
         .slice(0, 80)
         .map((part, index) => ({
           title: clean(part?.title, 250),
+          description: clean(part?.description, 500),
           story: clean(part?.story, 50000),
           reference: clean(part?.reference, 1500),
           pages: Array.isArray(part?.pages)
@@ -152,13 +153,15 @@ function createProphetsRouter(getCollection, adminKey, jwtSecret) {
                 ["translations." + language]: localized(req.body),
                 updatedAt: new Date(),
               },
-        item = await getCollection().findOneAndUpdate(
+        previous = await getCollection().findOneAndUpdate(
           { _id: new ObjectId(req.params.id) },
           { $set: set },
-          { returnDocument: "after" },
+          { returnDocument: "before" },
         );
-      if (!item) return res.status(404).json({ message: "Prophet not found." });
-      res.json({ data: publicItem(item, "en", true) });
+      if (!previous) return res.status(404).json({ message: "Prophet not found." });
+      const item = await getCollection().findOne({ _id: previous._id });
+      const cleanup = await cleanupReplacedImages(previous, item);
+      res.json({ data: publicItem(item, "en", true), message: "Prophet content saved." + cleanup });
     } catch (error) {
       res.status(500).json({ message: "Unable to update Prophet content." });
     }

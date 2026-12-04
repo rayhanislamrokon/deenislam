@@ -2,7 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
+const { cleanupReplacedImages, deleteStoredImages } = require("./s3-books");
 
 const clean = (v, n = 50000) =>
   String(v ?? "")
@@ -1243,8 +1243,8 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         { _id: id, recordType: "source" },
         { $set: updateData },
       );
-      await deleteReplacedImages(current, updateData);
-      res.json({ message: "Tafsir source updated." });
+      const cleanup = await cleanupReplacedImages(current, updateData);
+      res.json({ message: "Tafsir source updated." + cleanup });
     } catch (e) {
       res.status(500).json({ message: "Unable to update Tafsir source." });
     }

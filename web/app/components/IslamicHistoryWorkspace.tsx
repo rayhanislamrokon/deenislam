@@ -10,6 +10,7 @@ type Era = {
   chapterContent?: string[];
   chapterPages?: string[][];
   chapterAbout?: string[];
+  chapterDescriptions?: string[];
   chapterReferences?: string[];
 };
 const API = (
@@ -333,6 +334,9 @@ export function IslamicHistoryWorkspace({
             chapterAbout: (item.chapters || []).map(
               (chapter: any) => chapter.about || "",
             ),
+            chapterDescriptions: (item.chapters || []).map(
+              (chapter: any) => chapter.description || "",
+            ),
             chapterReferences: (item.chapters || []).map(
               (chapter: any) => chapter.reference || "",
             ),
@@ -529,7 +533,12 @@ export function IslamicHistoryWorkspace({
               }}
             >
               <i>{index + 1}</i>
-              <span>{topic}</span>
+              <span>
+                {topic}
+                {selected.chapterDescriptions?.[index] && (
+                  <small className='history-part-description'>{selected.chapterDescriptions[index]}</small>
+                )}
+              </span>
               <b>›</b>
             </a>
           ))}

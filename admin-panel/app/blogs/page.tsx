@@ -1,4 +1,5 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
@@ -7,7 +8,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import StandaloneAdminNav from "../components/StandaloneAdminNav";
 import AdminLanguagePicker, { ADMIN_LANGUAGES } from "../components/AdminLanguagePicker";
-import { uploadImageToS3 } from "../lib/imageUpload";
+import { uploadManagedImage } from "../lib/imageUpload";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 
@@ -164,7 +165,6 @@ export default function BlogsAdminPage() {
 
   // Image Upload State
   const [uploadingImage, setUploadingImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageFileChange = async (file?: File) => {
     if (!file) return;
@@ -183,27 +183,10 @@ export default function BlogsAdminPage() {
 
     try {
       const token = sessionStorage.getItem("deenislam_admin_token") || "";
-      let uploadedUrl = "";
-
-      try {
-        const payload = await uploadImageToS3(API, token, file);
-        if (payload?.publicUrl) {
-          uploadedUrl = payload.publicUrl;
-        }
-      } catch (s3Err) {
-        // Fallback: Read as high quality Data URL so local/offline development works immediately
-        uploadedUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = () => reject(new Error("Unable to read local file"));
-          reader.readAsDataURL(file);
-        });
-      }
-
-      if (uploadedUrl) {
-        (sectionDraft.markChanged(), setForm((prev) => ({ ...prev, image: uploadedUrl })));
-        setMessage("Cover image uploaded and applied successfully!");
-      }
+      const { publicUrl } = await uploadManagedImage(API, token, file);
+      sectionDraft.markChanged();
+      setForm((prev) => ({ ...prev, image: publicUrl }));
+      setMessage("Cover image uploaded and applied successfully!");
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to upload image.");
     } finally {
@@ -1020,41 +1003,16 @@ export default function BlogsAdminPage() {
                     <div className="uploadIconBadge">📤</div>
                     <div>
                       <strong>Upload Cover Image from Computer</strong>
-                      <p>Select a JPG, PNG, WebP or GIF file from your device (Max 10MB)</p>
                     </div>
                   </div>
 
-                  <div
-                    className={`dropzone ${uploadingImage ? "uploading" : ""}`}
-                    onClick={() => fileInputRef.current?.click()}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      const file = e.dataTransfer.files?.[0];
-                      if (file) void handleImageFileChange(file);
-                    }}
-                  >
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      style={{ display: "none" }}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) void handleImageFileChange(file);
-                        e.target.value = "";
-                      }}
-                    />
-                    <div className="dropzoneContent">
-                      <span className="dropCloudIcon">☁️</span>
-                      <b>{uploadingImage ? "Uploading image to cloud storage..." : "Click to Browse File or Drag & Drop Here"}</b>
-                      <small>Recommended landscape ratio: 1200 × 500 px for authentic banner display</small>
-                    </div>
-                  </div>
+                  <ImageUploadField key={form.slug || "new"} imageUrl={form.image} uploading={uploadingImage}
+                    help="Uploaded as WebP to Backblaze B2. Maximum 10 MB."
+                    onSelect={(file) => void handleImageFileChange(file)}
+                    onImageChange={(url) => {
+                      sectionDraft.markChanged();
+                      setForm((current) => ({ ...current, image: url }));
+                    }} />
                 </div>
 
                 {/* 2. 1-CLICK PRESET BLOG COVERS */}
@@ -1102,28 +1060,6 @@ export default function BlogsAdminPage() {
                       onChange={(e) => (sectionDraft.markChanged(), setForm({ ...form, image: e.target.value }))}
                     />
                   </label>
-                  {form.image && (
-                    <div className="imageLivePreview">
-                      <div className="previewHeaderBar">
-                        <small>CURRENT COVER PREVIEW:</small>
-                        <button
-                          type="button"
-                          className="removeCoverButton"
-                          onClick={() => (sectionDraft.markChanged(), setForm({ ...form, image: "" }))}
-                        >
-                          ✕ Remove Cover
-                        </button>
-                      </div>
-                      <img
-                        src={form.image}
-                        alt="Cover preview"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = "/hadith-covers/forty-hadith-nawawi-cover.png";
-                        }}
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
             )}

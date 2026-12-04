@@ -1,9 +1,11 @@
 "use client";
+import BookCoverImages, { bookCoverImages, type BookCoverImage, type BookCoverImagesHandle, type CoverUploadResult } from "./components/BookCoverImages";
 import { adminConfirm, adminPrompt, adminAlert } from "./components/adminDialog";
 import AdminLanguagePicker, {
   ADMIN_LANGUAGES,
 } from "./components/AdminLanguagePicker";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import AdminProfile, { type AdminProfileDetails } from "./components/AdminProfile";
 import PasswordInput from "./components/PasswordInput";
 import "./components/grant-premium.css";
 import { createPortal } from "react-dom";
@@ -45,7 +47,7 @@ import RichTextEditor, {
   commitRichTextUploads,
 } from "./islamic-lifestyle/RichTextEditor";
 import BookPdfUploader from "./books/BookPdfUploader";
-import { deleteManagedImage, uploadImageToS3 } from "./lib/imageUpload";
+import { deleteManagedImage, resolveManagedMediaUrl, uploadManagedImage } from "./lib/imageUpload";
 import VisitorAnalyticsSummary from "./components/VisitorAnalyticsSummary";
 import PersonalHistory from "./components/PersonalHistory";
 import ContentEngagementSummary from "./components/ContentEngagementSummary";
@@ -60,7 +62,7 @@ type AdDaily = { date: string; countryCode?: string; deviceId: string; user?: Ac
 type AdEvent = { id: string; countryCode?: string; deviceId: string; user?: Account; type: string; placement?: string; adFormat?: string; adUnitId?: string; createdAt?: string };
 type SeriesRow = Record<string, number | string | undefined> & { date: string };
 type BookPart = React.ComponentProps<typeof BookPageBuilder>["pages"][number];
-type BookRecord = { slug: string; title: string; author: string; category: string; language: string; languageCode: string; description: string; copyright: string; license: string; sourceUrl: string; coverImageUrl: string; coverImageKey: string; content: string; pages: BookPart[]; publicDomain: boolean; published: boolean; publicationTargets?: PublicationTarget[]; extraction: { sourceFile?: string; pendingMedia?: boolean; pageCount?: number; averageConfidence?: number; method?: string; chapterCount?: number; needsReview?: unknown[]; storage?: unknown; pageDisplay?: unknown; extractedAt?: string }; _pendingRequestId?: string; _pendingRevision?: number; _pendingUpdatedAt?: string; _pendingStatus?: string };
+type BookRecord = { slug: string; title: string; author: string; category: string; language: string; languageCode: string; description: string; copyright: string; license: string; sourceUrl: string; coverImageUrl: string; coverImageKey: string; coverImages?: BookCoverImage[]; removedCoverImages?: BookCoverImage[]; content: string; pages: BookPart[]; publicDomain: boolean; published: boolean; publicationTargets?: PublicationTarget[]; extraction: { sourceFile?: string; pendingMedia?: boolean; pageCount?: number; averageConfidence?: number; method?: string; chapterCount?: number; needsReview?: unknown[]; storage?: unknown; pageDisplay?: unknown; extractedAt?: string }; _pendingRequestId?: string; _pendingRevision?: number; _pendingUpdatedAt?: string; _pendingStatus?: string };
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : "";
 const baseSettings = {
   appName: "DeenIslam",
@@ -248,6 +250,8 @@ function NavIcon({ name }: { name: string }) {
   return (
     <svg
       className='navIcon'
+      width={19}
+      height={19}
       viewBox='0 0 24 24'
       aria-hidden='true'
       fill='none'
@@ -419,6 +423,7 @@ export default function Home() {
       | "activity-log"
       | "my-activity"
       | "my-request-history"
+      | "profile"
       | "devices"
       | "ads"
       | "ad-rewards"
@@ -470,6 +475,8 @@ export default function Home() {
     [changeMessage, setChangeMessage] = useState(""),
     [mobileNavOpen, setMobileNavOpen] = useState(false);
   const bookDrafts = useBookDrafts(bookForm, token, api, view === "books" || view === "book-library", commitRichTextUploads);
+  const bookCoverPicker = useRef<BookCoverImagesHandle>(null);
+  const [adminProfile, setAdminProfile] = useState<AdminProfileDetails | null>(null);
   function openBookForm(next: typeof bookForm) {
     bookDrafts.markClean(next);
     setBookForm(next);
@@ -599,6 +606,7 @@ export default function Home() {
     const sessionBody = await sessionResponse.json();
     if (!sessionResponse.ok) throw Error(sessionBody.message);
     sessionToken = sessionBody.data.token;
+    setAdminProfile(sessionBody.data.profile || null);
     sessionStorage.setItem("deenislam_admin_token", sessionToken);
     try {
       const payload = JSON.parse(
@@ -1046,27 +1054,56 @@ export default function Home() {
       setUserAction("");
     }
   }
-  async function uploadCover(file: File | null) {
-    if (!file) return;
+  function changeBookCovers(image: BookCoverImage, restore: boolean) {
+    setBookForm((current) => {
+      const active = bookCoverImages(current);
+      const removed = current.removedCoverImages || [];
+      const coverImages = restore ? [...active, image] : active.filter(({ url }) => url !== image.url);
+      return {
+        ...current,
+        coverImages,
+        removedCoverImages: restore ? removed.filter(({ url }) => url !== image.url) : [...removed, image],
+        coverImageUrl: coverImages[0]?.url || "",
+        coverImageKey: coverImages[0]?.key || "",
+      };
+    });
+  }
+  function appendBookCovers(book: BookRecord, images: BookCoverImage[]) {
+    if (!images.length) return book;
+    const coverImages = [...bookCoverImages(book), ...images];
+    return { ...book, coverImages, coverImageUrl: coverImages[0].url, coverImageKey: coverImages[0].key };
+  }
+  async function uploadCover(file: File, appendToForm = true): Promise<CoverUploadResult> {
+    if (!bookForm.title.trim()) {
+      return { error: "Enter a book title to save your selected covers." };
+    }
     setCoverLoading(true);
     setBookUploadProgress(12);
-    setBookUploadStage("Uploading cover image");
-    setBookMessage("Uploading cover image...");
+    setBookUploadStage("Preparing cover preview");
+    setBookMessage("Preparing cover preview...");
     try {
-      const details = await uploadImageToS3(api, token, file);
-      setBookForm((current) => ({
-        ...current,
-        coverImageUrl: details.publicUrl,
-        coverImageKey: details.key,
-      }));
+      const details = await uploadManagedImage(api, token, file, undefined, bookMediaFolder());
+      const image = { url: details.publicUrl, key: details.key, cleanupToken: details.cleanupToken };
+      if (appendToForm) setBookForm((current) => appendBookCovers(current, [image]));
       setBookUploadProgress(100);
       setBookUploadStage("Cover ready");
-      setBookMessage("Cover converted to WebP and uploaded successfully.");
+      setBookMessage("Cover ready. Save the book to store it in Backblaze B2.");
+      return { image };
     } catch (e) {
-      setBookMessage(errorMessage(e) || "Unable to upload cover image.");
+      const message = errorMessage(e) || "Unable to upload cover image.";
+      setBookMessage(message);
+      return { error: message };
     } finally {
       setCoverLoading(false);
     }
+  }
+  function bookMediaFolder() {
+    const images = [...bookCoverImages(bookForm), ...(bookForm.removedCoverImages || [])];
+    for (const image of images) {
+      const folder = image.key.match(/\/b2\/book-manager\/([^/]+)\/covers\//)?.[1];
+      if (folder) return folder;
+    }
+    return bookForm.title.trim();
   }
   async function deletePdfPageImages(pages: BookPart[]) {
     const images: { key?: string; url?: string }[] = [];
@@ -1143,6 +1180,7 @@ export default function Home() {
       form.append("pdf", file);
       form.append("language", bookForm.language);
       form.append("languageCode", bookForm.languageCode);
+      form.append("bookTitle", bookMediaFolder() || file.name.replace(/\.pdf$/i, ""));
       const root = api.endsWith("/") ? api.slice(0, -1) : api,
         r = await fetch(root + "/api/admin/books/extract-pdf", {
           method: "POST",
@@ -1212,9 +1250,19 @@ export default function Home() {
   }
   async function addBook(e: FormEvent) {
     e.preventDefault();
+    if (coverLoading) return;
+    if (!bookForm.title.trim()) {
+      setBookMessage("Enter the book title before saving.");
+      return;
+    }
     setLoading(true);
     setBookMessage("");
+    let uploaded: BookCoverImage[] = [];
     try {
+      const pending = await bookCoverPicker.current?.uploadPending();
+      uploaded = pending?.images || [];
+      if (pending?.error) throw Error(pending.error);
+      const submitted = appendBookCovers(bookForm, uploaded);
       const root = api.endsWith("/") ? api.slice(0, -1) : api,
         r = await fetch(
           root +
@@ -1224,7 +1272,7 @@ export default function Home() {
             method: bookForm.slug ? "PUT" : "POST",
             headers,
             body: JSON.stringify({
-              ...bookForm,
+              ...submitted,
               extraction: {
                 ...bookForm.extraction,
                 copyright: bookForm.copyright || "",
@@ -1239,7 +1287,7 @@ export default function Home() {
       if (j.data?.status === 'pending') {
         const draft = j.data.draft;
         if (draft) {
-          acceptBookSave(bookForm, draft);
+          acceptBookSave(bookForm, { ...submitted, ...draft });
           setLibrary((items) => {
             const found = items.some(item => item.slug === draft.slug || item._pendingRequestId === j.data.requestId);
             return found ? items.map(item => item.slug === draft.slug || item._pendingRequestId === j.data.requestId ? { ...item, ...draft } : item) : [draft, ...items];
@@ -1259,9 +1307,10 @@ export default function Home() {
           books: current.books + 1,
           published: current.published + (j.data.published ? 1 : 0),
         }));
-      acceptBookSave(bookForm, j.data);
+      acceptBookSave(bookForm, { ...submitted, ...j.data, removedCoverImages: [] });
       setBookMessage(j.message);
     } catch (e) {
+      if (uploaded.length) setBookForm((current) => appendBookCovers(current, uploaded));
       setBookMessage(errorMessage(e) || "Unable to add book");
     } finally {
       setLoading(false);
@@ -1309,6 +1358,7 @@ export default function Home() {
         form.append("pdf", file);
         form.append("language", bookForm.language);
         form.append("languageCode", bookForm.languageCode);
+        form.append("bookTitle", file.name.replace(/\.pdf$/i, ""));
         const root = api.replace(/\/$/, ""),
           extracted = await fetch(root + "/api/admin/books/extract-pdf", {
             method: "POST",
@@ -1341,6 +1391,8 @@ export default function Home() {
             languageCode: bookForm.languageCode,
             coverImageUrl: "",
             coverImageKey: "",
+            coverImages: [],
+            removedCoverImages: [],
             content: report.text,
             pages: extractedParts,
             extraction: {
@@ -1426,6 +1478,7 @@ export default function Home() {
       if (!token) return;
       const params = new URLSearchParams(window.location.search);
       if (params.get("view") === "masala") setView("masala");
+      if (params.get("view") === "profile") setView("profile");
       const slug = params.get("editBook");
       if (!slug) return;
       setView("books");
@@ -2144,6 +2197,10 @@ export default function Home() {
             <NavIcon name='library' />
             <span>Masala</span>
           </button>
+          <button type="button" className={view === "profile" ? "active" : ""} onClick={() => setView("profile")}>
+            <NavIcon name="users" />
+            <span>My Profile</span>
+          </button>
           <button
             className={view === "security" ? "active" : ""}
             onClick={() => {
@@ -2170,6 +2227,7 @@ export default function Home() {
             sessionStorage.removeItem("deenislam_admin_email");
             setConnected(false);
             setToken("");
+            setAdminProfile(null);
             setPassword("");
             setMessage("");
           }}
@@ -2216,7 +2274,7 @@ export default function Home() {
               </div>
             </div>
           </header>
-        ) : (
+        ) : view !== "profile" ? (
           <header
             style={
               view === "masala"
@@ -2259,7 +2317,7 @@ export default function Home() {
               </span>
             </div>
           </header>
-        )}
+        ) : null}
         {view === "access-control" && (
           <section
             style={{
@@ -4330,6 +4388,17 @@ export default function Home() {
             </div>
           </section>
         )}
+        {view === "profile" && (
+          <AdminProfile
+            profile={adminProfile || { name: "", email, role: adminRole }}
+            api={api}
+            token={token}
+            onSaved={setAdminProfile}
+            onOverview={() => setView("overview")}
+            onChangePassword={() => { setChangeMessage(""); setView("security"); }}
+            onViewActivity={() => setView("my-activity")}
+          />
+        )}
         {view === "security" && (
           <section className='securityPanel'>
             <div className='securityCopy'>
@@ -4534,12 +4603,13 @@ export default function Home() {
                   <RichTextEditor
                     value={bookForm.description || ""}
                     onChange={(description) =>
-                      setBookForm({ ...bookForm, description })
+                      setBookForm((current) => ({ ...current, description }))
                     }
                     api={api.replace(/\/$/, "")}
                     token={token}
                     onMessage={setBookMessage}
                     recordId={`book-description:${bookForm.slug || "new"}:${bookForm.languageCode}`}
+                    bookTitle={bookMediaFolder()}
                     compact
                   />
                 </div>
@@ -4573,56 +4643,22 @@ export default function Home() {
                     }
                   />
                 </label>
-                <label className='bookWide coverUploader'>
+                <div className='bookWide coverUploader'>
                   <span>Cover image</span>
-                  <input
-                    type='file'
-                    accept='image/*'
-                    disabled={coverLoading}
-                    onChange={(e) => {
-                      void uploadCover(e.target.files?.[0] || null);
-                      e.currentTarget.value = "";
-                    }}
+                  <BookCoverImages
+                    key={bookForm.slug || bookForm.languageCode}
+                    api={api}
+                    ref={bookCoverPicker}
+                    canUpload={Boolean(bookForm.title.trim())}
+                    images={bookCoverImages(bookForm)}
+                    removed={bookForm.removedCoverImages || []}
+                    uploading={coverLoading}
+                    disabled={loading}
+                    onSelect={uploadCover}
+                    onRemove={(image) => changeBookCovers(image, false)}
+                    onRestore={(image) => changeBookCovers(image, true)}
                   />
-                  {bookForm.coverImageUrl && (
-                    <div className='coverPreview'>
-                      <img
-                        src={bookForm.coverImageUrl}
-                        alt='Book cover preview'
-                      />
-                      <div>
-                        <b>Cover uploaded</b>
-                        <small>JPG, PNG or WebP · Maximum 8 MB</small>
-                        <button
-                          type='button'
-                          onClick={() =>
-                            void deleteManagedImage(api, token, {
-                              key: bookForm.coverImageKey,
-                              url: bookForm.coverImageUrl,
-                            })
-                              .then(() =>
-                                setBookForm({
-                                  ...bookForm,
-                                  coverImageUrl: "",
-                                  coverImageKey: "",
-                                }),
-                              )
-                              .catch((error) => setBookMessage(errorMessage(error)))
-                          }
-                        >
-                          Remove image
-                        </button>
-                      </div>
-                    </div>
-                  )}{" "}
-                  {!bookForm.coverImageUrl && (
-                    <small>
-                      {coverLoading
-                        ? "Uploading image to AWS S3..."
-                        : "Choose a JPG, PNG or WebP cover. Maximum 8 MB."}
-                    </small>
-                  )}
-                </label>
+                </div>
                 {view === "book-library" && (
                   <>
                     <BookPdfUploader
@@ -4663,6 +4699,7 @@ export default function Home() {
                     token={token}
                     language={bookForm.language}
                     recordId={`book:${bookForm.slug || "new"}:${bookForm.languageCode}`}
+                    bookTitle={bookMediaFolder()}
                     onMessage={setBookMessage}
                     onChange={(pages, content) =>
                       setBookForm({ ...bookForm, pages, content })
@@ -5060,7 +5097,7 @@ export default function Home() {
                           <article key={book.slug}>
                             <div className='bookLibraryThumb'>
                               {book.coverImageUrl ? (
-                                <img src={book.coverImageUrl} alt='' />
+                                <img src={resolveManagedMediaUrl(book.coverImageUrl, api)} alt='' />
                               ) : (
                                 <span>
                                   {String(book.title || "BK").slice(0, 2)}

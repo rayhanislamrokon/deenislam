@@ -1,11 +1,12 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
+import { uploadManagedImage } from "../lib/imageUpload";
 import TaskSourceFields from "./TaskSourceFields";
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
@@ -212,7 +213,7 @@ export default function DailyPrayerControl() {
     setUploadingCard(index);
     setMessage("Uploading card image...");
     try {
-      const body = await uploadImageToS3(API, token(), file);
+      const body = await uploadManagedImage(API, token(), file);
       task(index, "imageUrl", body.publicUrl);
       task(index, "imageKey", body.key);
       setMessage("Card image uploaded. Save Plan to publish it.");
@@ -575,17 +576,12 @@ export default function DailyPrayerControl() {
                         Content ID / slug
                         <input value={item.contentId || ""} onChange={(e) => task(index, "contentId", e.target.value)} placeholder="Optional linked content" />
                       </label>
-                      <label className="wide cardImageField">
-                        Card image
-                        <input type="file" accept="image/*" disabled={uploadingCard === index} onChange={(e) => { void uploadTaskImage(index, e.target.files?.[0]); e.currentTarget.value = ""; }} />
-                        <small>{uploadingCard === index ? "Uploading image..." : item.imageUrl ? "Custom image ready" : "Choose JPG, PNG or WebP; type image is used when empty"}</small>
-                        {item.imageUrl ? (
-                          <span className="cardImagePreview">
-                            <img src={item.imageUrl} alt="Card preview" />
-                            <button type="button" onClick={() => void deleteManagedImage(API, token(), { key: item.imageKey, url: item.imageUrl }).then(() => { task(index, "imageUrl", ""); task(index, "imageKey", ""); }).catch((error) => setMessage(error.message))}>Remove image</button>
-                          </span>
-                        ) : null}
-                      </label>
+                      <div className="wide cardImageField">
+                        <span>Card image</span>
+                        <ImageUploadField imageUrl={item.imageUrl} imageKey={item.imageKey} uploading={uploadingCard === index}
+                          onSelect={(file) => void uploadTaskImage(index, file)}
+                          onImageChange={(url, key) => { task(index, "imageUrl", url); task(index, "imageKey", key); }} />
+                      </div>
                     </>
                   ) : null}
                   <label>

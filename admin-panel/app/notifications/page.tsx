@@ -1,9 +1,10 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
+import { uploadManagedImage } from "../lib/imageUpload";
 const API = (
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
   ).replace(/\/$/, ""),
@@ -115,7 +116,7 @@ export default function NotificationsAdmin() {
     setUploading(true);
     setMessage("Preparing notification image...");
     try {
-      const body = await uploadImageToS3(API, sessionStorage.getItem("deenislam_admin_token") || "", file);
+      const body = await uploadManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", file);
       (sectionDraft.markChanged(), setForm((current) => ({
         ...current,
         imageUrl: body.publicUrl,
@@ -298,41 +299,16 @@ export default function NotificationsAdmin() {
                 />
               </label>
             </div>
-            <label className="upload">
-              <span>
-                Notification image <em>Optional</em>
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploading}
-                onChange={(event) => {
-                  void upload(event.target.files?.[0]);
-                  event.currentTarget.value = "";
-                }}
-              />
-              <small>
-                {uploading
-                  ? "Converting and uploading..."
-                  : form.imageUrl
-                    ? "Custom image ready. Recommended ratio 2:1."
-                    : "JPG, PNG or WebP. Deen Islam logo is used when empty."}
-              </small>
-              {form.imageUrl && (
-                <div className="uploaded">
-                  <img src={form.imageUrl} alt="Uploaded notification" />
-                  <div>
-                    <b>Custom image selected</b>
-                    <button
-                      type="button"
-                      onClick={() => void deleteManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", { key: form.imageKey, url: form.imageUrl }).then(() => (sectionDraft.markChanged(), setForm({ ...form, imageUrl: "", imageKey: "" }))).catch((error) => setMessage(error.message))}
-                    >
-                      Use app logo instead
-                    </button>
-                  </div>
-                </div>
-              )}
-            </label>
+            <div className="upload">
+              <span>Notification image (optional)</span>
+              <ImageUploadField imageUrl={form.imageUrl} imageKey={form.imageKey} uploading={uploading}
+                help="Uploaded as WebP to Backblaze B2. Uses the Deen Islam logo when empty."
+                onSelect={(file) => void upload(file)}
+                onImageChange={(url, key) => {
+                  sectionDraft.markChanged();
+                  setForm((current) => ({ ...current, imageUrl: url, imageKey: key }));
+                }} />
+            </div>
           </div>
           <div className="previewLabel">
             <small>LIVE PREVIEW</small>

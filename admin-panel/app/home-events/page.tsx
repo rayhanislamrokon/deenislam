@@ -1,11 +1,12 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { deleteManagedImage, uploadImageToS3 } from "../lib/imageUpload";
+import { uploadManagedImage } from "../lib/imageUpload";
 
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002"
@@ -70,7 +71,7 @@ export default function HomeEventsAdmin() {
     setUploading(true);
     setMessage("Uploading event image...");
     try {
-      const body = await uploadImageToS3(API, sessionStorage.getItem("deenislam_admin_token") || "", file);
+      const body = await uploadManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", file);
       (sectionDraft.markChanged(), setForm((current) => ({
         ...current,
         imageUrl: body.publicUrl,
@@ -232,34 +233,16 @@ export default function HomeEventsAdmin() {
                 placeholder="/islamic-calendar or https://..."
               />
             </label>
-            <label className="wide upload">
-              Event image
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploading}
-                onChange={(event) => {
-                  void upload(event.target.files?.[0]);
-                  event.currentTarget.value = "";
-                }}
-              />
-              <small>
-                {uploading
-                  ? "Converting and uploading..."
-                  : "Recommended wide image: 900 × 360px. JPG, PNG or WebP."}
-              </small>
-              {form.imageUrl && (
-                <span>
-                  <img src={form.imageUrl} alt="Event card preview" />
-                  <button
-                    type="button"
-                    onClick={() => void deleteManagedImage(API, sessionStorage.getItem("deenislam_admin_token") || "", { key: form.imageKey, url: form.imageUrl }).then(() => (sectionDraft.markChanged(), setForm({ ...form, imageUrl: "", imageKey: "" }))).catch((error) => setMessage(error.message))}
-                  >
-                    Remove image
-                  </button>
-                </span>
-              )}
-            </label>
+            <div className="wide upload">
+              <span>Event image</span>
+              <ImageUploadField key={form.id || 'new'} imageUrl={form.imageUrl} imageKey={form.imageKey} uploading={uploading}
+                help="Uploaded as WebP to Backblaze B2. Recommended size 900 × 360 px."
+                onSelect={(file) => void upload(file)}
+                onImageChange={(url, key) => {
+                  sectionDraft.markChanged();
+                  setForm((current) => ({ ...current, imageUrl: url, imageKey: key }));
+                }} />
+            </div>
             <PublicationTargets value={(form as typeof form & { publicationTargets?: PublicationTarget[] }).publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm(current => ({ ...current, publicationTargets, published: publicationTargets.length > 0 })); }} />
           </div>
           <div

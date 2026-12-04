@@ -3,6 +3,7 @@ const { ObjectId } = require("mongodb");
 const { GoogleAuth, OAuth2Client } = require("google-auth-library");
 
 const PACKAGE = "com.digitalnexgen.deenislam";
+const AD_FREE = { planId: "ad-free", months: 1, productId: "enjoy_deen_islam_without_ads", basePlanId: "monthly" };
 const PROVIDER = "google_play";
 const publisher = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + PACKAGE;
 const publisherAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
@@ -59,7 +60,7 @@ function verifiedSubscription(response, mapping, now = new Date()) {
 function configuration() {
   const mapping = parseMapping(process.env.PLAY_BILLING_PLAN_MAP);
   const secret = process.env.PLAY_BILLING_SECRET || "";
-  return { mapping, key: secret.length >= 32 ? Buffer.from(digest(secret), "hex") : null };
+  return { mapping: [...mapping.filter(item => item.planId !== AD_FREE.planId && item.productId !== AD_FREE.productId), AD_FREE], key: secret.length >= 32 ? Buffer.from(digest(secret), "hex") : null };
 }
 
 const accountId = (key, userId) => crypto.createHmac("sha256", key).update("play-account:" + String(userId)).digest("hex");
@@ -80,7 +81,7 @@ function failure(status, message) {
   return Object.assign(new Error(message), { publicStatus: status });
 }
 
-function createPlayBillingRouter({ client, purchases, accounts, users, settings, optionalUserId, getPublisherClient = () => publisherAuth.getClient() }) {
+function createPlayBillingRouter({ client, purchases, accounts, users, optionalUserId, getPublisherClient = () => publisherAuth.getClient() }) {
   const router = require("express").Router();
   const rate = new Map();
   function hit(userId) {
@@ -107,12 +108,6 @@ function createPlayBillingRouter({ client, purchases, accounts, users, settings,
       return res.status(error.publicStatus || 503).json({ message: error.publicStatus ? error.message : "Google Play verification is temporarily unavailable. Try Restore Purchases later." });
     }
   };
-
-  async function activeMapping(mapping) {
-    const plans = await settings().findOne({ _id: "premium_plans" });
-    const ids = plans?.items?.length ? plans.items.filter(item => item.active !== false).map(item => item.id) : ["essential", "standard", "pro"];
-    return mapping.filter(item => ids.includes(item.planId));
-  }
 
   async function verify(token, userId, config, snapshot) {
     if (typeof token !== "string" || !/^[\x21-\x7e]{8,4096}$/.test(token)) throw failure(400, "Invalid Google Play purchase token.");
@@ -146,7 +141,7 @@ function createPlayBillingRouter({ client, purchases, accounts, users, settings,
           (obfuscated && obfuscated !== accountId(config.key, userId)) || (!row && !linked && !obfuscated)) {
         throw failure(409, "Google Play could not match the purchase to this Deen Islam account.");
       }
-      if (row?.verifiedAt > observedAt) return { status: row.subscriptionState, active: row.entitled && !row.superseded, expiresAt: row.expiresAt };
+      if (row?.verifiedAt > observedAt) return { status: row.subscriptionState, active: row.entitled && !row.superseded && row.expiresAt > observedAt, productId: row.productId, expiresAt: row.expiresAt };
       await purchases().updateOne(query, {
         $setOnInsert: {
           provider: PROVIDER, transactionId, userId, source: "google_play_verified",
@@ -163,14 +158,16 @@ function createPlayBillingRouter({ client, purchases, accounts, users, settings,
       if (linked && !item.pending && !row?.superseded) {
         await purchases().updateOne(linkedQuery, { $set: { superseded: true } }, { session });
       }
-      const top = await purchases().find({
-        provider: PROVIDER, userId, entitled: true, superseded: { $ne: true }, expiresAt: { $gt: observedAt },
-      }, { session }).sort({ expiresAt: -1, verifiedAt: -1 }).limit(1).next();
+      const activePurchases = { provider: PROVIDER, userId, entitled: true, superseded: { $ne: true }, expiresAt: { $gt: observedAt } };
+      const top = await purchases().find({ ...activePurchases, planId: { $ne: AD_FREE.planId } }, { session })
+        .sort({ expiresAt: -1, verifiedAt: -1 }).limit(1).next();
+      const adFree = await purchases().find({ ...activePurchases, planId: AD_FREE.planId }, { session })
+        .sort({ expiresAt: -1, verifiedAt: -1 }).limit(1).next();
       await accounts().updateOne({ ownerKey }, {
         $setOnInsert: { ownerKey, verificationUserId: crypto.randomUUID(), createdAt: observedAt },
-        $set: { playPremiumUntil: top?.expiresAt ?? null, playPremiumPlan: top?.planId ?? null, playPremiumUpdatedAt: observedAt },
+        $set: { playPremiumUntil: top?.expiresAt ?? null, playPremiumPlan: top?.planId ?? null, playPremiumUpdatedAt: observedAt, playAdFreeUntil: adFree?.expiresAt ?? null },
       }, { upsert: true, session });
-      return { status: item.state, active: item.active && !row?.superseded, expiresAt: item.expiresAt };
+      return { status: item.state, active: item.active && !row?.superseded, productId: item.productId, expiresAt: item.expiresAt };
     }));
 
     if (result.active && !item.acknowledged) {
@@ -191,17 +188,23 @@ function createPlayBillingRouter({ client, purchases, accounts, users, settings,
     return result;
   }
 
-  router.get("/api/account/google-play/catalog", guarded(async (_req, userId) => {
+  router.get("/api/account/google-play/catalog", guarded(async (req, userId) => {
     const config = configuration();
-    const items = config.key ? await activeMapping(config.mapping) : [];
-    if (!items.length) return { items, accountId: null };
+    if (!config.key || !config.mapping.length) {
+      throw failure(503, "Google Play subscriptions are not configured on the billing server.");
+    }
+    const items = req.query?.scope === "ad-free" ? [AD_FREE] : config.mapping.filter(item => item.planId !== AD_FREE.planId);
+    if (!items.length) {
+      throw failure(503, "No active Premium plans are linked to Google Play subscriptions.");
+    }
     await getPublisherClient();
     const id = accountId(config.key, userId), ownerKey = "user:" + String(userId);
     await accounts().updateOne({ ownerKey }, {
       $setOnInsert: { ownerKey, verificationUserId: crypto.randomUUID(), createdAt: new Date() },
       $set: { playObfuscatedAccountId: id },
     }, { upsert: true });
-    return { items, accountId: id };
+    const account = await accounts().findOne({ ownerKey });
+    return { items, accountId: id, adFreeUntil: account?.playAdFreeUntil ?? null };
   }));
   router.post("/api/account/google-play/verify", guarded(async (req, userId) => {
     const config = configuration();

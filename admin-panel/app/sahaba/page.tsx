@@ -1,10 +1,11 @@
 "use client";
+import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { HOME_LANGUAGES } from "../../../web/app/data/homeLanguages";
-import { deleteManagedImage } from "../lib/imageUpload";
+import { uploadManagedImage } from "../lib/imageUpload";
 import { commitRichTextUploads } from "../islamic-lifestyle/RichTextEditor";
 import BookPageBuilder from "../books/BookPageBuilder";
 const SAHABA_LANGUAGES = HOME_LANGUAGES.filter(
@@ -109,45 +110,26 @@ export default function SahabaAdmin() {
     if (!file) return;
     if (file.type && !file.type.startsWith("image/"))
       return setMessage("Choose a valid image file.");
-    const sourceType = file.type || "application/octet-stream";
     setSelectedCoverPreview((current) => {
       if (current.startsWith("blob:")) URL.revokeObjectURL(current);
       return URL.createObjectURL(file);
     });
     setUploading(true);
-    setCoverStatus(`Uploading ${file.name} and converting it to WebP...`);
+    setCoverStatus(`Uploading ${file.name}...`);
     setMessage("Uploading cover image...");
     try {
-      const r = await fetch(API + "/api/admin/books/cover-upload", {
-          method: "POST",
-          headers: headers(),
-          body: JSON.stringify({
-            fileName: file.name,
-            contentType: sourceType,
-          }),
-        }),
-        j = await json(r);
-      if (!r.ok) throw Error(j.message);
-      const put = await fetch(j.data.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": sourceType },
-        body: file,
-      });
-      if (!put.ok) {
-        const failure = await put.json().catch(() => ({}));
-        throw Error(failure.message || "Cover upload failed.");
-      }
+      const { publicUrl, key } = await uploadManagedImage(API, token(), file);
       setForm((x: any) => ({
         ...x,
-        coverImageUrl: j.data.publicUrl,
-        coverImageKey: j.data.key,
+        coverImageUrl: publicUrl,
+        coverImageKey: key,
       }));
-      setCoverStatus(`${file.name} uploaded successfully as WebP.`);
-      setMessage("Cover converted to WebP and uploaded successfully.");
+      setCoverStatus(`${file.name} uploaded successfully.`);
+      setMessage("Cover uploaded successfully.");
     } catch (e: any) {
       const detail = String(e.message || "Cover upload failed.");
       const friendly = /credentials|credential provider/i.test(detail)
-        ? "AWS credentials are missing. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to server/.env, save it, then restart the backend."
+        ? "Backblaze B2 credentials are missing or invalid. Check the server configuration."
         : detail;
       setCoverStatus(friendly);
       setMessage(friendly);
@@ -155,41 +137,13 @@ export default function SahabaAdmin() {
       setUploading(false);
     }
   }
-  async function removeCover() {
-    if (!form.coverImageKey && !form.coverImageUrl) {
-      if (selectedCoverPreview.startsWith("blob:"))
-        URL.revokeObjectURL(selectedCoverPreview);
-      setSelectedCoverPreview("");
-      setCoverStatus("");
-      return;
-    }
-    setUploading(true);
-    setMessage("Removing cover image...");
-    try {
-      const cleared = { ...form, coverImageUrl: "", coverImageKey: "" };
-      if (form.slug) {
-        const response = await fetch(
-          API + "/api/admin/library-books/" + encodeURIComponent(form.slug),
-          { method: "PUT", headers: headers(), body: JSON.stringify(cleared) },
-        );
-        const body = await json(response);
-        if (!response.ok) throw Error(body.message || "Unable to update biography.");
-      }
-      await deleteManagedImage(API, token(), {
-        key: form.coverImageKey,
-        url: form.coverImageUrl,
-      });
-      setForm(cleared);
-      if (selectedCoverPreview.startsWith("blob:"))
-        URL.revokeObjectURL(selectedCoverPreview);
-      setSelectedCoverPreview("");
-      setMessage("Cover removed from the biography and AWS S3.");
-      if (form.slug) await load();
-    } catch (e: any) {
-      setMessage(e.message || "Unable to remove the cover image.");
-    } finally {
-      setUploading(false);
-    }
+  function changeCover(url: string, key: string) {
+    sectionDraft.markChanged();
+    setForm((current: any) => ({ ...current, coverImageUrl: url, coverImageKey: key }));
+    if (selectedCoverPreview.startsWith("blob:"))
+      URL.revokeObjectURL(selectedCoverPreview);
+    setSelectedCoverPreview("");
+    setCoverStatus("");
   }
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -381,16 +335,11 @@ export default function SahabaAdmin() {
                 required
               />
             </label>
-            <label className="wide cover">
+            <div className="wide cover">
               <span>Cover image</span>
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploading}
-                onChange={(e) => {
-                  void upload(e.target.files?.[0] || null);
-                }}
-              />
+              <ImageUploadField key={form.slug || form.languageCode} imageUrl={form.coverImageUrl} imageKey={form.coverImageKey} uploading={uploading}
+                onSelect={(file) => void upload(file)}
+                onImageChange={changeCover} />
               {coverStatus && (
                 <small className={form.coverImageUrl ? "coverStatus success" : "coverStatus"}>
                   {coverStatus}
@@ -413,8 +362,8 @@ export default function SahabaAdmin() {
                     </b>
                     <small>
                       {form.coverImageUrl
-                        ? "Stored as an optimized WebP image in AWS S3."
-                        : "This preview is local. Fix the error above to upload it to S3."}
+                        ? "This cover will be used when you save the biography."
+                        : "This preview is local. Fix the error above to upload it."}
                     </small>
                     <div className="previewParts">
                       <span>
@@ -422,17 +371,10 @@ export default function SahabaAdmin() {
                       </span>
                       <b>Profile → Parts → Full reader</b>
                     </div>
-                    <button
-                      type="button"
-                      disabled={uploading}
-                      onClick={() => void removeCover()}
-                    >
-                      {uploading ? "Working..." : "Delete image"}
-                    </button>
                   </div>
                 </div>
               )}
-            </label>
+            </div>
             <div className="wide editor">
               <BookPageBuilder
                 pages={form.pages || []}

@@ -11,6 +11,7 @@ type SubPage = {
 type Page = {
   number: number;
   title?: string;
+  description?: string;
   reference?: string;
   text?: string;
   markdown?: string;
@@ -25,6 +26,7 @@ type Props = {
   token: string;
   language: string;
   recordId: string;
+  bookTitle?: string;
   kind?: "book" | "structured-book" | "biography";
   onMessage: (value: string) => void;
   onChange: (pages: Page[], content: string) => void;
@@ -41,6 +43,7 @@ export default function BookPageBuilder({
   token,
   language,
   recordId,
+  bookTitle,
   kind = "book",
   onMessage,
   onChange,
@@ -218,6 +221,15 @@ export default function BookPageBuilder({
                   onChange={(e) => update(index, { reference: e.target.value })}
                 />
               </label>
+              <label style={{ gridColumn: "1 / -1" }}>
+                Part description (optional)
+                <input
+                  value={part.description || ""}
+                  maxLength={500}
+                  placeholder="Short description shown under the part name"
+                  onChange={(e) => update(index, { description: e.target.value })}
+                />
+              </label>
             </div>
             {structured ? (
               <div className="subPages">
@@ -243,6 +255,7 @@ export default function BookPageBuilder({
                       onChange={(html) => updateSub(index, pageIndex, html)}
                       api={api}
                       token={token}
+                      bookTitle={bookTitle}
                       onMessage={onMessage}
                       recordId={`${recordId}:part:${index + 1}:page:${pageIndex + 1}`}
                       largeText
@@ -265,6 +278,7 @@ export default function BookPageBuilder({
                 }
                 api={api}
                 token={token}
+                bookTitle={bookTitle}
                 onMessage={onMessage}
                 recordId={`${recordId}:page:${index + 1}`}
                 largeText

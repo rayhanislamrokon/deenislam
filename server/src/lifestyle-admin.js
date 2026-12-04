@@ -2,7 +2,7 @@ const { publicationFields, visibleOnPlatform } = require("./publication-targets"
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
+const { cleanupReplacedImages, deleteStoredImages } = require("./s3-books");
 
 const clean = (value, max = 1000) =>
   String(value ?? "")
@@ -20,6 +20,7 @@ const structuredPages = (value) =>
     ? value.slice(0, 100).map((part, partIndex) => ({
         number: partIndex + 1,
         title: clean(part?.title, 180) || `Part ${partIndex + 1}`,
+        description: clean(part?.description, 500),
         reference: clean(part?.reference, 500),
         pages: (Array.isArray(part?.pages) && part.pages.length
           ? part.pages
@@ -310,8 +311,8 @@ function createLifestyleRouter(getCollection, adminKey, jwtSecret) {
         );
       if (!result)
         return res.status(404).json({ message: "Chapter not found." });
-      await deleteReplacedImages(existing, result);
-      res.json({ data: publicItem(result, "en", true) });
+      const cleanup = await cleanupReplacedImages(existing, result);
+      res.json({ data: publicItem(result, "en", true), message: "Content saved." + cleanup });
     } catch (e) {
       res.status(500).json({ message: "Unable to update chapter." });
     }

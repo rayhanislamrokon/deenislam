@@ -1,7 +1,7 @@
 const { publicationFields, visibleOnPlatform } = require("./publication-targets");
 ﻿const express = require("express");
 const jwt = require("jsonwebtoken");
-const { deleteReplacedImages, deleteStoredImages } = require("./s3-books");
+const { cleanupReplacedImages, deleteStoredImages } = require("./s3-books");
 const STATIC_HADITHS = require("../../web/app/data/hadeethenc-en.json");
 const { findCommentary, transliterateArabic } = require("./hadith-admin");
 
@@ -637,8 +637,8 @@ function createDailyPrayerRouter(
         { upsert: true },
       );
       const item = await getCollection().findOne({ date });
-      await deleteReplacedImages(existing, item);
-      res.json({ data: publicPlan(item), message: "Daily Prayer plan saved." });
+      const cleanup = await cleanupReplacedImages(existing, item);
+      res.json({ data: publicPlan(item), message: "Daily Prayer plan saved." + cleanup });
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Unable to save Daily Prayer plan." });

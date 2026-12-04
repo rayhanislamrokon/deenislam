@@ -30,7 +30,7 @@ test("SSV verifies the original query bytes and rejects tampering and duplicate 
   assert.equal(await verifySsv(request("user_id=one&user_id=two"), keys), null);
   assert.equal(await verifySsv({ originalUrl: signed.originalUrl + "&user_id=another" }, keys), null);
 });
-test("mobile reward endpoints enforce sign-in, ad unit, daily limits and replay protection", async () => {
+test("mobile reward endpoints enforce sign-in, ad unit, multiple same-day batches, cooldown and replay protection", async t => {
   const { registerCoinRewards } = require("./coin-rewards");
   const previousUnit = process.env.ADMOB_ANDROID_REWARDED_AD_UNIT_ID;
   process.env.ADMOB_ANDROID_REWARDED_AD_UNIT_ID = "ca-app-pub-1234567890123456/1234567890";
@@ -83,14 +83,38 @@ test("mobile reward endpoints enforce sign-in, ad unit, daily limits and replay 
     }
     assert.equal((await complete("wrong_unit", 0, { ad_unit: "000" })).code, 400);
     assert.equal((await complete("missing_account", 0, { user_id: crypto.randomUUID() })).code, 400);
-    for (let i = 0; i <= rules.dailyCompletedAdsLimit; i++) {
-      assert.equal((await complete("same_day_" + i)).code, 200);
+    const clock = t.mock.method(Date, "now", () => Date.parse("2026-11-28T06:00:00Z"));
+    const start = Date.now();
+    for (let i = 0; i < rules.adsRequired; i++) {
+      assert.equal((await complete("first_batch_" + i)).code, 200);
     }
-    assert.equal((await complete("same_day_0")).code, 200);
-    assert.equal(account.coinAdsVerified, rules.dailyCompletedAdsLimit);
-    assert.equal(completed.get("same_day_" + rules.dailyCompletedAdsLimit).status, "daily_limit");
-    assert.equal((await complete("yesterday", 1)).code, 200);
-    assert.equal(account.coinAdsVerified, rules.dailyCompletedAdsLimit + 1);
+    assert.equal((await complete("first_batch_0")).code, 200);
+    assert.equal(account.coinAdsVerified, rules.adsRequired);
+    assert.equal(account.coinBalance, rules.coinsPerBatch);
+    const cooldownUntil = Number(account.coinAdCooldownUntil);
+    assert.equal(cooldownUntil - start, 120_000);
+
+    clock.mock.mockImplementation(() => cooldownUntil - 1);
+    assert.equal((await complete("too_soon")).code, 200);
+    assert.equal(completed.get("too_soon").status, "cooldown");
+    assert.equal(account.coinAdProgress, 0);
+
+    clock.mock.mockImplementation(() => cooldownUntil);
+    for (let i = 0; i < rules.adsRequired; i++) {
+      assert.equal((await complete("second_batch_" + i)).code, 200);
+    }
+    assert.equal(account.coinAdsVerified, rules.adsRequired * 2);
+    assert.equal(account.coinBalance, rules.coinsPerBatch * 2);
+
+    clock.mock.mockImplementation(() => cooldownUntil + 120_000);
+    assert.equal((await complete("third_batch")).code, 200);
+    assert.equal(completed.get("third_batch").status, "verified");
+    assert.equal(account.coinAdProgress, 1);
+
+    clock.mock.mockImplementation(() => start + 86_400_000);
+    const nextDay = (await call(summary, { ownerKey: account.ownerKey })).body.data;
+    assert.equal(nextDay.coinBalance, rules.coinsPerBatch * 2);
+    assert.equal(nextDay.completed, 1);
   } finally {
     if (previousUnit === undefined) delete process.env.ADMOB_ANDROID_REWARDED_AD_UNIT_ID;
     else process.env.ADMOB_ANDROID_REWARDED_AD_UNIT_ID = previousUnit;

@@ -17,6 +17,7 @@ type LifestylePage = {
   originalPage?: number;
   title?: string;
   reference?: string;
+  description?: string;
   text?: string;
   markdown?: string;
   pages?: Array<{

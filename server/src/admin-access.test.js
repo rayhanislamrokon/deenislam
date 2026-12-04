@@ -45,7 +45,8 @@ test('each content assignment can read its own route without other section acces
   assert.equal(allowed(user,'/api/admin/team','GET'),false,section);
   assert.equal(allowed(user,'/api/admin/users','GET'),false,section);
  }
- for(const permission of ['books.manage','pdf_books.manage','sahaba.manage','amol.manage'])assert.equal(allowed({permissions:[permission]},'/api/admin/books/cover-upload','POST'),true,permission);
+ for(const permission of ['books.manage','pdf_books.manage','sahaba.manage','amol.manage','hadith.manage','tafsir.manage','lifestyle.manage','prophets.manage','islamic_history.manage','duas.manage','blogs.manage','daily_prayer.manage','notifications.manage'])assert.equal(allowed({permissions:[permission]},'/api/admin/books/cover-upload','POST'),true,permission);
+ assert.equal(allowed({permissions:['dashboard.view']},'/api/admin/books/cover-upload','POST'),false);
 });
 
 test('Amol and combined category assignments see only their assigned library content',async()=>{
