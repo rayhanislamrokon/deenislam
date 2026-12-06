@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const {ObjectId} = require('mongodb');
 const {createBookCoverUpload, adminProfileImageUrl, deleteBookCover, promoteDraftMedia} = require('./s3-books');
+const {publicTeamProfile, defaultFounder} = require('./team-management');
 
 function adminProfile(account, fallbackEmail) {
   return {
@@ -8,18 +9,22 @@ function adminProfile(account, fallbackEmail) {
     email: account.email || fallbackEmail || '',
     role: account.role,
     title: account.profileTitle || '',
+    description: account.profileDescription || '',
     avatarUrl: account.profileImageUrl || '',
     joinedAt: account.createdAt || null,
   };
 }
 
 async function updateOwnProfile(admins, account, body, fallbackEmail, res) {
-  const {name, title, imageKey, imageReceipt} = body || {};
+  const {name, title, description, imageKey, imageReceipt} = body || {};
+  if (description !== undefined && (typeof description !== 'string' || description.trim().length > 500))
+    return res.status(400).json({message:'Keep the description within 500 characters.'});
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 ||
       typeof title !== 'string' || title.trim().length > 100) {
     return res.status(400).json({message:'Enter a full name and keep the name and role title within 100 characters.'});
   }
   const update = {name:name.trim(), profileTitle:title.trim(), updatedAt:new Date()};
+  if (description !== undefined) update.profileDescription = description.trim();
   if (imageKey !== undefined) {
     const avatarUrl = imageKey === '' ? '' : adminProfileImageUrl(String(account._id), imageKey, imageReceipt);
     if (imageKey !== '' && !avatarUrl) return res.status(400).json({message:'Upload a valid profile image before saving.'});
@@ -27,10 +32,15 @@ async function updateOwnProfile(admins, account, body, fallbackEmail, res) {
     update.profileImageUrl = avatarUrl;
   }
   const media = await promoteDraftMedia(update);
+  const image = imageKey ?? account.profileImageKey ?? '';
+  const teamRequest = update.profileTitle && image ? {
+    id: new ObjectId(), name: update.name, title: update.profileTitle, description: update.profileDescription ?? account.profileDescription, imageKey: image, submittedAt: new Date(),
+  } : null;
   let previous;
   try {
     previous = await admins.findOneAndUpdate(
-      {_id:account._id, active:true}, {$set:update}, {returnDocument:'before'},
+      {_id:account._id, active:true, updatedAt: account.updatedAt === undefined ? {$exists:false} : account.updatedAt},
+      {$set:{...update, teamRequest}}, {returnDocument:'before'},
     );
   } catch (error) {
     await media.rollback();
@@ -38,36 +48,38 @@ async function updateOwnProfile(admins, account, body, fallbackEmail, res) {
   }
   if (!previous) {
     await media.rollback();
-    return res.status(401).json({message:'Admin account is inactive or unavailable.'});
+    return res.status(409).json({message:'Your profile changed during save. Reopen My Profile and try again.'});
   }
   await media.commit().catch((error) => console.error('Profile media finalization failed:', error?.name));
-  if (imageKey !== undefined && previous.profileImageKey && previous.profileImageKey !== imageKey) {
+  if (imageKey !== undefined && previous.profileImageKey && previous.profileImageKey !== imageKey &&
+      previous.publishedTeamProfile?.imageKey !== previous.profileImageKey) {
     try {
       await deleteBookCover(previous.profileImageKey, true);
     } catch (error) {
       console.error('Profile image cleanup failed:', error?.name);
     }
   }
-  return res.json({data:adminProfile({...previous, ...update}, fallbackEmail)});
+  return res.json({data:adminProfile({...previous, ...update}, fallbackEmail), teamReviewQueued:Boolean(teamRequest)});
 }
 
-function createPublicTeamHandler(getAdmins, founderEmail) {
+function createPublicTeamHandler(getAdmins, founderEmail, getMembers) {
   const founder = String(founderEmail || '').trim().toLowerCase();
   return async (_req, res) => {
     try {
-      const accounts = await getAdmins().find(
-        {active:true, role:{$in:['super_admin','admin','moderator']}},
-        {projection:{_id:0, name:1, email:1, profileTitle:1, profileImageKey:1}},
-      ).sort({name:1}).toArray();
-      const data = accounts.map((account) => ({
-        name:typeof account.name === 'string' ? account.name.trim() : '',
-        title:typeof account.profileTitle === 'string' ? account.profileTitle.trim() : '',
-        avatarPath:account.profileImageKey
-          ? '/api/media/' + account.profileImageKey.split('/').map(encodeURIComponent).join('/')
-          : '',
-        featured:Boolean(founder && account.email?.toLowerCase() === founder),
-      }));
-      res.set('Cache-Control', 'no-store').json({data});
+      const [accounts, members, founderAccount] = await Promise.all([
+        getAdmins().find({active:true, "publishedTeamProfile.name":{$type:"string"}},
+          {projection:{email:1,publishedTeamProfile:1}}).toArray(),
+        getMembers().find({}).toArray(),
+        getAdmins().findOne({email:founder}, {projection:{teamProfileRemoved:1}}),
+      ]);
+      const data = [
+        ...accounts.map(({email, publishedTeamProfile}) => publicTeamProfile(publishedTeamProfile, email?.toLowerCase() === founder)),
+        ...members.map((member) => publicTeamProfile(member)),
+      ].sort((a,b) => Number(b.featured)-Number(a.featured) || a.name.localeCompare(b.name));
+      if (!founderAccount?.teamProfileRemoved && !data.some((profile) => profile.featured)) {
+        data.unshift(publicTeamProfile(defaultFounder, true));
+      }
+      res.set('Cache-Control', 'no-store').json({data, showDefaultFounder:!founderAccount?.teamProfileRemoved});
     } catch {
       res.status(503).json({message:'Team profiles are temporarily unavailable.'});
     }
@@ -129,7 +141,7 @@ function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
       const account = await getAdmins().findOne(query);
       if(!account || account.active !== true) return res.status(401).json({message:'Admin account is inactive or unavailable.'});
       const permissions = account.role === 'super_admin' ? ['*'] : Array.isArray(account.permissions) ? account.permissions : [];
-      const current = {...claims, adminRole:account.role, permissions};
+      const current = {...claims, adminId:String(account._id), adminRole:account.role, permissions};
       if(!allowed(current,req.path,req.method)) return res.status(403).json({message:'This team account does not have access to this section.'});
       if(req.path === '/api/admin/profile/image-upload' && req.method === 'POST') {
         const profileOwner = String(account._id);

@@ -5,12 +5,13 @@ import { DeenIcon } from "./DeenIcon";
 import styles from "./DeenIslamTeam.module.css";
 import VolunteerForm from "./VolunteerForm";
 
-type TeamMember = { name: string; title: string; avatarPath: string; featured: boolean };
+type TeamMember = { name: string; title: string; description?: string; avatarPath: string; featured: boolean };
 const teamApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 
 export default function DeenIslamTeam() {
   const [profiles, setProfiles] = useState<TeamMember[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [showDefaultFounder, setShowDefaultFounder] = useState(true);
   const [showVolunteerForm, setShowVolunteerForm] = useState(false);
   const formRegion = useRef<HTMLDivElement>(null);
   const joinButton = useRef<HTMLButtonElement>(null);
@@ -34,10 +35,11 @@ export default function DeenIslamTeam() {
       try {
         const response = await fetch(teamApi + "/api/deen-islam-team", { signal: current.signal, cache: "no-store" });
         if (!response.ok) throw Error("Team profiles unavailable");
-        const { data } = await response.json();
+        const { data, showDefaultFounder } = await response.json();
         if (!Array.isArray(data)) throw Error("Invalid team response");
         if (!current.signal.aborted) {
           setProfiles(data);
+          setShowDefaultFounder(showDefaultFounder !== false);
           setLoadFailed(false);
         }
       } catch {
@@ -56,6 +58,7 @@ export default function DeenIslamTeam() {
     };
   }, []);
   const founder = profiles?.find((profile) => profile.featured);
+  const founderDescription = founder?.description?.trim() || "Leads product vision and platform development.";
   if (showVolunteerForm) {
     return (
       <div ref={formRegion} tabIndex={-1} aria-label="Volunteer registration">
@@ -79,7 +82,7 @@ export default function DeenIslamTeam() {
         <p>Building a helpful Islamic platform with sincerity, knowledge, and care.</p>
       </header>
 
-      <article className={styles.founder}>
+      {(founder || showDefaultFounder) && <article className={styles.founder}>
         <div className={styles.founderFrame}>
           <img className={styles.founderPhoto}
             src={founder?.avatarPath ? teamApi + founder.avatarPath : "/images/deen-team-founder-rayhan.jpg"}
@@ -88,9 +91,9 @@ export default function DeenIslamTeam() {
         <div className={styles.founderCopy}>
           <span className={styles.role}><DeenIcon name="Crown" size={17} /> {founder?.title || "Founder & Developer"}</span>
           <h3>{founder?.name || "Rayhan Islam Rokon"}</h3>
-          <p>Leads product vision and platform development.</p>
+          {founderDescription && <p>{founderDescription}</p>}
         </div>
-      </article>
+      </article>}
 
       {loadFailed && <p role="status" className={styles.teamStatus}>Team profiles are temporarily unavailable.</p>}
       <div className={styles.cards} aria-label="Team members">
@@ -104,6 +107,7 @@ export default function DeenIslamTeam() {
             <div>
               <h3>{member.name}</h3>
               {member.title && <p>{member.title}</p>}
+              {member.description && <p>{member.description}</p>}
             </div>
           </article>
         ))}

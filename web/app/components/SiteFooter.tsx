@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 interface SiteFooterProps {
@@ -38,6 +39,7 @@ const company = [
   [FileText, "Blogs"],
   [GraduationCap, "Scholars"],
   [Users, "Community"],
+  [UsersRound, "Deen Islam Team"],
 ] as const;
 const support = [
   [CircleHelp, "Help Center"],

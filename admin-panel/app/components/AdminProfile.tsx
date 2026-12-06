@@ -6,6 +6,7 @@ import { resolveManagedMediaUrl, uploadManagedImage } from "../lib/imageUpload";
 import styles from "./AdminProfile.module.css";
 
 export type AdminProfileDetails = {
+  description?: string;
   name: string;
   email: string;
   role: string;
@@ -36,19 +37,18 @@ async function cropProfilePhoto(file: File, { zoom, x, y }: PhotoCrop) {
 }
 
 export default function AdminProfile({
-  profile, api, token, onSaved, onOverview, onChangePassword, onViewActivity,
+  profile, api, token, onSaved, onOverview,
 }: {
   profile: AdminProfileDetails;
   api: string;
   token: string;
   onSaved: (profile: AdminProfileDetails) => void;
   onOverview: () => void;
-  onChangePassword: () => void;
-  onViewActivity: () => void;
 }) {
   const { name, email, role } = profile;
   const [fullName, setFullName] = useState(name);
   const [title, setTitle] = useState(profile.title || "");
+  const [description, setDescription] = useState(profile.description || "");
   const [file, setFile] = useState<File | null>(null);
   const [crop, setCrop] = useState(defaultCrop);
   const [previewUrl, setPreviewUrl] = useState("");
@@ -56,6 +56,7 @@ export default function AdminProfile({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [teamReviewQueued, setTeamReviewQueued] = useState(false);
   const [draggingPhoto, setDraggingPhoto] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const uploaded = useRef<{ file: File; crop: PhotoCrop; key: string; receipt: string } | null>(null);
@@ -91,6 +92,7 @@ export default function AdminProfile({
   function resetForm() {
     setFullName(name);
     setTitle(profile.title || "");
+    setDescription(profile.description || "");
     setFile(null);
     setCrop(defaultCrop);
     setRemoveImage(false);
@@ -140,16 +142,19 @@ export default function AdminProfile({
       const response = await fetch(api.replace(/\/$/, "") + "/api/admin/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ name: fullName, title, imageKey, imageReceipt }),
+        body: JSON.stringify({ name: fullName, title, description, imageKey, imageReceipt }),
       });
       const result = await response.json();
       if (!response.ok) throw Error(result.message || "Unable to save your profile.");
       onSaved(result.data);
       setFullName(result.data.name);
       setTitle(result.data.title || "");
+      setDescription(result.data.description || "");
       uploaded.current = null;
       setFile(null);
       setRemoveImage(false);
+      setTeamReviewQueued(result.teamReviewQueued === true);
+      if (result.teamReviewQueued) window.postMessage("deen-content-requests-updated", window.location.origin);
       setSaved(true);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Unable to save your profile.");
@@ -199,12 +204,6 @@ export default function AdminProfile({
           <div><DeenIcon name="Privacy" /><div><dt>Access role</dt><dd>{roleLabel}</dd></div></div>
         </dl>
       </div>
-      <div className={styles.body}>
-        <nav className={styles.menu} aria-label="Profile settings">
-          <a href="#profile-information" aria-current="page"><DeenIcon name="Community" /> Profile Information</a>
-          <button type="button" onClick={onChangePassword} disabled={saving}><DeenIcon name="Lock" /> Change Password</button>
-          <button type="button" onClick={onViewActivity} disabled={saving}><DeenIcon name="History" /> My Activity Log</button>
-        </nav>
         <form className={styles.editor} onSubmit={saveProfile}>
           <header className={styles.editorTitle} id="profile-information">
             <span className={styles.iconTile}><DeenIcon name="Edit Profile" size={27} /></span>
@@ -222,6 +221,10 @@ export default function AdminProfile({
               </span>
             </label>
           </div>
+          <label className={styles.descriptionField}>
+            <span>Short description <small>{description.length} / 500</small></span>
+            <textarea value={description} onChange={(event) => { setDescription(event.target.value); setSaved(false); }} maxLength={500} rows={3} disabled={saving} placeholder="Write a short introduction for the team page" />
+          </label>
           <div className={styles.photoField}>
             <span>Profile photo</span>
             <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={saving}
@@ -230,7 +233,7 @@ export default function AdminProfile({
                 event.currentTarget.value = "";
                 selectPhoto(next);
               }} />
-            <button type="button" className={styles.dropzone} data-dragging={draggingPhoto} data-selected={Boolean(file)} disabled={saving} onClick={() => photoInput.current?.click()}
+            <button type="button" className={styles.dropzone} data-dragging={draggingPhoto} data-selected={Boolean(file || avatarUrl)} disabled={saving} onClick={() => photoInput.current?.click()}
               onDragOver={(event) => { event.preventDefault(); if (!saving) setDraggingPhoto(true); }}
               onDragLeave={(event) => {
                 if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDraggingPhoto(false);
@@ -240,9 +243,11 @@ export default function AdminProfile({
                 setDraggingPhoto(false);
                 selectPhoto(event.dataTransfer.files?.[0]);
               }}>
-              <DeenIcon name="Upload photo" size={file ? 23 : 44} />
+              {avatarUrl && !file
+                ? <img className={styles.currentPhoto} src={avatarUrl} alt="" />
+                : <DeenIcon name="Upload photo" size={file ? 23 : 38} />}
               <span>
-                <strong>{file ? "Change photo" : "Drag & drop an image here, or click to choose"}</strong>
+                <strong>{file || avatarUrl ? "Change photo" : "Upload a profile photo"}</strong>
                 <small>{file?.name || "JPG, PNG or WebP · Max size 5 MB"}</small>
               </span>
             </button>
@@ -283,15 +288,16 @@ export default function AdminProfile({
               setFile(null); setRemoveImage(true); setSaved(false); uploaded.current = null;
             }}>Remove Photo</button>}
           </div>
-          <p className={styles.teamVisibility}>Your name, role title, and profile photo appear on the Deen Islam Team page.</p>
+          <p className={styles.teamVisibility}>Your name, role title, description and photo appear on the Deen Islam Team page after Super Admin approval.</p>
           {error && <p className={styles.error} role="alert">{error}</p>}
-          {saved && <p className={styles.status} role="status">Profile saved.</p>}
+          {saved && <p className={styles.status} role="status">{teamReviewQueued
+            ? "Profile saved and sent to Super Admin for public team review."
+            : "Profile saved. Add a role title and profile photo to submit it for public team review."}</p>}
           <div className={styles.actions}>
             <button type="submit" disabled={saving}><DeenIcon name="Save" size={19} /> {saving ? "Saving…" : "Save Profile"}</button>
             <button type="button" className={styles.cancel} disabled={saving} onClick={resetForm}><DeenIcon name="Close" size={19} /> Cancel</button>
           </div>
         </form>
-      </div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 const { isPublishedOnPlatform } = require("./publication-targets");
 const { createWebGeolocation } = require("./web-geolocation");
 const { createAdminAccess, createPublicTeamHandler } = require("./admin-access");
+const { createTeamManagement } = require("./team-management");
 const { createWebInsightsRouter } = require("./web-insights");
 const { createContentApprovalRouter } = require("./content-approval");
 const express = require("express");
@@ -147,7 +148,8 @@ let users,
   notificationDeliveries,
   billingTransactions,
   newsletterSubscribers,
-  volunteerApplications;
+  volunteerApplications,
+  publicTeamMembers;
 let homeEvents;
 let blogsContent;
 let masalaContent;
@@ -1123,9 +1125,9 @@ app.put("/api/tasbih/progress", async (req, res) => {
   }
 });
 app.use(createAdminAccess(() => adminUsers, jwtSecret, process.env.ADMIN_API_KEY, () => books));
-app.get("/api/deen-islam-team", createPublicTeamHandler(
-  () => adminUsers, process.env.TEAM_FOUNDER_EMAIL || "mdrokon909000@gmail.com",
-));
+const teamFounderEmail = process.env.TEAM_FOUNDER_EMAIL || "mdrokon909000@gmail.com";
+app.get("/api/deen-islam-team", createPublicTeamHandler(() => adminUsers, teamFounderEmail, () => publicTeamMembers));
+app.use(createTeamManagement(() => adminUsers, () => publicTeamMembers, teamFounderEmail));
 app.use(createContentSyncRouter(() => appSettings));
 app.use(createContentApprovalRouter(() => contentRequests, jwtSecret, port, () => adminAuditLogs));
 app.use(saveDraftMedia);
@@ -1882,6 +1884,7 @@ async function start() {
   tafsirContent = db.collection("tafsir_content");
   appSettings = db.collection("app_settings");
   adminUsers = db.collection("admin_users");
+  publicTeamMembers = db.collection("public_team_members");
   deviceInstallations = db.collection("device_installations");
   analyticsEvents = db.collection("analytics_events");
   tasbihProgress = db.collection("tasbih_progress");

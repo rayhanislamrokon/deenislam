@@ -45,6 +45,7 @@ const bookDescriptionSummary = (value: string) => {
 };
 import MasalaAdmin from "./masala/page";
 import VolunteerApplications from "./volunteer-applications/page";
+import TeamProfileManager from "./components/TeamProfileManager";
 import RichTextEditor, {
   commitRichTextUploads,
 } from "./islamic-lifestyle/RichTextEditor";
@@ -354,6 +355,7 @@ export default function Home() {
       | "notifications"
       | "newsletter"
       | "volunteer-applications"
+      | "team-profiles"
       | "blogs"
       | "masala"
       | "amol"
@@ -401,7 +403,7 @@ export default function Home() {
     if (!token) return;
     const permissions = tokenPermissions(token);
     const sections = [
-      ...(adminRole === "super_admin" ? ["content-requests"] : []),
+      ...(adminRole === "super_admin" ? ["content-requests", "team-profiles"] : []),
       ...(hasPermission(permissions, "deletions.review") ? ["deletion-requests", "user-deletion-requests"] : []),
       ...(hasPermission(permissions, "volunteers.manage") ? ["volunteer-applications"] : []),
     ];
@@ -2103,6 +2105,13 @@ export default function Home() {
             <span>Volunteer Applications</span>
             {requestBadge("volunteer-applications")}
           </button>
+          {adminRole === "super_admin" && (
+            <button className={view === "team-profiles" ? "active" : ""} onClick={() => setView("team-profiles")}>
+              <NavIcon name="publicTeam" />
+              <span>Deen Islam Team</span>
+              {requestBadge("team-profiles")}
+            </button>
+          )}
           <button
             data-permission='blogs.manage'
             className={view === "blogs" ? "active" : ""}
@@ -2720,6 +2729,7 @@ export default function Home() {
         )}
         {view === "masala" && <MasalaAdmin inline />}
         {view === "volunteer-applications" && <VolunteerApplications />}
+        {view === "team-profiles" && adminRole === "super_admin" && <TeamProfileManager api={api} token={token} />}
         {view === "blogs" && (
           <section
             style={{
@@ -4318,8 +4328,6 @@ export default function Home() {
             token={token}
             onSaved={setAdminProfile}
             onOverview={() => setView("overview")}
-            onChangePassword={() => { setChangeMessage(""); setView("security"); }}
-            onViewActivity={() => setView("my-activity")}
           />
         )}
         {view === "security" && (

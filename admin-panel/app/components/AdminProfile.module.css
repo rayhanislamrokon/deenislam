@@ -162,7 +162,7 @@
 
 .identity { gap: 19px; min-width: 0; }
 .identityCopy { min-width: 0; overflow-wrap: anywhere; }
-.identity h2 { font-size: 20px; }
+.identity h2 { font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; letter-spacing: -.025em; }
 .identity p { margin: 5px 0 0; color: #405952; }
 
 .avatarWrap {
@@ -311,13 +311,7 @@
 .details dt { font-weight: 600; }
 .details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 
-.body {
-  display: grid;
-  grid-template-columns: minmax(180px, 23%) minmax(0, 1fr);
-  gap: 14px;
-}
-
-.menu, .editor {
+.editor {
   padding: clamp(16px, 2.3vw, 28px);
   border: 1px solid var(--profile-line);
   border-radius: 21px;
@@ -325,33 +319,11 @@
   box-shadow: 0 8px 24px #254a3810;
 }
 
-.menu { display: grid; align-content: start; gap: 6px; padding: 14px; }
-
-.workspace .menu :is(a, button) {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 13px 10px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  text-align: left;
-  text-decoration: none;
-  color: var(--profile-ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.workspace .menu :is(a, button):hover,
-.workspace .menu a[aria-current] {
-  background: #dcf4e5;
-  color: var(--profile-green);
-}
-
-.workspace .menu a[aria-current] { box-shadow: inset 4px 0 #087a39; }
-
 .editor { display: grid; gap: 22px; }
+.descriptionField { display: grid; gap: 7px; }
+.descriptionField > span { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.descriptionField small { color: #48665a; font-weight: 500; }
+.descriptionField textarea { margin: 0; font-weight: 400; line-height: 1.55; background: #fbfdfc; }
 .editor .editorTitle {
   justify-content: flex-start;
   align-items: center;
@@ -405,6 +377,7 @@
 }
 
 .dropzone svg { color: var(--profile-green); }
+.currentPhoto { width: 48px; height: 48px; object-fit: cover; border-radius: 11px; }
 .dropzone strong, .dropzone small { display: block; line-height: 1.4; }
 .dropzone small { margin-top: 4px; color: #3b5b52; font-weight: 400; }
 .workspace .dropzone[data-selected="true"] {
@@ -461,8 +434,6 @@
 
 @media (max-width: 800px) {
   .workspace { gap: 15px; }
-  .body { grid-template-columns: 1fr; }
-  .menu { grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); }
   .workspace .hero { grid-template-columns: 1fr; padding: 18px; }
   .mosque { right: 0; opacity: .25; }
   .accountPill { grid-column: 1; grid-row: auto; max-width: none; justify-self: start; }

@@ -2,8 +2,10 @@ import {
   LayoutDashboard, UsersRound, Gift, PackageCheck, UserRoundPlus, ShieldCheck, ClipboardPenLine, FileX, UserRoundMinus, ScrollText, Smartphone, Megaphone, Trophy, ChartNoAxesCombined, ReceiptText, LibraryBig, FileText, Leaf, Compass, Landmark, Handshake, BookOpen, BookOpenCheck, BookCopy, Scroll, BookMarked, Images, Sparkles, HandHeart, ListChecks, CalendarClock, Info, Shield, FileCheck, LifeBuoy, BellRing, Mail, ClipboardCheck, Newspaper, MessagesSquare, CircleUserRound, KeyRound, History, ListOrdered,
 } from "lucide-react";
 import styles from "./AdminNavIcon.module.css";
+import { ContactRound } from "lucide-react";
 
 const icons = {
+  publicTeam: [ContactRound, "teal"],
   overview: [LayoutDashboard, "green"],
   users: [UsersRound, "blue"],
   grant: [Gift, "amber"],

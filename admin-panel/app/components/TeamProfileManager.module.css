@@ -1,0 +1,18 @@
+.manager { color: #173e32; padding-block: 1rem; }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.manager h2 { font-size: 1.65rem; font-weight: 800; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.stack { display: grid; gap: 1rem; }
+.panel { background: #fff; border: 1px solid #d7e6dd; border-radius: 1rem; padding: 1.1rem; min-width: 0; }
+.panel h3 { margin: 0 0 .85rem; font-size: 1rem; font-weight: 800; }
+.panel label { margin-top: .7rem; }
+.row { padding: .85rem 0; border-top: 1px solid #e2ece5; overflow-wrap: anywhere; }
+.profile { display: flex; align-items: center; gap: .7rem; }
+.profile img { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: .65rem; }
+.profile p { margin: .2rem 0; }
+.row time { display: block; margin-top: .35rem; font-size: .8rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.actions button:disabled { opacity: .6; }
+.checkbox { display: flex; align-items: center; gap: .4rem; }
+.checkbox input { width: auto; margin: 0; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
