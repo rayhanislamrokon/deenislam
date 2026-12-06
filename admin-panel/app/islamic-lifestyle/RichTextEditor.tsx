@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
@@ -249,6 +250,9 @@ export default function RichTextEditor({
 }: Props) {
   const initializedRef = useRef(false);
   const lastEmittedHtml = useRef<string | null>(null);
+  const previousRecord = useRef(recordId);
+  const updateTimer = useRef<number | null>(null);
+  const queuedAt = useRef(0);
   const [initialContent] = useState(() => normalizeEditorHtml(value));
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -264,8 +268,22 @@ export default function RichTextEditor({
   const [colorPanel, setColorPanel] = useState(false);
   const [view, setView] = useState<EditorView>("editor");
   const [, refreshToolbar] = useState(0);
+  function cancelUpdate() {
+    if (updateTimer.current !== null) window.clearTimeout(updateTimer.current);
+    updateTimer.current = null;
+    queuedAt.current = 0;
+  }
+  function publishUpdate(activeEditor: Editor) {
+    if (updateTimer.current === null) return;
+    cancelUpdate();
+    if (activeEditor.isDestroyed) return;
+    const html = activeEditor.getHTML();
+    lastEmittedHtml.current = html;
+    onChangeRef.current(html);
+  }
   const editor = useEditor({
     immediatelyRender: false,
+    shouldRerenderOnTransaction: false,
     extensions: [
       StarterKit.configure({
         gapcursor: false,
@@ -308,15 +326,40 @@ export default function RichTextEditor({
     },
     // A selection move does not change the document, so it does not trigger
     // onUpdate. Re-render the toolbar to reflect the marks at the new range.
-    onSelectionUpdate: () => refreshToolbar((version) => version + 1),
+    onSelectionUpdate: ({ transaction }) => {
+      if (!transaction.docChanged) refreshToolbar((version) => version + 1);
+    },
+    onTransaction: ({ transaction }) => {
+      if (transaction.storedMarksSet && !transaction.docChanged && !transaction.selectionSet) {
+        refreshToolbar((version) => version + 1);
+      }
+    },
     // TipTap creates the editor once. Reading the callback from a ref prevents
     // it from writing through an old parent-render closure after form changes.
     onUpdate: ({ editor: activeEditor }) => {
-      const html = activeEditor.getHTML();
-      lastEmittedHtml.current = html;
-      onChangeRef.current(html);
+      const now = performance.now();
+      const started = queuedAt.current || now;
+      cancelUpdate();
+      queuedAt.current = started;
+      updateTimer.current = window.setTimeout(() => publishUpdate(activeEditor), Math.min(120, Math.max(0, 700 - (now - started))));
     },
+    onBlur: ({ editor: activeEditor }) => publishUpdate(activeEditor),
   });
+
+  useEffect(() => {
+    if (!editor) return;
+    const form = editor.view.dom.closest("form");
+    const flush = () => {
+      if (updateTimer.current !== null) flushSync(() => publishUpdate(editor));
+    };
+    form?.addEventListener("submit", flush, true);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      form?.removeEventListener("submit", flush, true);
+      window.removeEventListener("pagehide", flush);
+      cancelUpdate();
+    };
+  }, [editor]);
 
   useEffect(() => {
     if (!cleanupUnsavedImages) return;
@@ -365,8 +408,10 @@ export default function RichTextEditor({
     }
   }, [api, cleanupUnsavedImages, token, value]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!editor) return;
+    const recordChanged = previousRecord.current !== recordId;
+    previousRecord.current = recordId;
     if (!initializedRef.current) {
       initializedRef.current = true;
       if (!recordId) {
@@ -376,7 +421,8 @@ export default function RichTextEditor({
         return;
       }
     }
-    if (value === lastEmittedHtml.current) return;
+    if (!recordChanged && value === lastEmittedHtml.current) return;
+    cancelUpdate();
     lastEmittedHtml.current = null;
     const nextContent = normalizeEditorHtml(value);
     if (editor.getHTML() !== nextContent) {
@@ -542,7 +588,7 @@ export default function RichTextEditor({
   );
 
   const previewHtml = view === "editor" ? "" :
-    normalizeEditorHtml(value || editor.getHTML()) || "<p>Start writing to see the preview.</p>";
+    editor.getHTML() || "<p>Start writing to see the preview.</p>";
 
   return (
     <div
@@ -728,7 +774,7 @@ export default function RichTextEditor({
                 action={() => {
                   const arranged = autoArrange(editor.getHTML());
                   editor.commands.setContent(arranged, { emitUpdate: true });
-                  onChange(arranged);
+                  publishUpdate(editor);
                   onMessage(
                     "Text arranged into readable paragraphs and numbered points.",
                   );

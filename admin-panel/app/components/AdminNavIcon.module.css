@@ -1,0 +1,25 @@
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: .5rem;
+  background: #e0f3e7;
+  color: #12603e;
+}
+
+.icon svg { display: block; inline-size: 1rem; block-size: 1rem; }
+.icon[data-tone="blue"] { background: #e4efff; color: #2555a2; }
+.icon[data-tone="sky"] { background: #dff2fa; color: #08617d; }
+.icon[data-tone="violet"] { background: #f0e8fc; color: #6c35a0; }
+.icon[data-tone="indigo"] { background: #e9ebfb; color: #45499e; }
+.icon[data-tone="teal"] { background: #dff4ef; color: #14675b; }
+.icon[data-tone="amber"] { background: #fff0cc; color: #805500; }
+.icon[data-tone="orange"] { background: #ffebdb; color: #964715; }
+.icon[data-tone="rose"] { background: #fce7eb; color: #9e3150; }
+
+@media (max-width: 780px) {
+  .icon { inline-size: 1.5rem; block-size: 1.5rem; }
+  .icon svg { inline-size: .9rem; block-size: .9rem; }
+}

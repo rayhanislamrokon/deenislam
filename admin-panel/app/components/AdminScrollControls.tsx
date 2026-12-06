@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./AdminScrollControls.css";
 
-const excluded = '[data-admin-scroll-controls], .shell > aside, textarea, [contenteditable="true"], .ProseMirror, .richEditorViewport, .sharedPreviewStage';
+const excluded = '[data-admin-scroll-controls], .shell > aside, textarea, .tiptapShell, [contenteditable="true"]';
 
 // Admin sections may render inline or inside same-origin embedded managers.
 export function adminScrollTargets(root: Document): HTMLElement[] {
@@ -35,6 +35,7 @@ export default function AdminScrollControls() {
     // One pair of controls belongs to the outer admin shell, not every iframe.
     if (window.top !== window) return;
     let pending = 0;
+    let discover = true;
     const subscriptions = new Map<Document, () => void>();
     const refresh = () => {
       pending = 0;
@@ -43,16 +44,21 @@ export default function AdminScrollControls() {
         if (depth > 4 || docs.has(doc)) return;
         docs.add(doc);
         if (!subscriptions.has(doc)) {
-          const observer = new MutationObserver(schedule);
+          const observer = new MutationObserver((changes) => {
+            if (changes.some(({ target }) => {
+              const element = target.nodeType === 1 ? target as Element : target.parentElement;
+              return !element?.closest(excluded);
+            })) scheduleDiscovery();
+          });
           if (doc.body) observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
           doc.addEventListener('scroll', schedule, true);
-          doc.addEventListener('load', schedule, true);
-          doc.defaultView?.addEventListener('resize', schedule);
+          doc.addEventListener('load', scheduleDiscovery, true);
+          doc.defaultView?.addEventListener('resize', scheduleDiscovery);
           subscriptions.set(doc, () => {
             observer.disconnect();
             doc.removeEventListener('scroll', schedule, true);
-            doc.removeEventListener('load', schedule, true);
-            doc.defaultView?.removeEventListener('resize', schedule);
+            doc.removeEventListener('load', scheduleDiscovery, true);
+            doc.defaultView?.removeEventListener('resize', scheduleDiscovery);
           });
         }
         for (const frame of doc.querySelectorAll('iframe')) {
@@ -60,9 +66,12 @@ export default function AdminScrollControls() {
           try { if (frame.contentDocument) subscribe(frame.contentDocument, depth + 1); } catch {}
         }
       };
-      subscribe(document, 0);
-      for (const [doc, cleanup] of subscriptions) if (!docs.has(doc)) { cleanup(); subscriptions.delete(doc); }
-      targets.current = adminScrollTargets(document);
+      if (discover) {
+        discover = false;
+        subscribe(document, 0);
+        for (const [doc, cleanup] of subscriptions) if (!docs.has(doc)) { cleanup(); subscriptions.delete(doc); }
+        targets.current = adminScrollTargets(document);
+      }
       const next = {
         visible: targets.current.length > 0,
         up: targets.current.some(element => element.scrollTop > 2),
@@ -71,6 +80,7 @@ export default function AdminScrollControls() {
       setState(previous => previous.visible === next.visible && previous.up === next.up && previous.down === next.down ? previous : next);
     };
     function schedule() { if (!pending) pending = requestAnimationFrame(refresh); }
+    function scheduleDiscovery() { discover = true; schedule(); }
     schedule();
     return () => { cancelAnimationFrame(pending); for (const cleanup of subscriptions.values()) cleanup(); };
   }, []);

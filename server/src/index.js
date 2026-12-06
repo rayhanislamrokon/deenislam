@@ -12,7 +12,7 @@ const { MongoClient, ObjectId } = require("mongodb");
 const { isIP } = require("node:net");
 const { OAuth2Client } = require("google-auth-library");
 const { createBooksRouter } = require("./books-admin");
-const { storeUploadedImage, getStoredImage, configureMediaDrafts, saveDraftMedia } = require("./s3-books");
+const { storeUploadedImage, getStoredImage, configureMediaDrafts, saveDraftMedia, isVolunteerPhoto } = require("./s3-books");
 const { createAppAdminRouter } = require("./admin-panel");
 const { createRewardsRouter } = require("./rewards");
 const { createPlayBillingRouter, effectivePaidEntitlement } = require("./play-billing");
@@ -38,6 +38,7 @@ const { createPrivacyContentRouter } = require("./privacy-content-admin");
 const { createTermsContentRouter } = require("./terms-content-admin");
 const { createHelpContentRouter } = require("./help-content-admin");
 const { createContactSupportRouter } = require("./contact-support");
+const { createVolunteerRouter, decisionRetentionSeconds } = require("./volunteer-applications");
 const { createNotificationRouter } = require("./notification-admin");
 const { createPasswordResetRouter } = require("./password-reset");
 const { createAccountPasswordRouter } = require("./account-password");
@@ -106,6 +107,7 @@ app.put(
 app.get(/^\/api\/media\/(.+)$/, async (req, res) => {
   try {
     const key = decodeURIComponent(String(req.params[0] || ""));
+    if (isVolunteerPhoto(key)) return res.status(404).json({ message: "Image not found." });
     const object = await getStoredImage(key);
     res.set("Content-Type", object.ContentType || "image/webp");
     res.set("X-Content-Type-Options", "nosniff");
@@ -144,7 +146,8 @@ let users,
   appNotifications,
   notificationDeliveries,
   billingTransactions,
-  newsletterSubscribers;
+  newsletterSubscribers,
+  volunteerApplications;
 let homeEvents;
 let blogsContent;
 let masalaContent;
@@ -1161,6 +1164,12 @@ app.use(createPrivacyContentRouter(() => appSettings, jwtSecret));
 app.use(createTermsContentRouter(() => appSettings, jwtSecret));
 app.use(createHelpContentRouter(() => appSettings, jwtSecret));
 app.use(createContactSupportRouter());
+app.use(createVolunteerRouter(() => volunteerApplications, process.env.VOLUNTEER_DOCUMENT_SECRET || jwtSecret, async (req) => {
+  const id = optionalUserId(req);
+  if (!id) return null;
+  const user = await users.findOne({ _id: id, accountStatus: { $ne: "deleted" } }, { projection: { _id: 1 } });
+  return user?._id || null;
+}));
 app.use(
   createNotificationRouter(
     () => pushTokens,
@@ -1894,6 +1903,12 @@ async function start() {
   billingTransactions = db.collection("billing_transactions");
   homeEvents = db.collection("home_events");
   newsletterSubscribers = db.collection("newsletter_subscribers");
+  volunteerApplications = db.collection("volunteer_applications");
+  await volunteerApplications.createIndex({ userId: 1, _id: -1 });
+  await volunteerApplications.createIndex({ decidedAt: 1 }, {
+    name: "volunteer_decision_retention",
+    expireAfterSeconds: decisionRetentionSeconds,
+  });
   blogsContent = db.collection("blogs");
   masalaContent = db.collection("masala");
   await blogsContent.createIndex({ slug: 1 }, { unique: true });

@@ -26,14 +26,26 @@ async function stageImage(key, bytes) {
     throw new Error("This image upload link was already used.");
 }
 
-async function putImage(key, bytes) {
+async function putImage(key, bytes, cacheControl = "public, max-age=31536000, immutable") {
   const { clientOptions, bucket } = config();
   const client = new S3Client(clientOptions);
   const { VersionId } = await client.send(new PutObjectCommand({
     Bucket: bucket, Key: key, Body: bytes, ContentType: "image/webp",
-    CacheControl: "public, max-age=31536000, immutable",
+    CacheControl: cacheControl,
   }));
   return { key, VersionId, client, bucket };
+}
+
+function volunteerPhotoKey(id) {
+  return `${mediaPrefix()}/b2/volunteer-applications/${id}.webp`;
+}
+
+function isVolunteerPhoto(key) {
+  return key.startsWith(`${mediaPrefix()}/b2/volunteer-applications/`);
+}
+
+async function putVolunteerPhoto(key, bytes) {
+  await putImage(key, bytes, "private, no-store");
 }
 
 async function promoteDraftMedia(value) {
@@ -345,6 +357,9 @@ async function getStoredImage(key) {
   );
 }
 module.exports = {
+  volunteerPhotoKey,
+  isVolunteerPhoto,
+  putVolunteerPhoto,
   createBookCoverUpload,
   configureMediaDrafts,
   promoteDraftMedia,

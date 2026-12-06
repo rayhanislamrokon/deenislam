@@ -130,8 +130,8 @@
 .mission li { display: flex; gap: 8px; align-items: baseline; }
 .mission li::before { content: "✓"; color: #398250; font-weight: 800; }
 .invitation { display: grid; justify-items: center; align-content: center; gap: 10px; border-left: 1px solid var(--team-line); text-align: center; }
-.invitation a { display: inline-flex; gap: 14px; align-items: center; padding: 11px 19px; border-radius: 999px; background: #07533e; color: #fff; text-decoration: none; font-weight: 800; }
-.invitation a:hover { background: #0b6d50; }
+.invitation button { display: inline-flex; gap: 14px; align-items: center; padding: 11px 19px; border: 0; border-radius: 999px; background: #07533e; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.invitation button:hover { background: #0b6d50; }
 .invitation p { margin: 0; color: #495c54; }
 .artCredit { display: block; margin-top: 8px; color: #50675c; text-align: center; }
 

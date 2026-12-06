@@ -41,7 +41,9 @@ export default function DeletionRequests() {
       if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Deletion API unavailable. Please refresh.');
       const body=await response.json();
       if(!response.ok)throw Error(body.message || 'Review failed.');
-      setMessage(body.message || 'Request reviewed.');setConfirmation(null);await load(true);
+      setMessage(body.message || 'Request reviewed.');setConfirmation(null);
+      window.parent.postMessage("deen-content-requests-updated", window.location.origin);
+      await load(true);
     } catch(reason) {setError(reason instanceof Error?reason.message:'Unable to review request.');}
     finally {setWorking('');}
   }

@@ -54,6 +54,7 @@ if(!ADMIN_PERMISSIONS.includes('pdf_books.manage'))ADMIN_PERMISSIONS.push('pdf_b
 if(!ROLE_DEFAULTS.admin.includes('pdf_books.manage'))ROLE_DEFAULTS.admin.push('pdf_books.manage');
 if(!ROLE_DEFAULTS.moderator.includes('pdf_books.manage'))ROLE_DEFAULTS.moderator.push('pdf_books.manage');
 if(!ADMIN_PERMISSIONS.includes('newsletter.manage'))ADMIN_PERMISSIONS.push('newsletter.manage');
+if(!ADMIN_PERMISSIONS.includes('volunteers.manage'))ADMIN_PERMISSIONS.push('volunteers.manage');
 if(!ROLE_DEFAULTS.admin.includes('newsletter.manage'))ROLE_DEFAULTS.admin.push('newsletter.manage');
 const defaults={appName:'Deen Islam',announcement:'',maintenanceMode:false,maintenanceMessage:'We are improving the app. Please try again shortly.',minimumVersion:'1.0.0',supportEmail:'',features:{quran:true,tafsir:true,hadith:true,books:true,prayer:true,nearbyMosques:true,ai:true}};
 function pdfChapterTitle(page){const lines=String(page?.text||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).slice(0,14),pattern=/^(?:(?:chapter|part|section)\s+(?:[\divxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten)\b.*|(?:অধ্যায়|অধ্যায়|পরিচ্ছেদ|খণ্ড)\s*[০-৯\d]*.*|(?:الباب|باب|الفصل|فصل)\s+.+)$/i;return lines.find(line=>line.length<=140&&pattern.test(line))||''}

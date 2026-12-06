@@ -87,6 +87,7 @@ const sections = {
   'privacy-content':'privacy.manage', 'terms-content':'privacy.manage', 'help-content':'privacy.manage',
   notifications:'notifications.manage', 'home-events':'notifications.manage',
   'daily-featured-content':'notifications.manage', newsletter:'newsletter.manage',
+  'volunteer-applications':'volunteers.manage',
   'activity-log':'audit.view', 'deletion-requests':'deletions.review',
   'user-deletion-requests':'deletions.review', 'app-config':'settings.manage',
 };

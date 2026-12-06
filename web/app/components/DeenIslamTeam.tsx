@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DeenIcon } from "./DeenIcon";
 import styles from "./DeenIslamTeam.module.css";
+import VolunteerForm from "./VolunteerForm";
 
 type TeamMember = { name: string; title: string; avatarPath: string; featured: boolean };
 const teamApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
@@ -10,6 +11,20 @@ const teamApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").rep
 export default function DeenIslamTeam() {
   const [profiles, setProfiles] = useState<TeamMember[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [showVolunteerForm, setShowVolunteerForm] = useState(false);
+  const formRegion = useRef<HTMLDivElement>(null);
+  const joinButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+
+  useEffect(() => {
+    if (showVolunteerForm) {
+      formRegion.current?.focus({ preventScroll: true });
+      formRegion.current?.scrollIntoView({ block: "start" });
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      joinButton.current?.focus();
+    }
+  }, [showVolunteerForm]);
   useEffect(() => {
     let request: AbortController | undefined;
     async function loadProfiles() {
@@ -41,6 +56,16 @@ export default function DeenIslamTeam() {
     };
   }, []);
   const founder = profiles?.find((profile) => profile.featured);
+  if (showVolunteerForm) {
+    return (
+      <div ref={formRegion} tabIndex={-1} aria-label="Volunteer registration">
+        <VolunteerForm onBack={() => {
+          restoreFocus.current = true;
+          setShowVolunteerForm(false);
+        }} />
+      </div>
+    );
+  }
   const members = profiles?.filter((profile) => !profile.featured && profile.name.trim()) || [];
   return (
     <section className={styles.team} aria-labelledby="team-heading">
@@ -102,7 +127,9 @@ export default function DeenIslamTeam() {
         </section>
         <section className={styles.invitation} aria-label="Volunteer with Deen Islam">
           <DeenIcon name="Community" size={36} />
-          <a href="/contact">Join as a Volunteer <span aria-hidden="true">→</span></a>
+          <button ref={joinButton} type="button" onClick={() => setShowVolunteerForm(true)}>
+            Join as a Volunteer <span aria-hidden="true">→</span>
+          </button>
           <p>Contact us to help build Deen Islam for the Ummah.</p>
         </section>
       </div>

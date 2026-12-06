@@ -1,4 +1,5 @@
 "use client";
+import NavIcon from "./components/AdminNavIcon";
 import BookCoverImages, { bookCoverImages, type BookCoverImage, type BookCoverImagesHandle, type CoverUploadResult } from "./components/BookCoverImages";
 import { adminConfirm, adminPrompt, adminAlert } from "./components/adminDialog";
 import AdminLanguagePicker, {
@@ -43,6 +44,7 @@ const bookDescriptionSummary = (value: string) => {
     .trim();
 };
 import MasalaAdmin from "./masala/page";
+import VolunteerApplications from "./volunteer-applications/page";
 import RichTextEditor, {
   commitRichTextUploads,
 } from "./islamic-lifestyle/RichTextEditor";
@@ -164,106 +166,7 @@ const countryBreakdown = (items: { countryCode?: string }[]) =>
   )
     .map(([countryCode, count]) => ({ countryCode, count: Number(count) }))
     .sort((a, b) => b.count - a.count);
-function NavIcon({ name }: { name: string }) {
-  const paths: Record<string, React.ReactNode> = {
-    overview: (
-      <>
-        <rect x='3' y='3' width='7' height='7' rx='1' />
-        <rect x='14' y='3' width='7' height='7' rx='1' />
-        <rect x='3' y='14' width='7' height='7' rx='1' />
-        <rect x='14' y='14' width='7' height='7' rx='1' />
-      </>
-    ),
-    users: (
-      <>
-        <path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' />
-        <circle cx='9' cy='7' r='4' />
-        <path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' />
-      </>
-    ),
-    team: (
-      <>
-        <path d='M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z' />
-        <path d='M9 12l2 2 4-4' />
-      </>
-    ),
-    device: (
-      <>
-        <rect x='5' y='2' width='14' height='20' rx='2' />
-        <path d='M9 18h6' />
-      </>
-    ),
-    ads: (
-      <>
-        <path d='m3 11 18-5v12L3 14v-3Z' />
-        <path d='M11.6 16.1 13 21H7l-1.4-6' />
-      </>
-    ),
-    books: (
-      <>
-        <path d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20' />
-        <path d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z' />
-      </>
-    ),
-    library: (
-      <>
-        <path d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20' />
-        <path d='M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5Z' />
-        <path d='M8 6h8M8 10h6' />
-      </>
-    ),
-    lifestyle: (
-      <>
-        <path d='M12 22c4-3 7-7 7-12a7 7 0 0 0-14 0c0 5 3 9 7 12Z' />
-        <path d='M8.5 10.5 11 13l4.5-5' />
-      </>
-    ),
-    prophets: (
-      <>
-        <path d='M12 3a6 6 0 0 0-6 6c0 5-2 7-2 7h16s-2-2-2-7a6 6 0 0 0-6-6Z' />
-        <path d='M10 20h4' />
-      </>
-    ),
-    quran: (
-      <>
-        <path d='M3 5.5A3.5 3.5 0 0 1 6.5 2H11v18H6.5A3.5 3.5 0 0 0 3 23V5.5ZM21 5.5A3.5 3.5 0 0 0 17.5 2H13v18h4.5a3.5 3.5 0 0 1 3.5 3V5.5Z' />
-      </>
-    ),
-    hadith: (
-      <>
-        <path d='M6 2h12v20H6z' />
-        <path d='M9 6h6M9 10h6M9 14h4' />
-      </>
-    ),
-    duas: (
-      <>
-        <path d='M7 11V5a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v8c0 5-3 9-8 9s-8-4-8-9v-2a2 2 0 0 1 4 0Z' />
-      </>
-    ),
-    security: (
-      <>
-        <rect x='3' y='11' width='18' height='10' rx='2' />
-        <path d='M7 11V7a5 5 0 0 1 10 0v4M12 15v2' />
-      </>
-    ),
-  };
-  return (
-    <svg
-      className='navIcon'
-      width={19}
-      height={19}
-      viewBox='0 0 24 24'
-      aria-hidden='true'
-      fill='none'
-      stroke='currentColor'
-      strokeWidth='1.8'
-      strokeLinecap='round'
-      strokeLinejoin='round'
-    >
-      {paths[name]}
-    </svg>
-  );
-}
+
 function AnalyticsBars({
   data,
   first,
@@ -450,6 +353,7 @@ export default function Home() {
       | "help-content"
       | "notifications"
       | "newsletter"
+      | "volunteer-applications"
       | "blogs"
       | "masala"
       | "amol"
@@ -491,56 +395,65 @@ export default function Home() {
       setBookForm({ ...current, slug: slug || current.slug, _pendingRequestId, _pendingRevision, _pendingUpdatedAt, _pendingStatus });
     }
   }
-  const [requestCount, setRequestCount] = useState<number | null>(null);
+  const [requestCounts, setRequestCounts] = useState<Record<string, number>>({});
   useEffect(() => {
-    if (!token || adminRole !== "super_admin") return;
+    setRequestCounts({});
+    if (!token) return;
+    const permissions = tokenPermissions(token);
+    const sections = [
+      ...(adminRole === "super_admin" ? ["content-requests"] : []),
+      ...(hasPermission(permissions, "deletions.review") ? ["deletion-requests", "user-deletion-requests"] : []),
+      ...(hasPermission(permissions, "volunteers.manage") ? ["volunteer-applications"] : []),
+    ];
+    if (!sections.length) return;
 
     let controller: AbortController | undefined;
-    const refreshCount = async () => {
+    async function refreshCounts() {
       if (document.hidden) return;
       controller?.abort();
       const request = new AbortController();
       controller = request;
-      const root = api.replace(/\/$/, "");
       const headers = { Authorization: "Bearer " + token };
-      try {
-        let response = await fetch(root + "/api/admin/content-requests/count", {
+      const results = await Promise.allSettled(sections.map(async (section) => {
+        const response = await fetch(api.replace(/\/$/, "") + "/api/admin/" + section + "/count", {
           headers, cache: "no-store", signal: request.signal,
         });
-        let count: unknown;
-        if (response.ok) {
-          count = (await response.json()).count;
-        } else if (response.status === 404) {
-          response = await fetch(root + "/api/admin/content-requests", {
-            headers, cache: "no-store", signal: request.signal,
-          });
-          if (!response.ok) return;
-          const { data } = await response.json();
-          if (Array.isArray(data) && data.length < 300) count = data.length;
-        }
-        if (!request.signal.aborted && typeof count === "number" && Number.isSafeInteger(count) && count >= 0) {
-          setRequestCount(count);
-        }
-      } catch {
-        // Retry on the next refresh.
-      }
-    };
-    const onReview = (event: MessageEvent) => {
+        if (!response.ok) throw new Error(String(response.status));
+        const { count } = await response.json();
+        if (!Number.isSafeInteger(count) || count < 0) throw new Error("Invalid count");
+        return [section, count] as const;
+      }));
+      if (!request.signal.aborted) setRequestCounts(Object.fromEntries(results.flatMap(
+        (result) => result.status === "fulfilled" ? [result.value] : [],
+      )));
+    }
+    function onReview(event: MessageEvent) {
       if (event.origin === window.location.origin && event.data === "deen-content-requests-updated") {
-        void refreshCount();
+        void refreshCounts();
       }
-    };
-    void refreshCount();
-    const timer = window.setInterval(refreshCount, 30_000);
-    document.addEventListener("visibilitychange", refreshCount);
+    }
+    void refreshCounts();
+    const timer = window.setInterval(refreshCounts, 30_000);
+    document.addEventListener("visibilitychange", refreshCounts);
+    window.addEventListener("focus", refreshCounts);
     window.addEventListener("message", onReview);
     return () => {
       controller?.abort();
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refreshCount);
+      document.removeEventListener("visibilitychange", refreshCounts);
+      window.removeEventListener("focus", refreshCounts);
       window.removeEventListener("message", onReview);
     };
   }, [api, token, adminRole]);
+
+  function requestBadge(section: string) {
+    const count = requestCounts[section];
+    return count === undefined ? null : (
+      <span className="admin-request-count" aria-label={count + " requests awaiting review"}>
+        {count.toLocaleString()}
+      </span>
+    );
+  }
   const headers = {
     "Content-Type": "application/json",
     Authorization: "Bearer " + token,
@@ -1904,42 +1817,42 @@ export default function Home() {
             className={view === "overview" ? "active" : ""}
             onClick={() => setView("overview")}
           >
-            <NavIcon name='overview' />
+            <NavIcon name="overview" />
             <span>Overview</span>
           </button>
           <button
             className={view === "users" ? "active" : ""}
             onClick={() => setView("users")}
           >
-            <NavIcon name='users' />
+            <NavIcon name="users" />
             <span>Users</span>
           </button>
           <button
             className={view === "premium" ? "active" : ""}
             onClick={() => setView("premium")}
           >
-            <NavIcon name='security' />
+            <NavIcon name="grant" />
             <span>Grant Premium</span>
           </button>
           <button
             className={view === "premium-packages" ? "active" : ""}
             onClick={() => setView("premium-packages")}
           >
-            <NavIcon name='books' />
+            <NavIcon name="packages" />
             <span>Premium Packages</span>
           </button>
           <button
             className={view === "team" ? "active" : ""}
             onClick={() => setView("team")}
           >
-            <NavIcon name='team' />
+            <NavIcon name="team" />
             <span>Add Team Member</span>
           </button>
           <button
             className={view === "access-control" ? "active" : ""}
             onClick={() => setView("access-control")}
           >
-            <NavIcon name='security' />
+            <NavIcon name="access" />
             <span>Access Control</span>
           </button>
           {adminRole === "super_admin" && (
@@ -1947,41 +1860,41 @@ export default function Home() {
               className={view === "content-requests" ? "active" : ""}
               onClick={() => setView("content-requests")}
             >
-              <NavIcon name='security' />
+              <NavIcon name="contentRequests" />
               <span>Add & Edit Requests</span>
-              {requestCount !== null && (
-                <span className="admin-request-count" aria-label={requestCount + " requests awaiting review"}>
-                  {requestCount.toLocaleString()}
-                </span>
-              )}
+              {requestBadge("content-requests")}
             </button>
           )}
           <button
+            data-permission="deletions.review"
             className={view === "deletion-requests" ? "active" : ""}
             onClick={() => setView("deletion-requests")}
           >
-            <NavIcon name='security' />
+            <NavIcon name="contentDeletion" />
             <span>Content Deletion Requests</span>
+            {requestBadge("deletion-requests")}
           </button>
           <button
+            data-permission="deletions.review"
             className={view === "user-deletion-requests" ? "active" : ""}
             onClick={() => setView("user-deletion-requests")}
           >
-            <NavIcon name='users' />
+            <NavIcon name="userDeletion" />
             <span>User Deletion Requests</span>
+            {requestBadge("user-deletion-requests")}
           </button>
           <button
             className={view === "activity-log" ? "active" : ""}
             onClick={() => setView("activity-log")}
           >
-            <NavIcon name='ads' />
+            <NavIcon name="audit" />
             <span>{adminRole === "super_admin" ? "All Activity Logs" : "Admin Activity Log"}</span>
           </button>
           <button
             className={view === "devices" ? "active" : ""}
             onClick={() => setView("devices")}
           >
-            <NavIcon name='device' />
+            <NavIcon name="device" />
             <span>Device IDs</span>
           </button>
           <button
@@ -1991,105 +1904,105 @@ export default function Home() {
               void loadAdHistory();
             }}
           >
-            <NavIcon name='ads' />
+            <NavIcon name="adHistory" />
             <span>Ad History</span>
           </button>
           <button
             className={view === "ad-rewards" ? "active" : ""}
             onClick={() => setView("ad-rewards")}
           >
-            <NavIcon name='ads' />
+            <NavIcon name="adRewards" />
             <span>Ad Rewards Analytics</span>
           </button>
           <button
             className={view === "ad-revenue" ? "active" : ""}
             onClick={() => setView("ad-revenue")}
           >
-            <NavIcon name='ads' />
+            <NavIcon name="adRevenue" />
             <span>Ad Revenue</span>
           </button>
           <button
             className={view === "billing-history" ? "active" : ""}
             onClick={() => setView("billing-history")}
           >
-            <NavIcon name='books' />
+            <NavIcon name="billing" />
             <span>Billing History</span>
           </button>
           <button
             className={view === "books" ? "active" : ""}
             onClick={() => setView("books")}
           >
-            <NavIcon name='books' />
+            <NavIcon name="books" />
             <span>Books Manager</span>
           </button>
           <button
             className={view === "book-library" ? "active" : ""}
             onClick={() => setView("book-library")}
           >
-            <NavIcon name='library' />
+            <NavIcon name="pdfBooks" />
             <span>PDF Books Manager</span>
           </button>
           <button
             className={view === "lifestyle" ? "active" : ""}
             onClick={() => setView("lifestyle")}
           >
-            <NavIcon name='lifestyle' />
+            <NavIcon name="lifestyle" />
             <span>Lifestyle Categories</span>
           </button>
           <button
             className={view === "prophets" ? "active" : ""}
             onClick={() => setView("prophets")}
           >
-            <NavIcon name='prophets' />
+            <NavIcon name="prophets" />
             <span>Prophets Content</span>
           </button>
           <button
             className={view === "islamic-history" ? "active" : ""}
             onClick={() => setView("islamic-history")}
           >
-            <NavIcon name='library' />
+            <NavIcon name="history" />
             <span>Islamic History</span>
           </button>
           <button
             className={view === "sahaba" ? "active" : ""}
             onClick={() => setView("sahaba")}
           >
-            <NavIcon name='users' />
+            <NavIcon name="sahaba" />
             <span>Sahaba Content</span>
           </button>
           <button
             className={view === "quran" ? "active" : ""}
             onClick={() => setView("quran")}
           >
-            <NavIcon name='quran' />
+            <NavIcon name="quran" />
             <span>Quran Content</span>
           </button>
           <button
             className={view === "tafsir" ? "active" : ""}
             onClick={() => setView("tafsir")}
           >
-            <NavIcon name='quran' />
+            <NavIcon name="tafsir" />
             <span>Tafsir Content</span>
           </button>
           <button
             className={view === "tafsir-books" ? "active" : ""}
             onClick={() => setView("tafsir-books")}
           >
-            <NavIcon name='books' />
+            <NavIcon name="tafsirBooks" />
             <span>Tafsir Books</span>
           </button>
           <button
             className={view === "hadith" ? "active" : ""}
             onClick={() => setView("hadith")}
           >
-            <NavIcon name='hadith' />
+            <NavIcon name="hadith" />
             <span>Hadith Content</span>
           </button>
           <button
             className={view === "hadith-books" ? "active" : ""}
             onClick={() => setView("hadith-books")}
           >
-            <NavIcon name='books' />
+            <NavIcon name="hadithBooks" />
             <span>Hadith Books</span>
           </button>
           <button
@@ -2098,7 +2011,7 @@ export default function Home() {
             className={view === "home-events" ? "active" : ""}
             onClick={() => setView("home-events")}
           >
-            <NavIcon name='ads' />
+            <NavIcon name="homeEvents" />
             <span>Home Event Slider</span>
           </button>
           <button
@@ -2107,14 +2020,14 @@ export default function Home() {
             className={view === "daily-featured-content" ? "active" : ""}
             onClick={() => setView("daily-featured-content")}
           >
-            <NavIcon name='quran' />
+            <NavIcon name="featured" />
             <span>Daily Ayah &amp; Hadith</span>
           </button>
           <button
             className={view === "duas" ? "active" : ""}
             onClick={() => setView("duas")}
           >
-            <NavIcon name='duas' />
+            <NavIcon name="duas" />
             <span>Duas Content</span>
           </button>
           <button
@@ -2124,28 +2037,28 @@ export default function Home() {
               setBookForm((current) => ({ ...current, category: "Amol" }));
             }}
           >
-            <NavIcon name='lifestyle' />
+            <NavIcon name="amol" />
             <span>Amol Content</span>
           </button>
           <button
             className={view === "daily-prayer" ? "active" : ""}
             onClick={() => setView("daily-prayer")}
           >
-            <NavIcon name='duas' />
+            <NavIcon name="prayer" />
             <span>Daily Prayer Control</span>
           </button>
           <button
             className={view === "about-content" ? "active" : ""}
             onClick={() => setView("about-content")}
           >
-            <NavIcon name='library' />
+            <NavIcon name="about" />
             <span>About Page</span>
           </button>
           <button
             className={view === "privacy-content" ? "active" : ""}
             onClick={() => setView("privacy-content")}
           >
-            <NavIcon name='security' />
+            <NavIcon name="privacy" />
             <span>Privacy Policy</span>
           </button>
           <button
@@ -2154,7 +2067,7 @@ export default function Home() {
             className={view === "terms-content" ? "active" : ""}
             onClick={() => setView("terms-content")}
           >
-            <NavIcon name='security' />
+            <NavIcon name="terms" />
             <span>Terms &amp; Conditions</span>
           </button>
           <button
@@ -2163,14 +2076,14 @@ export default function Home() {
             className={view === "help-content" ? "active" : ""}
             onClick={() => setView("help-content")}
           >
-            <NavIcon name='library' />
+            <NavIcon name="help" />
             <span>Help Center</span>
           </button>
           <button
             className={view === "notifications" ? "active" : ""}
             onClick={() => setView("notifications")}
           >
-            <NavIcon name='ads' />
+            <NavIcon name="notifications" />
             <span>Push Notifications</span>
           </button>
           <button
@@ -2178,15 +2091,24 @@ export default function Home() {
             className={view === "newsletter" ? "active" : ""}
             onClick={() => setView("newsletter")}
           >
-            <NavIcon name='ads' />
+            <NavIcon name="newsletter" />
             <span>Newsletter</span>
+          </button>
+          <button
+            data-permission='volunteers.manage'
+            className={view === "volunteer-applications" ? "active" : ""}
+            onClick={() => setView("volunteer-applications")}
+          >
+            <NavIcon name="volunteers" />
+            <span>Volunteer Applications</span>
+            {requestBadge("volunteer-applications")}
           </button>
           <button
             data-permission='blogs.manage'
             className={view === "blogs" ? "active" : ""}
             onClick={() => setView("blogs")}
           >
-            <NavIcon name='library' />
+            <NavIcon name="blogs" />
             <span>Blogs &amp; Articles</span>
           </button>
           <button
@@ -2194,11 +2116,11 @@ export default function Home() {
             className={view === "masala" ? "active" : ""}
             onClick={() => setView("masala")}
           >
-            <NavIcon name='library' />
+            <NavIcon name="masala" />
             <span>Masala</span>
           </button>
           <button type="button" className={view === "profile" ? "active" : ""} onClick={() => setView("profile")}>
-            <NavIcon name="users" />
+            <NavIcon name="profile" />
             <span>My Profile</span>
           </button>
           <button
@@ -2208,15 +2130,15 @@ export default function Home() {
               setChangeMessage("");
             }}
           >
-            <NavIcon name='security' />
+            <NavIcon name="password" />
             <span>Change Password</span>
           </button>
           <button type="button" className={view === "my-activity" ? "active" : ""} onClick={() => setView("my-activity")}>
-            <NavIcon name="security" />
+            <NavIcon name="myActivity" />
             <span>My Activity Log</span>
           </button>
           <button type="button" className={view === "my-request-history" ? "active" : ""} onClick={() => setView("my-request-history")}>
-            <NavIcon name="books" />
+            <NavIcon name="myEdits" />
             <span>My Add &amp; Edit History</span>
           </button>
         </nav>
@@ -2797,6 +2719,7 @@ export default function Home() {
           </section>
         )}
         {view === "masala" && <MasalaAdmin inline />}
+        {view === "volunteer-applications" && <VolunteerApplications />}
         {view === "blogs" && (
           <section
             style={{

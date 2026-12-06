@@ -31,6 +31,16 @@ function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
     (value.adminRole === "super_admin" ||
       value.permissions?.includes("*") ||
       value.permissions?.includes("deletions.review"));
+  for (const [path, resourceType] of [
+    ["/api/admin/deletion-requests/count", { $ne: "user-account" }],
+    ["/api/admin/user-deletion-requests/count", "user-account"],
+  ]) {
+    router.get(path, async (req, res) => {
+      if (!canApprove(actor(req))) return res.status(403).json({ message: "Deletion review permission is required." });
+      const count = await getRequests().countDocuments({ resourceType, status: { $in: ["pending", "processing"] } });
+      res.set("Cache-Control", "no-store").json({ count });
+    });
+  }
   router.get("/api/admin/deletion-requests", async (req, res) => {
     const user = actor(req);
     if (!canApprove(user))
