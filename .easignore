@@ -1,0 +1,15 @@
+/*
+!/.easignore
+!/app
+/app/*
+!/app/eas.json
+!/app/app.json
+!/app/app.config.js
+!/app/package.json
+!/app/package-lock.json
+!/app/App.tsx
+!/app/index.ts
+!/app/tsconfig.json
+!/app/google-services.json
+!/app/assets
+!/app/src

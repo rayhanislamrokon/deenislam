@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, Banknote, ChartNoAxesCombined, Coins, HandCoins, Info, Medal, Package, Plus, ReceiptText, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import PasswordInput from "./PasswordInput";
 import { HadithWorkspace } from "./HadithWorkspace";
@@ -15,6 +15,8 @@ import { KnowledgeWorkspace } from "./KnowledgeWorkspace";
 import { FeaturesWorkspace } from "./FeaturesWorkspace";
 import { CommunityWorkspace } from "./CommunityWorkspace";
 import DeenIslamTeam from "./DeenIslamTeam";
+import BookmarksLibrary from "./BookmarksLibrary";
+import countryCurrencies from "../data/countryCurrencies.json";
 import { ScholarsWorkspace } from "./ScholarsWorkspace";
 import { HelpCenterWorkspace } from "./HelpCenterWorkspace";
 import { DeenIcon } from "./DeenIcon";
@@ -224,6 +226,7 @@ type Props = {
   feature: string;
   onBack: () => void;
   language?: string;
+  countryCode?: string;
   translate?: (text: string) => string;
 };
 type WebNotification = {
@@ -509,6 +512,7 @@ export function FeatureWorkspace({
   feature,
   onBack,
   language = "en",
+  countryCode = "BD",
   translate = (text) => text,
 }: Props) {
   const [q, setQ] = useState("");
@@ -566,6 +570,7 @@ export function FeatureWorkspace({
           query={q}
           onQueryChange={setQ}
           language={language}
+          countryCode={countryCode}
           onBack={onBack}
           translate={translate}
         />
@@ -578,6 +583,7 @@ function Feature({
   query,
   onQueryChange,
   language,
+  countryCode,
   onBack,
   translate,
 }: {
@@ -585,6 +591,7 @@ function Feature({
   query: string;
   onQueryChange: (value: string) => void;
   language: string;
+  countryCode: string;
   onBack: () => void;
   translate: (text: string) => string;
 }) {
@@ -627,7 +634,7 @@ function Feature({
   if (feature === "Ramadan" || feature === "ramadan")
     return <RamadanWorkspace language={language} onBack={onBack} />;
   if (feature === "Tasbih") return <Tasbih />;
-  if (feature === "Zakat") return <Zakat />;
+  if (feature === "Zakat") return <Zakat countryCode={countryCode} />;
   if (feature === "Prophets")
     return <Prophets language={language} onBack={onBack} />;
   if (feature === "Islamic AI" || feature === "islamic-ai")
@@ -644,7 +651,8 @@ function Feature({
     return <ScholarsWorkspace language={language} onBack={onBack} query={query} />;
   if (feature === "Islamic Lifestyle")
     return <Lifestyle query={query} language={language} />;
-  if (feature === "Downloads" || feature === "Bookmarks")
+  if (feature === "Bookmarks") return <BookmarksLibrary onBack={onBack} />;
+  if (feature === "Downloads")
     return <Saved type={feature} />;
   if (feature === "Profile" || feature === "Settings")
     return <Account language={language} />;
@@ -3657,13 +3665,40 @@ function AmolLibrary({
     </div>
   );
 }
+const duaListPath = "/duas-and-amol/duas";
+const duaDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 function Duas({ query, language }: { query: string; language: string }) {
+  const detail = useSyncExternalStore(
+    subscribeToDuasAmolNavigation,
+    () => window.location.pathname.split("/").filter(Boolean)[2] || "",
+    () => "",
+  );
   const [rows, setRows] = useState<Dua[]>([]),
     [localQuery, setLocalQuery] = useState(""),
     [selectedCategory, setSelectedCategory] = useState<string | null>(null),
-    [selected, setSelected] = useState<Dua | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
+  const selected = useMemo(() => {
+    if (!detail) return null;
+    if (detail !== "daily") {
+      return rows.find(item => encodeURIComponent(item.key || item.id) === detail) || null;
+    }
+    const choices = rows.filter(item => item.arabic && (item.key || item.id))
+      .sort((a, b) => (a.key || a.id).localeCompare(b.key || b.id));
+    const day = Date.parse(duaDate.format(new Date())) / 86400000;
+    return choices[day % choices.length] || null;
+  }, [detail, rows]);
+  const openDua = (item?: Dua) => {
+    const key = item?.key || item?.id;
+    window.history.pushState({}, "", key ? `${duaListPath}/${encodeURIComponent(key)}` : duaListPath);
+    window.dispatchEvent(new Event(duasAmolNavigationEvent));
+  };
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -3717,7 +3752,7 @@ function Duas({ query, language }: { query: string; language: string }) {
   if (selected)
     return (
       <div className='dua-reader'>
-        <button type='button' className='section-back' onClick={() => setSelected(null)}><ArrowLeft size={16} aria-hidden='true' /><span>All Duas</span></button>
+        <button type='button' className='section-back' onClick={() => openDua()}><ArrowLeft size={16} aria-hidden='true' /><span>All Duas</span></button>
         <article className='dua-full-card'>
           <header className='dua-reader-title'><small>DAILY SUPPLICATION</small><h2>{selected.name}</h2></header>
           <p className='dua-full-arabic' dir='rtl'>{selected.arabic}</p>
@@ -3732,6 +3767,12 @@ function Duas({ query, language }: { query: string; language: string }) {
         </article>
       </div>
     );
+  if (detail) return (
+    <div className='dua-app'>
+      <button type='button' className='section-back' onClick={() => openDua()}>← All Duas</button>
+      <Status loading={loading} error={error || (!loading ? "This dua is unavailable." : "")} />
+    </div>
+  );
   if (!selectedCategory) {
     const categoryRows = categories.filter(([name]) => name.toLowerCase().includes(localQuery.toLowerCase()));
     return <div className='dua-app'>
@@ -3757,7 +3798,7 @@ function Duas({ query, language }: { query: string; language: string }) {
         {shown.map((item, index) => (
           <button
             key={item.id || item.key || item.name + "-" + index}
-            onClick={() => setSelected(item)}
+            onClick={() => openDua(item)}
           >
             <i>{String(index + 1).padStart(2, "0")}</i>
             <div><h3>{item.name}</h3><b dir='rtl'>{descriptionText(item.arabic)}</b><p>{descriptionText(item.meaning)}</p></div><span>›</span>
@@ -5615,57 +5656,61 @@ type ZakatField =
   | "debts";
 const zakatFields: Array<{
   key: ZakatField;
-  icon: string;
+  icon: typeof Banknote;
   label: string;
   hint: string;
 }> = [
   {
     key: "cash",
-    icon: "৳",
+    icon: Banknote,
     label: "Cash & Bank",
     hint: "Cash, savings and bank balance",
   },
   {
     key: "gold",
-    icon: "●",
+    icon: Coins,
     label: "Gold Value",
     hint: "Current value of zakatable gold",
   },
   {
     key: "silver",
-    icon: "○",
+    icon: Medal,
     label: "Silver Value",
     hint: "Current value of zakatable silver",
   },
   {
     key: "business",
-    icon: "◇",
+    icon: Package,
     label: "Business Assets",
     hint: "Stock, cash and receivables",
   },
   {
     key: "investments",
-    icon: "↗",
+    icon: ChartNoAxesCombined,
     label: "Investments",
     hint: "Zakatable shares and investments",
   },
   {
     key: "receivables",
-    icon: "+",
+    icon: HandCoins,
     label: "Money Owed to You",
     hint: "Recoverable personal loans",
   },
   {
     key: "debts",
-    icon: "−",
+    icon: ReceiptText,
     label: "Immediate Debts",
     hint: "Short-term liabilities to deduct",
   },
 ];
 const zakatNumber = (value: string) => Number(value.replace(/,/g, "")) || 0;
-const zakatMoney = (value: number) =>
-  new Intl.NumberFormat("en-BD", { maximumFractionDigits: 2 }).format(value);
-function Zakat() {
+function Zakat({ countryCode }: { countryCode: string }) {
+  const currency = (countryCurrencies as Record<string, string>)[countryCode] || "BDT";
+  const formatter = useMemo(() => new Intl.NumberFormat(`en-${countryCode}`, {
+    style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: 0, maximumFractionDigits: 2,
+  }), [countryCode, currency]);
+  const currencySymbol = formatter.formatToParts(0).find(({ type }) => type === "currency")?.value || currency;
+  const zakatMoney = (value: number) => formatter.format(value);
   const empty: Record<ZakatField, string> = {
     cash: "",
     gold: "",
@@ -5720,16 +5765,15 @@ function Zakat() {
     <div className='zakat-app'>
       <div className='zakat-title'>
         <div>
-          <small>ZAKAT CALCULATOR</small>
           <h2>Calculate your annual Zakat</h2>
         </div>
         <button onClick={reset} aria-label='Reset calculator'>
-          ↻ <span>Reset</span>
+          <RotateCcw size={17} aria-hidden='true' /> <span>Reset</span>
         </button>
       </div>
-      <section className='zakat-hero'>
+      <section className='zakat-hero' aria-label='Estimated Zakat due' aria-live='polite'>
         <small>ESTIMATED ZAKAT DUE</small>
-        <strong>৳ {zakatMoney(result.due)}</strong>
+        <strong>{zakatMoney(result.due)}</strong>
         <p>
           {result.threshold === 0 && result.net > 0
             ? "Live 2.5% estimate · Enter metal price to verify Nisab"
@@ -5742,55 +5786,61 @@ function Zakat() {
       </section>
       <div className='zakat-layout'>
         <main>
-          <h3>Choose Nisab Standard</h3>
-          <div className='zakat-toggle'>
-            <button
-              className={nisab === "silver" ? "active" : ""}
-              onClick={() => setNisab("silver")}
-            >
-              <b>Silver</b>
-              <span>612.36 grams</span>
-            </button>
-            <button
-              className={nisab === "gold" ? "active" : ""}
-              onClick={() => setNisab("gold")}
-            >
-              <b>Gold</b>
-              <span>87.48 grams</span>
-            </button>
-          </div>
-          <div className='zakat-price'>
-            <label>Current {nisab} price per gram</label>
-            <div>
-              <b>৳</b>
-              <input
-                type='number'
-                min='0'
-                value={nisab === "gold" ? goldPrice : silverPrice}
-                onChange={(e) =>
-                  (nisab === "gold" ? setGoldPrice : setSilverPrice)(
-                    e.target.value,
-                  )
-                }
-                placeholder="Enter today's price"
-              />
+          <section className='zakat-nisab' aria-labelledby='zakat-nisab-heading'>
+            <h3 id='zakat-nisab-heading'>Choose Nisab Standard</h3>
+            <div className='zakat-toggle'>
+              <button
+                className={nisab === "silver" ? "active" : ""}
+                aria-pressed={nisab === "silver"}
+                onClick={() => setNisab("silver")}
+              >
+                <b>Silver</b>
+                <span>612.36 grams</span>
+              </button>
+              <button
+                className={nisab === "gold" ? "active" : ""}
+                aria-pressed={nisab === "gold"}
+                onClick={() => setNisab("gold")}
+              >
+                <b>Gold</b>
+                <span>87.48 grams</span>
+              </button>
             </div>
-            <small>Nisab value: ৳ {zakatMoney(result.threshold)}</small>
-          </div>
+            <div className='zakat-price'>
+              <label htmlFor='zakat-metal-price'>Current {nisab} price per gram</label>
+              <div>
+                <b>{currencySymbol}</b>
+                <input
+                  id='zakat-metal-price'
+                  type='number'
+                  min='0'
+                  value={nisab === "gold" ? goldPrice : silverPrice}
+                  onChange={(e) =>
+                    (nisab === "gold" ? setGoldPrice : setSilverPrice)(
+                      e.target.value,
+                    )
+                  }
+                  placeholder="Enter today's price"
+                />
+              </div>
+              <small>Nisab value: {zakatMoney(result.threshold)}</small>
+            </div>
+          </section>
           <h3>Zakatable Wealth</h3>
           <div className='zakat-fields'>
             {zakatFields.map((item) => (
               <label
                 key={item.key}
+                data-asset={item.key}
                 className={item.key === "debts" ? "debt" : ""}
               >
-                <i>{item.icon}</i>
+                <i aria-hidden='true'><item.icon size={22} /></i>
                 <span>
                   <b>{item.label}</b>
                   <small>{item.hint}</small>
                 </span>
                 <div>
-                  <em>৳</em>
+                  <em>{currencySymbol}</em>
                   <input
                     type='number'
                     min='0'
@@ -5808,13 +5858,13 @@ function Zakat() {
             ))}
             {custom.map((item) => (
               <article key={item.id}>
-                <i>+</i>
+                <i aria-hidden='true'><Plus size={22} /></i>
                 <span>
                   <b>{item.name}</b>
                   <small>Other zakatable asset</small>
                 </span>
                 <div>
-                  <b>৳ {zakatMoney(zakatNumber(item.value))}</b>
+                  <b>{zakatMoney(zakatNumber(item.value))}</b>
                   <button
                     onClick={() =>
                       setCustom((rows) =>
@@ -5841,7 +5891,7 @@ function Zakat() {
               <label>
                 Current value
                 <div>
-                  <b>৳</b>
+                  <b>{currencySymbol}</b>
                   <input
                     type='number'
                     min='0'
@@ -5860,7 +5910,7 @@ function Zakat() {
             </div>
           ) : (
             <button className='zakat-add' onClick={() => setShowAdd(true)}>
-              <i>+</i>
+              <i aria-hidden='true'><Plus size={20} /></i>
               <span>
                 <b>Add Other Asset</b>
                 <small>Add any other zakatable wealth</small>
@@ -5872,25 +5922,25 @@ function Zakat() {
           <h3>Your Zakat Summary</h3>
           <div>
             <span>Total assets</span>
-            <b>৳ {zakatMoney(result.assets)}</b>
+            <b>{zakatMoney(result.assets)}</b>
           </div>
           <div>
             <span>Immediate debts</span>
-            <b>− ৳ {zakatMoney(zakatNumber(values.debts))}</b>
+            <b>− {zakatMoney(zakatNumber(values.debts))}</b>
           </div>
           <div>
             <span>After immediate debts</span>
-            <b>৳ {zakatMoney(result.net)}</b>
+            <b>{zakatMoney(result.net)}</b>
           </div>
           <hr />
           <div className='due'>
             <span>
               Zakat payable <small>2.5%</small>
             </span>
-            <b>৳ {zakatMoney(result.due)}</b>
+            <b>{zakatMoney(result.due)}</b>
           </div>
           <p>
-            <i>ⓘ</i> This is an estimate. Zakat rules can vary by asset and
+            <i aria-hidden='true'><Info size={16} /></i> This is an estimate. Zakat rules can vary by asset and
             scholarly opinion. Confirm complex cases with a qualified scholar.
           </p>
         </aside>
@@ -6721,7 +6771,7 @@ function Account({ language }: { language: string }) {
     premiumDiscount = selectedMonths === 12 ? Number((premiumSubtotal * (Number(currentPlan?.yearlyDiscount || 0) / 100)).toFixed(2)) : 0,
     premiumTotal = premiumSubtotal - premiumDiscount;
   return (
-    <div className={panel ? "profile-web profile-route-open" : "profile-web"}>
+    <div className={panel === "deleteAccount" ? "profile-web profile-route-open profile-delete-route" : panel ? "profile-web profile-route-open" : "profile-web"}>
       {panel && (
         <button className='profile-page-back' onClick={closeProfilePage}>
           <span>←</span> Back to Profile
@@ -7027,10 +7077,27 @@ function Account({ language }: { language: string }) {
         </section>
       )}
       {panel === "deleteAccount" && (
-        <section className='profile-detail profile-choice-page profile-danger-page'>
-          <header><h2>Delete Account</h2><button onClick={closeProfilePage}>×</button></header>
-          <p>Permanently remove your profile, saved activity and linked server data.</p>
-          <button className='profile-primary-action danger' onClick={() => setDeleteOpen(true)}>Review account deletion</button>
+        <section className='profile-detail profile-danger-page' aria-labelledby='profile-delete-heading'>
+          <div className='profile-delete-heading'>
+            <span className='profile-delete-symbol'><Trash2 size={27} aria-hidden='true' /></span>
+            <div>
+              <h2 id='profile-delete-heading'>Delete account</h2>
+              <p>Review what will be removed before you confirm.</p>
+            </div>
+          </div>
+          <div className='profile-delete-warning'>
+            <TriangleAlert size={21} aria-hidden='true' />
+            <div>
+              <strong>Account deletion is permanent</strong>
+              <p>Your profile, saved activity and linked server data will be removed.</p>
+            </div>
+          </div>
+          <div className='profile-delete-actions'>
+            <button type='button' className='profile-delete-keep' onClick={closeProfilePage}>Keep my account</button>
+            <button type='button' className='profile-primary-action danger' onClick={() => setDeleteOpen(true)}>
+              Review account deletion <ArrowRight size={17} aria-hidden='true' />
+            </button>
+          </div>
         </section>
       )}
       <ProfileGroup

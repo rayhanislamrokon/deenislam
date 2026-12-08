@@ -15,19 +15,25 @@ export type AdminProfileDetails = {
   joinedAt?: string | null;
 };
 
-type PhotoCrop = { zoom: number; x: number; y: number };
-const defaultCrop: PhotoCrop = { zoom: 1, x: 50, y: 50 };
+type PhotoCrop = { zoom: number; x: number; y: number; fullImage?: boolean };
+const defaultCrop: PhotoCrop = { zoom: 1, x: 50, y: 50, fullImage: true };
 
-async function cropProfilePhoto(file: File, { zoom, x, y }: PhotoCrop) {
+async function cropProfilePhoto(file: File, { zoom, x, y, fullImage }: PhotoCrop) {
   const bitmap = await createImageBitmap(file);
   try {
     const side = Math.min(bitmap.width, bitmap.height) / zoom;
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = Math.max(1, Math.min(512, Math.floor(side)));
+    const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.floor(fullImage ? bitmap.width * scale : Math.min(512, side)));
+    canvas.height = Math.max(1, Math.floor(fullImage ? bitmap.height * scale : Math.min(512, side)));
     const context = canvas.getContext("2d");
     if (!context) throw Error("Unable to resize the profile photo.");
-    context.drawImage(bitmap, (bitmap.width - side) * x / 100, (bitmap.height - side) * y / 100,
-      side, side, 0, 0, canvas.width, canvas.height);
+    if (fullImage) {
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    } else {
+      context.drawImage(bitmap, (bitmap.width - side) * x / 100, (bitmap.height - side) * y / 100,
+        side, side, 0, 0, canvas.width, canvas.height);
+    }
     const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.9));
     if (!image || image.type !== "image/webp") throw Error("Unable to create the WebP profile photo.");
     return new File([image], "profile-photo.webp", { type: image.type });
@@ -68,14 +74,14 @@ export default function AdminProfile({
     : "Unavailable";
   const avatarUrl = previewUrl || (!removeImage && profile.avatarUrl
     ? resolveManagedMediaUrl(profile.avatarUrl, api) : "");
-  const cropPreviewStyle = {
+  const cropPreviewStyle = crop.fullImage ? { objectFit: "contain" as const } : {
     objectPosition: `${crop.x}% ${crop.y}%`,
     transformOrigin: `${crop.x}% ${crop.y}%`,
     transform: `scale(${crop.zoom})`,
   };
 
-  function changeCrop(key: keyof PhotoCrop, value: number) {
-    setCrop((current) => ({ ...current, [key]: value }));
+  function changeCrop(key: "zoom" | "x" | "y", value: number) {
+    setCrop((current) => ({ ...current, [key]: value, fullImage: false }));
     setSaved(false);
   }
 
@@ -255,7 +261,7 @@ export default function AdminProfile({
               <div className={styles.photoAdjustment} role="group" aria-label="Crop profile photo">
                 <div className={styles.cropPreview}>
                   <span className={styles.avatar}>
-                    <img src={previewUrl} alt="Cropped profile photo preview" style={cropPreviewStyle} />
+                    <img src={previewUrl} alt="Profile photo preview" style={cropPreviewStyle} />
                   </span>
                 </div>
                 <div className={styles.cropControls}>
@@ -264,7 +270,7 @@ export default function AdminProfile({
                     <button type="button" disabled={saving} onClick={() => {
                       setCrop(defaultCrop);
                       setSaved(false);
-                    }}>Reset crop</button>
+                    }}>Use full image</button>
                   </div>
                   <label>
                     Zoom <output>{Math.round(crop.zoom * 100)}%</output>
@@ -292,7 +298,7 @@ export default function AdminProfile({
           {error && <p className={styles.error} role="alert">{error}</p>}
           {saved && <p className={styles.status} role="status">{teamReviewQueued
             ? "Profile saved and sent to Super Admin for public team review."
-            : "Profile saved. Add a role title and profile photo to submit it for public team review."}</p>}
+            : "Profile saved. The server did not confirm a team review request."}</p>}
           <div className={styles.actions}>
             <button type="submit" disabled={saving}><DeenIcon name="Save" size={19} /> {saving ? "Saving…" : "Save Profile"}</button>
             <button type="button" className={styles.cancel} disabled={saving} onClick={resetForm}><DeenIcon name="Close" size={19} /> Cancel</button>

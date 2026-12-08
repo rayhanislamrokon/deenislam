@@ -2944,11 +2944,46 @@ button {
   font-size: 8px
 }
 
-.railcard footer button {
+.railcard footer button,
+.railcard footer .daily-content-link {
   border: 0;
   color: #08734f;
   background: transparent;
   font-weight: 700
+}
+
+.railcard .daily-content-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.daily-content-actions span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.railcard .daily-content-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding-inline: 12px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.daily-content-link:hover,
+.daily-content-link:focus-visible {
+  text-decoration: underline;
+}
+
+.daily-hadith-detail {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 
 .aicard {
@@ -7818,7 +7853,7 @@ button {
 /* Zakat calculator — mirrors the native app flow and visual language. */
 .zakat-app {
   --zg: #075b3b;
-  max-width: 1080px;
+  max-width: 1220px;
   margin: 0 auto;
   color: #183c2f
 }
@@ -7827,19 +7862,13 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px
-}
-
-.zakat-title small {
-  color: #0a7953;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 1.5px
+  gap: 12px;
+  margin-bottom: 18px
 }
 
 .zakat-title h2 {
-  margin: 4px 0 0;
-  font: 700 27px var(--font-serif)
+  margin: 0;
+  font: 750 clamp(22px, 3vw, 32px) var(--font-serif)
 }
 
 .zakat-title button {
@@ -7860,6 +7889,8 @@ button {
   display: grid;
   place-content: center;
   text-align: center;
+  padding: 22px 16px;
+  border: 1px solid #267055;
   border-radius: 24px;
   color: #fff;
   background: radial-gradient(circle at 90% 15%, rgba(241, 196, 73, .2), transparent 30%), linear-gradient(135deg, #064c35, var(--zg) 55%, #08734d);
@@ -7875,18 +7906,20 @@ button {
 
 .zakat-hero strong {
   margin: 9px 0 5px;
-  font: 700 43px var(--font-serif)
+  font: 750 clamp(36px, 5vw, 56px) var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere
 }
 
 .zakat-hero p {
   margin: 0;
   color: #d6e9dc;
-  font-size: 11px
+  font-size: 13px
 }
 
 .zakat-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 32%);
   align-items: start;
   gap: 22px;
   margin-top: 22px
@@ -7895,6 +7928,21 @@ button {
 .zakat-layout h3 {
   margin: 0 0 10px;
   font: 700 18px var(--font-serif)
+}
+
+.zakat-nisab {
+  margin-bottom: 22px;
+  padding: clamp(13px, 2vw, 20px);
+  border: 1px solid #dce8df;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.dark .zakat-nisab { background: #173229; border-color: #365348; }
+
+.zakat-app :is(button, input):focus-visible {
+  outline: 2px solid #20865f;
+  outline-offset: 2px;
 }
 
 .zakat-toggle {
@@ -7936,7 +7984,7 @@ button {
 }
 
 .zakat-price {
-  margin: 11px 0 21px;
+  margin: 12px 0 0;
   padding: 15px;
   border-radius: 17px;
   background: #edf5ec
@@ -8015,6 +8063,11 @@ button {
   display: grid;
   gap: 4px
 }
+
+.zakat-fields [data-asset="gold"] > i { background: #fff1cb; color: #805700; }
+.zakat-fields [data-asset="silver"] > i { background: #eaf0f5; color: #455a70; }
+.zakat-fields [data-asset="investments"] > i { background: #e7eefb; color: #315d9b; }
+.zakat-layout > aside > p i { flex: none; }
 
 .zakat-fields span>b {
   font-size: 13px
@@ -8181,7 +8234,9 @@ button {
 }
 
 .zakat-layout>aside h3 {
-  margin-bottom: 18px
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dae7de
 }
 
 .zakat-layout>aside>div {
@@ -8190,7 +8245,8 @@ button {
   align-items: center;
   justify-content: space-between;
   color: #59675f;
-  font-size: 12px
+  gap: 12px;
+  font-size: 13px
 }
 
 .zakat-layout>aside>div b {
@@ -8204,8 +8260,15 @@ button {
 }
 
 .zakat-layout>aside .due {
-  min-height: 67px
+  min-height: 67px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #e9f5ed
 }
+
+.dark .zakat-layout>aside .due { background: #10281f; }
+.dark .zakat-layout>aside .due b { color: #9de4bb; }
 
 .zakat-layout>aside .due span {
   display: grid;
@@ -16274,7 +16337,8 @@ button {
 }
 
 .dark .heading button,
-.dark .railcard footer button {
+.dark .railcard footer button,
+.dark .railcard footer .daily-content-link {
   color: #63d5a8
 }
 
@@ -16453,6 +16517,100 @@ button {
   margin: 22px 0;
   color: var(--muted);
   line-height: 1.7
+}
+
+.profile-route-open.profile-delete-route {
+  width: min(640px, 100%);
+  min-height: 0;
+}
+
+.profile-delete-route > .profile-danger-page {
+  --delete-accent: #b32a25;
+  min-height: 0;
+  padding: clamp(18px, 4vw, 32px);
+  border-top: 3px solid var(--delete-accent);
+}
+
+.dark .profile-danger-page {
+  --delete-accent: #ffaaa2;
+}
+
+.profile-delete-heading,
+.profile-delete-warning {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.profile-delete-symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--delete-accent) 11%, var(--card));
+  color: var(--delete-accent);
+}
+
+.profile-delete-heading h2 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.profile-delete-heading p,
+.profile-delete-warning p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.profile-delete-warning {
+  align-items: flex-start;
+  margin: 24px 0;
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, var(--delete-accent) 24%, var(--card));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--delete-accent) 6%, var(--card));
+  color: var(--delete-accent);
+}
+
+.profile-delete-warning svg,
+.profile-delete-actions svg {
+  flex-shrink: 0;
+}
+
+.profile-delete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.profile-delete-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.profile-delete-keep {
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 540px) {
+  .profile-delete-actions button {
+    width: 100%;
+  }
 }
 
 .profile-option-row {

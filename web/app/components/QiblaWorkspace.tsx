@@ -785,17 +785,19 @@ export function QiblaWorkspace({
           </div>
 
           <p
-            lang="ar"
-            dir="rtl"
+            lang={isBn ? "ar" : "en"}
+            dir={isBn ? "rtl" : "ltr"}
             className="mb-4 font-serif text-2xl md:text-3xl lg:text-4xl leading-relaxed text-[#f3d994] drop-shadow-sm font-semibold tracking-wide"
           >
-            فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ ۚ وَحَيْثُ مَا كُنتُمْ فَوَلُّوا وُجُوهَكُمْ شَطْرَهُ
+            {isBn
+              ? "فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ ۚ وَحَيْثُ مَا كُنتُمْ فَوَلُّوا وُجُوهَكُمْ شَطْرَهُ"
+              : "“So turn your face toward al-Masjid al-Haram. And wherever you may be, turn your faces toward it in prayer.”"}
           </p>
 
           <p className="mx-auto max-w-3xl text-sm md:text-base text-emerald-100/90 italic font-serif leading-relaxed">
             {isBn
               ? "“অতএব আপনি মসজিদুল হারামের (কাবার) দিকে আপনার মুখ ফিরিয়ে নিন; এবং তোমরা যেখানেই থাকো না কেন, সালাতের সময় সেদিকেই তোমাদের মুখ ফেরাও।” — সূরা আল-বাক্বারাহ (২:১৪৪)"
-              : "“So turn your face toward al-Masjid al-Haram. And wherever you may be, turn your faces toward it in prayer.” — Surah Al-Baqarah (2:144)"}
+              : "— Surah Al-Baqarah (2:144)"}
           </p>
         </div>
       </div>

@@ -309,3 +309,48 @@ export const VERIFIED_MOSQUES: MosqueItem[] = [
   m("cairo-al-azhar", "Al-Azhar Mosque", "আল-আজহার মসজিদ", "El-Darb El-Ahmar, El Gamaliya, Cairo 4293014, Egypt", "এল-দার্ব এল-আহমার, কায়রো ৪২৯৩০১৪, মিশর", "cairo", "Cairo", 30.0458, 31.2625, "historic", 20000, "12:30 PM", true, true),
   m("kualalumpur-national", "National Mosque of Malaysia (Masjid Negara)", "মসজিদ নেগারা (মালয়েশিয়া জাতীয় মসজিদ)", "Jalan Perdana, Tasik Perdana, Kuala Lumpur 50480, Malaysia", "জালান পেরদানা, কুয়ালালামপুর ৫০৪৮০, মালয়েশিয়া", "kualalumpur", "Kuala Lumpur", 3.1418, 101.6917, "national", 15000, "1:15 PM", true, true),
 ];
+
+// Published map pin for Choto Dewra Central Jame Mosque in Gazipur.
+const mappedDestinations: Readonly<Record<string, string>> = {
+  "gazipur-chhoto-deora": "XCJ9+X49, Gazipur, Bangladesh",
+};
+
+export function mosqueHasMapPin(mosque: MosqueItem): boolean {
+  return Boolean(mosque.isLive || mappedDestinations[mosque.id]);
+}
+
+export function mosqueMapUrl(mosque: MosqueItem, directions = false): string {
+  const pin = mappedDestinations[mosque.id] || (mosque.isLive ? `${mosque.lat},${mosque.lng}` : "");
+  const destination = pin || [mosque.nameEn || mosque.nameBn, mosque.addressEn || mosque.cityName]
+    .filter(Boolean).join(", ");
+  const query = encodeURIComponent(destination);
+  return directions
+    ? `https://www.google.com/maps/dir/?api=1&destination=${query}&travelmode=walking`
+    : `https://www.google.com/maps/search/?api=1&query=${query}`;
+}
+
+function normalizedMosqueName(name: string): string {
+  return name.normalize("NFC").toLowerCase()
+    .replace(/\b(?:mosque|mosjid|masjid|jame|jami)\b|\u09ae\u09b8\u099c\u09bf\u09a6|\u099c\u09be\u09ae\u09c7/gu, " ")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export function mergeMosqueMapPins(curated: MosqueItem[], live: MosqueItem[]): MosqueItem[] {
+  const used = new Set<string>();
+  const mapped = curated.map((mosque) => {
+    if (mosqueHasMapPin(mosque)) return mosque;
+    const names = [mosque.nameBn, mosque.nameEn].map(normalizedMosqueName)
+      .filter((name) => name.split(" ").length >= 2);
+    const matches = live.filter((candidate) =>
+      candidate.isLive &&
+      calcDistanceKm(mosque.lat, mosque.lng, candidate.lat, candidate.lng) <= 1 &&
+      [candidate.nameBn, candidate.nameEn].some((name) => names.includes(normalizedMosqueName(name))),
+    );
+    if (matches.length !== 1 || used.has(matches[0].id)) return mosque;
+    const [match] = matches;
+    used.add(match.id);
+    return { ...mosque, lat: match.lat, lng: match.lng, isLive: true };
+  });
+  return [...mapped, ...live.filter((mosque) => !used.has(mosque.id))];
+}

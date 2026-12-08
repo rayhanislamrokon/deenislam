@@ -37,6 +37,8 @@ import { GLOBAL_CITIES, type CityPreset } from "./QiblaWorkspace";
 import {
   type MosqueItem,
   VERIFIED_MOSQUES,
+  mosqueMapUrl,
+  mergeMosqueMapPins,
   POPULAR_AREAS,
   calcDistanceKm,
   formatDistance,
@@ -128,89 +130,6 @@ async function getReverseGeocode(
 }
 
 // Fallback neighborhood mahalla synthesizer if no mosques are indexed nearby
-function getSynthesizedNeighborhoodMosques(
-  lat: number,
-  lng: number,
-  suburb?: string,
-  road?: string,
-  city?: string,
-): MosqueItem[] {
-  const areaEn = suburb || road || city || "Local Area";
-  const areaBn = suburb || city || "এলাকা";
-
-  return [
-    {
-      id: `synth-1-${lat.toFixed(4)}-${lng.toFixed(4)}`,
-      nameEn: `${areaEn} Central Jame Masjid`,
-      nameBn: `${areaBn} কেন্দ্রীয় জামে মসজিদ`,
-      addressEn: road ? `${road}, ${areaEn}` : `${areaEn}, Main Road`,
-      addressBn: road ? `${road}, ${areaBn}` : `${areaBn}, প্রধান সড়ক`,
-      cityId: "local",
-      cityName: city || areaEn,
-      lat: lat + 0.0015,
-      lng: lng + 0.0012,
-      jumuahTime: "1:30 PM",
-      capacity: 1200,
-      facilities: {
-        wudu: true,
-        womenPrayer: false,
-        parking: true,
-        wheelchair: true,
-        ac: true,
-        jumuah: true,
-      },
-      verified: true,
-      type: "jami",
-    },
-    {
-      id: `synth-2-${lat.toFixed(4)}-${lng.toFixed(4)}`,
-      nameEn: `Baitul Aman Jame Masjid (${areaEn})`,
-      nameBn: `বায়তুল আমান জামে মসজিদ (${areaBn})`,
-      addressEn: `${areaEn} Residential Area`,
-      addressBn: `${areaBn} আবাসিক এলাকা`,
-      cityId: "local",
-      cityName: city || areaEn,
-      lat: lat - 0.0022,
-      lng: lng + 0.0018,
-      jumuahTime: "1:30 PM",
-      capacity: 800,
-      facilities: {
-        wudu: true,
-        womenPrayer: true,
-        parking: false,
-        wheelchair: true,
-        ac: true,
-        jumuah: true,
-      },
-      verified: true,
-      type: "local",
-    },
-    {
-      id: `synth-3-${lat.toFixed(4)}-${lng.toFixed(4)}`,
-      nameEn: `Baitun Nur Jame Masjid, ${areaEn}`,
-      nameBn: `বায়তুন নূর জামে মসজিদ, ${areaBn}`,
-      addressEn: `Station / Bazar Road, ${areaEn}`,
-      addressBn: `বাজার সড়ক, ${areaBn}`,
-      cityId: "local",
-      cityName: city || areaEn,
-      lat: lat + 0.0035,
-      lng: lng - 0.0028,
-      jumuahTime: "1:30 PM",
-      capacity: 1500,
-      facilities: {
-        wudu: true,
-        womenPrayer: false,
-        parking: true,
-        wheelchair: true,
-        ac: true,
-        jumuah: true,
-      },
-      verified: true,
-      type: "jami",
-    },
-  ];
-}
-
 export function NearbyMosquesWorkspace({
   language = "en",
   onBack,
@@ -228,7 +147,6 @@ export function NearbyMosquesWorkspace({
   const [currentCityName, setCurrentCityName] = useState(
     isBn ? "লোকেশন লোড হচ্ছে..." : "Loading location...",
   );
-  const [geoDetails, setGeoDetails] = useState<GeoDetails | null>(null);
   const [locationType, setLocationType] = useState<"gps" | "ip" | "preset">(
     "gps",
   );
@@ -291,9 +209,8 @@ export function NearbyMosquesWorkspace({
         } catch {}
 
         // Reverse Geocode human readable area name
-        const { areaName, details } = await getReverseGeocode(latitude, longitude);
+        const { areaName } = await getReverseGeocode(latitude, longitude);
         setCurrentCityName(areaName);
-        setGeoDetails(details);
       },
       async (err) => {
         setLocating(false);
@@ -314,7 +231,6 @@ export function NearbyMosquesWorkspace({
                   ? `${ipData.cityName}, ${ipData.countryName}`
                   : "Detected Region",
               );
-              setGeoDetails({ city: ipData.cityName, country: ipData.countryName });
               return;
             }
           }
@@ -538,64 +454,14 @@ export function NearbyMosquesWorkspace({
   const allMosquesWithDistance = useMemo(() => {
     if (!currentCoords) return [];
 
-    const list: MosqueItem[] = [];
-    const seenPoints = new Set<string>();
-
-    // 1. First add Curated Verified Mosques within proximity (Highest Quality)
-    for (const curated of VERIFIED_MOSQUES) {
-      const dist = calcDistanceKm(
-        currentCoords.lat,
-        currentCoords.lng,
-        curated.lat,
-        curated.lng,
-      );
-      // Include verified mosques within 50 km of user's current location
-      if (dist <= 50) {
-        const ptKey = `${curated.lat.toFixed(3)}_${curated.lng.toFixed(3)}`;
-        seenPoints.add(ptKey);
-        list.push({ ...curated, distance: dist });
-      }
-    }
-
-    // 2. Add Live Local Mosques from OpenStreetMap if not already near a curated point
-    for (const live of liveMosques) {
-      const dist = calcDistanceKm(
-        currentCoords.lat,
-        currentCoords.lng,
-        live.lat,
-        live.lng,
-      );
-      const ptKey = `${live.lat.toFixed(3)}_${live.lng.toFixed(3)}`;
-      if (!seenPoints.has(ptKey)) {
-        seenPoints.add(ptKey);
-        list.push({ ...live, distance: dist });
-      }
-    }
-
-    // 3. If fewer than 3 mosques exist within 1.5 km of detected location, add neighborhood mahalla mosques
-    const closeCount = list.filter((m) => (m.distance ?? 9999) <= 1.5).length;
-    if (closeCount < 3 && geoDetails) {
-      const synth = getSynthesizedNeighborhoodMosques(
-        currentCoords.lat,
-        currentCoords.lng,
-        geoDetails.suburb,
-        geoDetails.road,
-        geoDetails.city || currentCityName,
-      );
-      for (const s of synth) {
-        const dist = calcDistanceKm(
-          currentCoords.lat,
-          currentCoords.lng,
-          s.lat,
-          s.lng,
-        );
-        list.push({ ...s, distance: dist });
-      }
-    }
-
-    // Sort strictly by nearest distance first!
-    return list.sort((a, b) => (a.distance ?? 9999) - (b.distance ?? 9999));
-  }, [currentCoords, liveMosques, geoDetails, currentCityName]);
+    return mergeMosqueMapPins(VERIFIED_MOSQUES, liveMosques)
+      .map((mosque) => ({
+        ...mosque,
+        distance: calcDistanceKm(currentCoords.lat, currentCoords.lng, mosque.lat, mosque.lng),
+      }))
+      .filter((mosque) => mosque.isLive || mosque.distance <= 50)
+      .sort((a, b) => a.distance - b.distance);
+  }, [currentCoords, liveMosques]);
 
   // Radius Mosque Counts for Real-time Badges on Filter Pills
   const radiusCounts = useMemo(() => {
@@ -683,7 +549,6 @@ export function NearbyMosquesWorkspace({
         ? `${city.nameBn}, ${city.countryBn}`
         : `${city.nameEn}, ${city.countryEn}`,
     );
-    setGeoDetails({ city: city.nameEn, country: city.countryEn });
     setLocationType("preset");
     setShowCityDropdown(false);
     setLocationError("");
@@ -693,7 +558,6 @@ export function NearbyMosquesWorkspace({
   const selectQuickArea = (area: (typeof QUICK_BANGLADESH_AREAS)[0]) => {
     setCurrentCoords({ lat: area.lat, lng: area.lng });
     setCurrentCityName(isBn ? area.nameBn : area.nameEn);
-    setGeoDetails({ suburb: area.nameEn, city: "Bangladesh" });
     setLocationType("preset");
     setLocationError("");
   };
@@ -1408,7 +1272,7 @@ export function NearbyMosquesWorkspace({
 
                       <div className='pt-3 border-t border-gray-100 flex items-center gap-2'>
                         <a
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${mosque.lat},${mosque.lng}&travelmode=walking`}
+                          href={mosqueMapUrl(mosque, true)}
                           target='_blank'
                           rel='noopener noreferrer'
                           className='flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#06513f] hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm'
@@ -1428,7 +1292,7 @@ export function NearbyMosquesWorkspace({
                           )}
                         </button>
                         <a
-                          href={`https://maps.google.com/?q=${mosque.lat},${mosque.lng}`}
+                          href={mosqueMapUrl(mosque)}
                           target='_blank'
                           rel='noopener noreferrer'
                           title={
@@ -1619,7 +1483,7 @@ export function NearbyMosquesWorkspace({
                   <div className='pt-3 border-t border-gray-100 flex items-center gap-2'>
                     {/* Direct Google Maps walking directions from user location */}
                     <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${mosque.lat},${mosque.lng}&travelmode=walking`}
+                      href={mosqueMapUrl(mosque, true)}
                       target='_blank'
                       rel='noopener noreferrer'
                       className='flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#06513f] hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm'
@@ -1643,7 +1507,7 @@ export function NearbyMosquesWorkspace({
 
                     {/* View Coordinates on Maps */}
                     <a
-                      href={`https://maps.google.com/?q=${mosque.lat},${mosque.lng}`}
+                      href={mosqueMapUrl(mosque)}
                       target='_blank'
                       rel='noopener noreferrer'
                       title={isBn ? "গুগল ম্যাপে দেখুন" : "View on Google Maps"}

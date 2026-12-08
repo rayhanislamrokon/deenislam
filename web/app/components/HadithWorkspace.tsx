@@ -222,6 +222,29 @@ const ensureNarrators = (rows: any[]) => {
   });
 };
 async function loadCollection(collection: Collection, language: string) {
+  if (collection.id === "hadeethenc") {
+    const [english, arabic] = await Promise.all([
+      import("../data/hadeethenc-en.json"),
+      import("../data/hadeethenc-ar.json"),
+    ]);
+    const arabicById = new Map(arabic.default.map(row => [row.id, row]));
+    return english.default.map((row): Hadith => {
+      const original = arabicById.get(row.id);
+      const localized = language === "ar" && original ? original : row;
+      return {
+        id: `hadeethenc-${row.id}`,
+        cid: collection.id,
+        no: String(row.id),
+        title: `Hadith ${row.id}`,
+        text: localized.text,
+        arabic: original?.text,
+        explanation: localized.explanation,
+        benefits: localized.benefits ?? undefined,
+        explanationSource: localized.source,
+        reference: `HadeethEnc #${row.id}`,
+      };
+    });
+  }
   const useDirectAppSource = Boolean(sourceBooks[collection.id]);
   const central = useDirectAppSource
     ? null
@@ -371,7 +394,9 @@ const collectionSlug = (item: Collection) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 const collectionFromSlug = (slug: string) =>
-  collections.find(
+  slug === "hadeethenc"
+    ? { id: slug, title: "HadeethEnc", author: "Hadith Encyclopedia", arabic: "", hadiths: 0, mark: "", category: "Classical" as const }
+    : collections.find(
     (item) => item.id === slug || collectionSlug(item) === slug,
   ) || null;
 const hadithSlug = (no: string) => `hadith-${encodeURIComponent(no)}`;

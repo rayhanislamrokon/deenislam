@@ -129,6 +129,15 @@ type DailyFeaturedContent = {
   ayah: DailyFeaturedCard;
   hadith: DailyFeaturedCard;
 };
+
+function dailyHadithHref({ link, hadithId }: DailyFeaturedCard) {
+  if (/^\/hadith\/[a-z0-9-]+\/hadith-[a-z0-9._%-]+\/?$/i.test(link)) return link;
+  const source = /^https:\/\/hadeethenc\.com\/(?:en|ar)\/browse\/hadith\/(\d+)$/.exec(link);
+  if (source) return `/hadith/hadeethenc/hadith-${source[1]}`;
+  const legacy = /^(?:source|existing)-([a-z]+)-([\w.:-]+)$/i.exec(hadithId || "");
+  if (legacy) return `/hadith/${legacy[1]}/hadith-${encodeURIComponent(legacy[2])}`;
+  return /^\/hadith\/[a-z0-9-]+\/?$/i.test(link) ? link : "/hadith";
+}
 type WebNotice = {
   id: string;
   title: string;
@@ -144,6 +153,11 @@ type WebNotice = {
     ayahNumber?: number;
   };
 };
+const dailyFeaturedDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Dhaka",
+  dateStyle: "short",
+});
+
 const fallbackDailyFeatured: DailyFeaturedContent = {
   ayah: {
     arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
@@ -157,7 +171,7 @@ const fallbackDailyFeatured: DailyFeaturedContent = {
     translation:
       "Whoever guides someone to goodness will have a reward like the one who does it.",
     source: "Sahih Muslim (1893)",
-    link: "/hadith",
+    link: "/hadith/hadeethenc/hadith-5354",
     published: true,
   },
 };
@@ -516,7 +530,9 @@ export default function Home({
       live = false;
     };
   }, []);
+  const featuredDay = now.getTime() ? dailyFeaturedDate.format(now) : "";
   useEffect(() => {
+    if (!featuredDay) return;
     let live = true;
     fetch(
       `${WEB_API}/api/daily-featured-content?language=${encodeURIComponent(language)}&country=${encodeURIComponent(countryCode)}&refresh=${Date.now()}`,
@@ -530,7 +546,7 @@ export default function Home({
     return () => {
       live = false;
     };
-  }, [language, countryCode]);
+  }, [language, countryCode, featuredDay]);
   useEffect(() => {
     const sectionMap: Record<string, string> = {
       Quran: "quran",
@@ -1596,6 +1612,11 @@ export default function Home({
                     “{dailyFeatured.ayah.translation}”
                     <small>— {dailyFeatured.ayah.source}</small>
                   </blockquote>
+                  <footer className='daily-content-actions'>
+                    <a className='daily-content-link' href='/duas-and-amol/duas/daily'>
+                      {language === "bn" ? "আজকের দোয়া →" : "Read Today’s Dua →"}
+                    </a>
+                  </footer>
                 </section>
               )}
               {dailyFeatured.hadith.published && (
@@ -1604,13 +1625,19 @@ export default function Home({
                     title={t("Hadith of the Day")}
                     onClick={() => navigate("Hadith")}
                   />
-                  <p dir='rtl'>{dailyFeatured.hadith.arabic}</p>
-                  <blockquote>“{dailyFeatured.hadith.translation}”</blockquote>
-                  <footer>
-                    ▤ {dailyFeatured.hadith.source}
-                    <button onClick={() => navigate("Hadith")}>
-                      Read More →
-                    </button>
+                  <a
+                    className='daily-hadith-detail'
+                    href={dailyHadithHref(dailyFeatured.hadith)}
+                    aria-label={language === "bn" ? "আজকের হাদিস পড়ুন" : "Read today’s hadith"}
+                  >
+                    <p dir='rtl'>{dailyFeatured.hadith.arabic}</p>
+                    <blockquote>“{dailyFeatured.hadith.translation}”</blockquote>
+                  </a>
+                  <footer className='daily-content-actions'>
+                    <span>▤ {dailyFeatured.hadith.source}</span>
+                    <a className='daily-content-link' href={dailyHadithHref(dailyFeatured.hadith)}>
+                      {language === "bn" ? "আরও পড়ুন →" : "Read More →"}
+                    </a>
                   </footer>
                 </section>
               )}
@@ -1656,6 +1683,7 @@ export default function Home({
           <FeatureWorkspace
             feature={active}
             language={language}
+            countryCode={normalizedCountryCode}
             onBack={goBack}
             translate={t}
           />

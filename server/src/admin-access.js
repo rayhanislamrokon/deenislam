@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const {createHash} = require('node:crypto');
 const {ObjectId} = require('mongodb');
 const {createBookCoverUpload, adminProfileImageUrl, deleteBookCover, promoteDraftMedia} = require('./s3-books');
 const {publicTeamProfile, defaultFounder} = require('./team-management');
@@ -33,9 +34,11 @@ async function updateOwnProfile(admins, account, body, fallbackEmail, res) {
   }
   const media = await promoteDraftMedia(update);
   const image = imageKey ?? account.profileImageKey ?? '';
-  const teamRequest = update.profileTitle && image ? {
-    id: new ObjectId(), name: update.name, title: update.profileTitle, description: update.profileDescription ?? account.profileDescription, imageKey: image, submittedAt: new Date(),
-  } : null;
+  const teamRequest = {
+    id: new ObjectId(), name: update.name, title: update.profileTitle,
+    description: update.profileDescription ?? account.profileDescription,
+    imageKey: image, submittedAt: update.updatedAt,
+  };
   let previous;
   try {
     previous = await admins.findOneAndUpdate(
@@ -59,11 +62,12 @@ async function updateOwnProfile(admins, account, body, fallbackEmail, res) {
       console.error('Profile image cleanup failed:', error?.name);
     }
   }
-  return res.json({data:adminProfile({...previous, ...update}, fallbackEmail), teamReviewQueued:Boolean(teamRequest)});
+  return res.json({data:adminProfile({...previous, ...update}, fallbackEmail), teamReviewQueued:true});
 }
 
 function createPublicTeamHandler(getAdmins, founderEmail, getMembers) {
   const founder = String(founderEmail || '').trim().toLowerCase();
+  const memberKey = (kind, id) => createHash('sha256').update(kind + ':' + String(id)).digest('hex');
   return async (_req, res) => {
     try {
       const [accounts, members, founderAccount] = await Promise.all([
@@ -73,9 +77,12 @@ function createPublicTeamHandler(getAdmins, founderEmail, getMembers) {
         getAdmins().findOne({email:founder}, {projection:{teamProfileRemoved:1}}),
       ]);
       const data = [
-        ...accounts.map(({email, publishedTeamProfile}) => publicTeamProfile(publishedTeamProfile, email?.toLowerCase() === founder)),
-        ...members.map((member) => publicTeamProfile(member)),
-      ].sort((a,b) => Number(b.featured)-Number(a.featured) || a.name.localeCompare(b.name));
+        ...accounts.map(({_id, email, publishedTeamProfile}) => ({
+          ...publicTeamProfile(publishedTeamProfile, email?.toLowerCase() === founder),
+          id: memberKey('profile', _id),
+        })),
+        ...members.map((member) => ({...publicTeamProfile(member), id: memberKey('manual', member._id)})),
+      ].sort((a,b) => Number(b.featured)-Number(a.featured) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
       if (!founderAccount?.teamProfileRemoved && !data.some((profile) => profile.featured)) {
         data.unshift(publicTeamProfile(defaultFounder, true));
       }

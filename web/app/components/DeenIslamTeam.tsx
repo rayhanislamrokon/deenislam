@@ -5,7 +5,7 @@ import { DeenIcon } from "./DeenIcon";
 import styles from "./DeenIslamTeam.module.css";
 import VolunteerForm from "./VolunteerForm";
 
-type TeamMember = { name: string; title: string; description?: string; avatarPath: string; featured: boolean };
+type TeamMember = { id?: string; name: string; title: string; description?: string; avatarPath: string; featured: boolean };
 const teamApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 
 export default function DeenIslamTeam() {
@@ -28,6 +28,7 @@ export default function DeenIslamTeam() {
   }, [showVolunteerForm]);
   useEffect(() => {
     let request: AbortController | undefined;
+    let lastSnapshot: string | undefined;
     async function loadProfiles() {
       request?.abort();
       const current = new AbortController();
@@ -38,12 +39,15 @@ export default function DeenIslamTeam() {
         const { data, showDefaultFounder } = await response.json();
         if (!Array.isArray(data)) throw Error("Invalid team response");
         if (!current.signal.aborted) {
+          const snapshot = JSON.stringify([data, showDefaultFounder !== false]);
+          if (snapshot === lastSnapshot) return;
+          lastSnapshot = snapshot;
           setProfiles(data);
           setShowDefaultFounder(showDefaultFounder !== false);
           setLoadFailed(false);
         }
       } catch {
-        if (!current.signal.aborted) setLoadFailed(true);
+        if (!current.signal.aborted && lastSnapshot === undefined) setLoadFailed(true);
       }
     }
     void loadProfiles();
@@ -98,16 +102,18 @@ export default function DeenIslamTeam() {
       {loadFailed && <p role="status" className={styles.teamStatus}>Team profiles are temporarily unavailable.</p>}
       <div className={styles.cards} aria-label="Team members">
         {members.map((member, index) => (
-          <article className={styles.card} key={`${member.name}-${index}`}>
-            {member.avatarPath
-              ? <img className={styles.memberPhoto} src={teamApi + member.avatarPath} alt="" />
-              : <span className={styles.memberInitials} aria-hidden="true">
-                  {member.name.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("").toUpperCase()}
-              </span>}
-            <div>
+          <article className={`${styles.card} ${styles.memberCard}${members.length === 1 ? ` ${styles.soloMember}` : ""}`} key={member.id || `${member.name}-${index}`}>
+            <div className={`${styles.founderFrame} ${styles.memberFrame}`}>
+              {member.avatarPath
+                ? <img className={styles.memberPhoto} src={teamApi + member.avatarPath} alt="" />
+                : <span className={styles.memberInitials} aria-hidden="true">
+                    {member.name.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("").toUpperCase()}
+                  </span>}
+            </div>
+            <div className={styles.memberCopy}>
               <h3>{member.name}</h3>
-              {member.title && <p>{member.title}</p>}
-              {member.description && <p>{member.description}</p>}
+              {member.title && <p className={styles.memberRole}>{member.title}</p>}
+              {member.description && <p className={styles.memberDescription}>{member.description}</p>}
             </div>
           </article>
         ))}
@@ -137,7 +143,6 @@ export default function DeenIslamTeam() {
           <p>Contact us to help build Deen Islam for the Ummah.</p>
         </section>
       </div>
-      <small className={styles.artCredit}>Illustrative portraits</small>
     </section>
   );
 }

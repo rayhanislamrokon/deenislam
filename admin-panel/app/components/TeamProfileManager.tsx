@@ -34,12 +34,28 @@ export default function TeamProfileManager({ api, token }: { api: string; token:
     return body;
   }
   useEffect(() => {
-    const request = new AbortController();
-    void call("", "GET", undefined, request.signal)
-      .then((result) => { if (!request.signal.aborted) setData(result.data); })
-      .catch((reason: Error) => { if (!request.signal.aborted) setError(reason.message); });
-    return () => request.abort();
-  }, [api, token]);
+    if (busy) return;
+    let current: AbortController | undefined;
+    function refresh() {
+      if (document.hidden) return;
+      current?.abort();
+      const request = new AbortController();
+      current = request;
+      void call("", "GET", undefined, request.signal)
+        .then((result) => { if (!request.signal.aborted) setData(result.data); })
+        .catch((reason: Error) => { if (!request.signal.aborted) setError(reason.message); });
+    }
+    refresh();
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      current?.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [api, token, busy]);
 
   function edit(member: Member | null) {
     setEditing(member);
