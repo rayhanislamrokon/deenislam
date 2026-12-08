@@ -8,6 +8,7 @@ export async function generateMetadata({ params }: FeaturePageProps): Promise<Me
   const { feature } = await params;
   if (!VALID_FEATURE_SLUGS.has(feature)) return {};
   const seo = getSeoForSlug(feature);
+  const socialImage = seo.socialImage ?? { url: "/images/deen-islam-social.png", width: 1200, height: 630, alt: seo.title };
   const canonical = `${SITE_URL}/${feature}`;
   const indexable = INDEXABLE_SLUGS.has(feature) && !NON_INDEXABLE_SLUGS.has(feature);
 
@@ -23,13 +24,13 @@ export async function generateMetadata({ params }: FeaturePageProps): Promise<Me
       url: canonical,
       title: seo.title,
       description: seo.description,
-      images: [{ url: "/images/deen-islam-social.png", width: 1200, height: 630, alt: seo.title }],
+      images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title: seo.title,
       description: seo.description,
-      images: ["/images/deen-islam-social.png"],
+      images: [{ url: socialImage.url, alt: socialImage.alt }],
     },
   };
 }

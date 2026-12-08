@@ -2,6 +2,7 @@ export type PageSeo = {
   title: string;
   description: string;
   keywords: string[];
+  socialImage?: { url: string; width: number; height: number; alt: string };
 };
 
 export const SITE_URL = "https://deenislam.app";
@@ -246,9 +247,15 @@ const pageSeo: Record<string, PageSeo> = {
     ],
   },
   "deen-islam-team": {
-    title: "Deen Islam Team",
-    description: "Get in touch with the Deen Islam team.",
-    keywords: ["Deen Islam Team", "Deen Islam"],
+    title: "Meet the Deen Islam Team | Founder & Contributors",
+    description: "Meet Rayhan Islam Rokon and the team behind Deen Islam. Learn how we build Islamic learning and worship tools, and find out how to volunteer.",
+    keywords: ["Deen Islam Team", "Rayhan Islam Rokon", "Deen Islam founder", "Deen Islam volunteers", "Islamic learning platform"],
+    socialImage: {
+      url: "/images/daily-prayer-grand-mosque-hero-v3.png",
+      width: 1983,
+      height: 793,
+      alt: "Mosque and gardens featured on the Deen Islam Team page",
+    },
   },
   community: {
     title: "Deen Islam Muslim Community",

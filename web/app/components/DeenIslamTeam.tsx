@@ -81,7 +81,7 @@ export default function DeenIslamTeam() {
           <img src="/deen-islam-app-icon.png" alt="" width={54} height={54} />
           <span>Deen Islam</span>
         </div>
-        <h2 id="team-heading">Meet Our Team</h2>
+        <h1 id="team-heading">Meet Our Team</h1>
         <div className={styles.ornament} aria-hidden="true">✧</div>
         <p>Building a helpful Islamic platform with sincerity, knowledge, and care.</p>
       </header>
@@ -94,7 +94,7 @@ export default function DeenIslamTeam() {
         </div>
         <div className={styles.founderCopy}>
           <span className={styles.role}><DeenIcon name="Crown" size={17} /> {founder?.title || "Founder & Developer"}</span>
-          <h3>{founder?.name || "Rayhan Islam Rokon"}</h3>
+          <h2>{founder?.name || "Rayhan Islam Rokon"}</h2>
           {founderDescription && <p>{founderDescription}</p>}
         </div>
       </article>}
@@ -111,7 +111,7 @@ export default function DeenIslamTeam() {
                   </span>}
             </div>
             <div className={styles.memberCopy}>
-              <h3>{member.name}</h3>
+              <h2>{member.name}</h2>
               {member.title && <p className={styles.memberRole}>{member.title}</p>}
               {member.description && <p className={styles.memberDescription}>{member.description}</p>}
             </div>
@@ -120,7 +120,7 @@ export default function DeenIslamTeam() {
         <article className={`${styles.card} ${styles.volunteers}`}>
           <div className={`${styles.art} ${styles.volunteerArt}`} aria-hidden="true" />
           <div>
-            <h3><span className={styles.icon}><DeenIcon name="Community" size={22} /></span>Volunteer Contributors</h3>
+            <h2><span className={styles.icon}><DeenIcon name="Community" size={22} /></span>Volunteer Contributors</h2>
             <p>Help with research, content data, and improvements.</p>
           </div>
         </article>
@@ -128,7 +128,7 @@ export default function DeenIslamTeam() {
 
       <div className={styles.ending}>
         <section className={styles.mission}>
-          <h3>Our Mission</h3>
+          <h2>Our Mission</h2>
           <ul>
             <li>Provide authentic and reliable Islamic knowledge.</li>
             <li>Build helpful tools for daily life and worship.</li>

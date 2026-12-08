@@ -331,6 +331,7 @@ const applyClientSeo = (pathname: string) => {
   const slug = slugFromPath(pathname);
   const seo = getSeoForSlug(slug);
   const canonical = slug === "home" ? `${SITE_URL}/` : `${SITE_URL}/${slug}`;
+  const image = seo.socialImage ?? { url: "/images/deen-islam-social.png", width: 1200, height: 630, alt: seo.title };
   const setMeta = (selector: string, attribute: string, value: string) => {
     const element = document.querySelector<HTMLMetaElement>(selector);
     if (element) element.setAttribute(attribute, value);
@@ -342,8 +343,14 @@ const applyClientSeo = (pathname: string) => {
   setMeta('meta[property="og:title"]', "content", seo.title);
   setMeta('meta[property="og:description"]', "content", seo.description);
   setMeta('meta[property="og:url"]', "content", canonical);
+  setMeta('meta[property="og:image"]', "content", new URL(image.url, SITE_URL).href);
+  setMeta('meta[property="og:image:width"]', "content", String(image.width));
+  setMeta('meta[property="og:image:height"]', "content", String(image.height));
+  setMeta('meta[property="og:image:alt"]', "content", image.alt);
   setMeta('meta[name="twitter:title"]', "content", seo.title);
   setMeta('meta[name="twitter:description"]', "content", seo.description);
+  setMeta('meta[name="twitter:image"]', "content", new URL(image.url, SITE_URL).href);
+  setMeta('meta[name="twitter:image:alt"]', "content", image.alt);
   const canonicalLink = document.querySelector<HTMLLinkElement>(
     'link[rel="canonical"]',
   );
