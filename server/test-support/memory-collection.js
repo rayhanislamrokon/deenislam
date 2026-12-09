@@ -5,8 +5,9 @@ function matches(row,query){return Object.entries(query).every(([key,value])=>{
  if(key==='$or')return value.some(q=>matches(row,q));
  if(key==='$and')return value.every(q=>matches(row,q));
  const actual=get(row,key);
+ const includesAny = values => Array.isArray(actual) ? actual.some(item => values.includes(item)) : values.includes(actual);
  if(value instanceof RegExp)return value.test(String(actual||''));
- if(value&&typeof value==='object'&&!(value instanceof ObjectId)&&!(value instanceof Date))return Object.entries(value).every(([op,v])=>op==='$in'?v.includes(actual):op==='$nin'?!v.includes(actual):op==='$ne'?actual!==v:op==='$exists'?(actual!==undefined)===v:op==='$lte'?actual<=v:op==='$gte'?actual>=v:op==='$lt'?actual<v:op==='$gt'?actual>v:false);
+ if(value&&typeof value==='object'&&!(value instanceof ObjectId)&&!(value instanceof Date))return Object.entries(value).every(([op,v])=>op==='$in'?includesAny(v):op==='$nin'?!includesAny(v):op==='$ne'?actual!==v:op==='$exists'?(actual!==undefined)===v:op==='$lte'?actual<=v:op==='$gte'?actual>=v:op==='$lt'?actual<v:op==='$gt'?actual>v:false);
  return String(actual)===String(value);
 });}
 function memoryCollection(initial=[]){

@@ -45,3 +45,81 @@ for(const scenario of cases)test('approval publishes '+scenario.name+' through i
   const published=await call(scenario.publicPath);assert.equal(published.status,200,JSON.stringify(published));assert.ok(JSON.stringify(published.body).includes('PublishRegressionMarker'),JSON.stringify(published));assert.equal(pending.rows.filter(row=>row.status==='approved').length,1); assert.equal(pending.rows.filter(row=>row.status==='pending' || row.status==='processing').length,0);
  }finally{global.fetch=originalFetch;await new Promise(r=>server.close(r));}
 });
+
+test('a page added to an existing book appears on all selected platforms only after approval', async () => {
+  const books = memoryCollection();
+  const requests = memoryCollection();
+  const empty = () => memoryCollection();
+  const getAdmins = () => ({
+    findOne: async ({ email }) => ({
+      active: true,
+      email,
+      role: email === 'super@test.local' ? 'super_admin' : 'admin',
+      permissions: ['books.manage'],
+    }),
+  });
+  const app = express();
+  let approval;
+  app.use(express.json(), createAdminAccess(getAdmins, secret, '', () => books));
+  app.use((req, res, next) => approval(req, res, next));
+  app.use(createAppAdminRouter(empty, empty, () => books, getAdmins, empty, empty, empty, empty, empty, '', { jwtSecret: secret }));
+  app.use(createBooksRouter(() => books, ''));
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const port = server.address().port;
+  approval = createContentApprovalRouter(() => requests, secret, port);
+
+  const save = (path, method, body, adminRole) => fetch(`http://127.0.0.1:${port}${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + jwt.sign({
+        role: 'admin', adminRole,
+        email: adminRole === 'super_admin' ? 'super@test.local' : 'editor@test.local',
+        permissions: ['books.manage'],
+      }, secret),
+    },
+    body: JSON.stringify(body),
+  });
+  const publicPage = async (slug, platform) => {
+    const query = platform === 'mobile' ? '?client=mobile' : '';
+    const headers = platform === 'desktop' ? { 'x-deen-client': 'desktop' } : {};
+    const response = await fetch(`http://127.0.0.1:${port}/api/books/${slug}${query}`, { headers });
+    assert.equal(response.status, 200, platform);
+    return (await response.json()).data.pages[0].pages;
+  };
+  const targets = ['web', 'mobile', 'desktop'];
+  const original = {
+    title: 'Book review flow', category: 'Books', languageCode: 'en',
+    content: 'This book contains enough text for the publication flow.',
+    published: true, publicationTargets: targets,
+    pages: [{ title: 'Chapter 1', pages: [{ markdown: 'First page' }] }],
+  };
+  const approve = requestId => save('/api/admin/content-requests/' + requestId, 'PATCH', {
+    decision: 'approve', revision: 1,
+  }, 'super_admin');
+  try {
+    const creation = await save('/api/admin/library-books', 'POST', original, 'admin');
+    assert.equal(creation.status, 202);
+    const created = await approve((await creation.json()).data.requestId);
+    assert.equal(created.status, 200);
+    const { slug } = (await created.json()).data;
+
+    const edit = await save('/api/admin/library-books/' + slug, 'PUT', {
+      ...original,
+      pages: [{ title: 'Chapter 1', pages: [{ markdown: 'First page' }, { markdown: 'New page for review' }] }],
+    }, 'admin');
+    assert.equal(edit.status, 202);
+    const { requestId } = (await edit.json()).data;
+    for (const platform of targets) assert.equal((await publicPage(slug, platform)).length, 1, platform);
+    const approved = await approve(requestId);
+    assert.equal(approved.status, 200);
+    for (const platform of targets) {
+      const pages = await publicPage(slug, platform);
+      assert.equal(pages.length, 2, platform);
+      assert.match(JSON.stringify(pages[1]), /New page for review/, platform);
+    }
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});

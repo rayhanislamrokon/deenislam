@@ -102,7 +102,7 @@ export default function DeenIslamTeam() {
       {loadFailed && <p role="status" className={styles.teamStatus}>Team profiles are temporarily unavailable.</p>}
       <div className={styles.cards} aria-label="Team members">
         {members.map((member, index) => (
-          <article className={`${styles.card} ${styles.memberCard}${members.length === 1 ? ` ${styles.soloMember}` : ""}`} key={member.id || `${member.name}-${index}`}>
+          <article className={`${styles.card} ${styles.memberCard}`} key={member.id || `${member.name}-${index}`}>
             <div className={`${styles.founderFrame} ${styles.memberFrame}`}>
               {member.avatarPath
                 ? <img className={styles.memberPhoto} src={teamApi + member.avatarPath} alt="" />

@@ -104,7 +104,7 @@
 .founder h2 { margin: 10px 0 6px; font: 700 clamp(26px, 4.3vw, 47px) / 1.1 var(--team-display); }
 .founder p { margin: 0; color: #e7f5ed; line-height: 1.5; }
 
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
 .card {
   display: grid;
   grid-template-columns: minmax(72px, 27%) minmax(0, 1fr);
@@ -121,18 +121,13 @@
 .card p { margin: 7px 0 0; color: #495c54; line-height: 1.45; }
 
 .memberCard {
-  grid-template-columns: minmax(76px, 34%) minmax(0, 1fr);
+  grid-template-columns: clamp(94px, 23%, 246px) minmax(0, 1fr);
   gap: clamp(16px, 3vw, 42px);
   padding: clamp(16px, 2.8vw, 36px);
   padding-block-end: 0;
   border-inline-start: 3px solid #af8b3e;
   background: radial-gradient(ellipse at top right, #e1efe4, transparent 68%), #fffefa;
   box-shadow: 0 10px 24px #173d2c12;
-}
-
-.soloMember {
-  grid-column: 1 / -1;
-  grid-template-columns: clamp(94px, 23%, 246px) minmax(0, 1fr);
 }
 
 .memberFrame .memberPhoto,
@@ -181,7 +176,7 @@
 }
 
 .icon { display: grid; flex: 0 0 36px; height: 36px; place-items: center; border-radius: 10px; background: #e4eedc; color: #0b6447; }
-.volunteers { grid-column: 1 / -1; grid-template-columns: minmax(100px, 29%) minmax(0, 1fr); }
+.volunteers { grid-template-columns: minmax(100px, 29%) minmax(0, 1fr); }
 .volunteers .volunteerArt { aspect-ratio: 2; background-size: 300% 400%; background-position: 100% 83.33%; }
 
 .ending { display: grid; grid-template-columns: 1.1fr 1fr; margin-top: 20px; border: 1px solid var(--team-line); border-radius: 20px; background: #fffdf6; }
@@ -196,7 +191,7 @@
 .invitation p { margin: 0; color: #495c54; }
 
 @media (max-width: 670px) {
-  .cards, .ending { grid-template-columns: 1fr; }
+  .ending { grid-template-columns: 1fr; }
   .founder { grid-template-columns: minmax(88px, 35%) minmax(0, 1fr); margin-inline: 8px; }
   .invitation { border-left: 0; border-top: 1px solid var(--team-line); }
 }

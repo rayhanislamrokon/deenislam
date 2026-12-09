@@ -4,13 +4,19 @@
 .personalHistory p{margin:6px 0 0;color:#526a60}
 .personalHistory button,.personalHistory input{padding:9px 13px;border:1px solid #c9ded2;border-radius:9px;background:#f5faf7;color:#154e38}
 .personalHistory label{display:grid;gap:5px;max-width:340px;font-size:13px;font-weight:700;margin-bottom:14px}
-.personalHistoryTable{overflow-x:auto}
-.personalHistory table{width:100%;min-width:520px;text-align:left;border-collapse:collapse}
-.personalHistory th,.personalHistory td{padding:12px 10px;border-bottom:1px solid #e3ece7}
-.personalHistory th{background:#f2f7f4;font-size:12px}
-.personalHistory td:first-child,.personalHistoryStatus{text-transform:capitalize}
+.personalHistoryTable{overflow-x:auto;border:1px solid #dce9e1;border-radius:12px}
+.personalHistoryTable table{width:100%;min-width:560px;text-align:left;border-collapse:collapse}
+.personalHistoryTable th,.personalHistoryTable td{padding:13px 16px;border-bottom:1px solid #e3ece7;vertical-align:middle}
+.personalHistoryTable th{background:#edf5f0;color:#3e5b4e;font-size:11px;letter-spacing:.055em}
+.personalHistoryTable tbody tr:last-child td{border-bottom:0}
+.personalHistoryTable tbody tr:hover td{background:#f7faf8}
+.personalHistoryTable td:first-child{display:table-cell;width:18%;font-weight:650}
+.personalHistoryTable td:nth-child(2){width:100%;overflow-wrap:anywhere}
+.personalHistoryTable :is(th,td):nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
+.personalHistoryTable>p{margin:0;padding:20px 16px;text-align:center}
+.personalHistoryTable td:first-child,.personalHistoryStatus{text-transform:capitalize}
 .personalHistory td small{display:block;margin-top:3px;color:#526a60}
-.personalHistoryStatus{display:inline-block;background:#fff1d2;color:#674a12;padding:4px 8px;border-radius:99px;font-size:12px}
+.personalHistoryStatus{display:inline-block;background:#fff1d2;color:#674a12;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:650;white-space:nowrap}
 .personalHistoryStatus:is([data-status=approved],[data-status=successful]){background:#e4f4e9;color:#075a37}
 .personalHistoryStatus:is([data-status=rejected],[data-status=failed]){background:#fae8e5;color:#883a31}
 
@@ -21,10 +27,20 @@
 .personalHistorySummary small{font-size:11px;color:#526a60}
 
 .personalHistoryHeaderControls,.personalHistoryFilters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}
-.personalHistoryFilters{margin-bottom:14px}
-.personalHistoryFilters label,.personalHistoryHeaderControls label{margin-bottom:0}
+.personalHistoryFilters{margin-bottom:16px;padding:14px;border:1px solid #dce9e1;border-radius:12px;background:#f7faf8}
+.personalHistoryFilters label,.personalHistoryHeaderControls label{display:flex;flex-direction:column;gap:6px;max-width:none;margin:0}
+.personalHistoryFilters label:first-child{flex:1 1 220px}
+.personalHistoryFilters label:not(:first-child){flex:0 1 155px}
+.personalHistoryFilters :is(input,select,button){box-sizing:border-box;min-height:42px;margin:0}
+.personalHistoryFilters :is(input,select){width:100%;background:#fff}
+.personalHistoryFilters button{flex:0 0 auto}
 .personalHistory select{min-height:38px;padding:8px 12px;border:1px solid #c9ded2;border-radius:9px;background:#f5faf7;color:#154e38}
-@media(max-width:600px){.personalHistory header{flex-wrap:wrap}.personalHistoryFilters label:first-child{flex-basis:100%}}
+@media(max-width:600px){
+  .personalHistory header{flex-wrap:wrap}
+  .personalHistoryFilters label:first-child{flex-basis:100%}
+  .personalHistoryFilters label:not(:first-child){flex:1 1 120px}
+  .personalHistoryTable th,.personalHistoryTable td{padding-inline:12px}
+}
 
 .personalHistoryStatus:is([data-status=saved],[data-status=submitted]){background:#e4f4e9;color:#075a37}
 .personalHistoryStatus:is([data-status="review not recorded"],[data-status=unavailable]){background:#edf2ef;color:#466054}

@@ -1762,13 +1762,26 @@ function IslamicBooks({
         </article>
       </div>;
     }
+    const visibleParts = parts.flatMap((part, index) => {
+      const pageText = part.pages.map(page => descriptionText(page.content));
+      if (!part.pages.some((page, pageIndex) => page.imageUrl || pageText[pageIndex] || /<img\b/i.test(page.content))) return [];
+      const summary = descriptionText(part.description) || pageText.find(Boolean) || descriptionText(selected.description);
+      return [{ ...part, index, summary: summary.length > 200 ? summary.slice(0, 200).trimEnd() + "…" : summary }];
+    });
     return <div className='amol-reader amol-overview sahaba-detail-reader islamic-book-overview'>
       <button className='section-back' onClick={() => { setSelected(null); window.history.pushState({},"","/islamic-books"); }}>← All Books</button>
       <header className='amol-profile sahaba-detail-profile'>
         {selected.coverImageUrl ? <img src={selected.coverImageUrl} alt={selected.title} /> : <div className='book-detail-fallback'>◆</div>}
-        <div className='book-overview-copy'><span className='book-overview-label'>ISLAMIC BOOK LIBRARY</span><h2>{selected.title}</h2><b>{selected.author || 'DeenIslam Editorial'}</b><p>{descriptionText(selected.description) || "Read this Islamic book part by part."}</p><small>{parts.length} {parts.length===1?"PART":"PARTS"} · {parts.reduce((total, part) => total + part.pages.length, 0)} PAGES</small></div>
+        <div className='book-overview-copy'><span className='book-overview-label'>ISLAMIC BOOK LIBRARY</span><h2>{selected.title}</h2><b>{selected.author || 'DeenIslam Editorial'}</b><p>{descriptionText(selected.description) || "Read this Islamic book part by part."}</p><small>{visibleParts.length} {visibleParts.length===1?"PART":"PARTS"} · {visibleParts.reduce((total, part) => total + part.pages.length, 0)} PAGES</small></div>
       </header>
-      <div className='amol-parts'>{parts.map((part,index)=><button key={index} onClick={()=>navigateBook(index,0)}><span>PART {index+1} · {part.pages.length} {part.pages.length===1?"PAGE":"PAGES"}</span><h3>{part.title}</h3><p>{part.description || part.pages.map(page=>page.content).join(" ").replace(/<[^>]+>/g," ").replace(/[\*_>`-]/g,"").replace(/\s+/g," ").trim().slice(0,260) || selected.description}</p><footer>Open book part <b>›</b></footer></button>)}</div>
+      <div className='amol-parts'>{visibleParts.map((part) => (
+        <button key={part.index} onClick={() => navigateBook(part.index, 0)}>
+          <span>PART {part.index + 1} · {part.pages.length} {part.pages.length === 1 ? "PAGE" : "PAGES"}</span>
+          <h3>{part.title}</h3>
+          {part.summary && <p>{part.summary}</p>}
+          <footer>Open book part <b>›</b></footer>
+        </button>
+      ))}</div>
     </div>;
   }
   return (
