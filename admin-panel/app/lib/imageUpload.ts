@@ -31,6 +31,14 @@ export function resolveManagedMediaUrl(value: string, apiBase: string): string {
   return localMedia ? apiBase.replace(/\/$/, "") + localMedia[1] : value;
 }
 
+function managedUploadEndpoint(value: string, apiBase: string): string {
+  const endpoint = new URL(value, apiBase + "/");
+  if (!/^\/api\/media-upload\/[A-Za-z0-9._-]+$/.test(endpoint.pathname)) {
+    throw new Error("The server did not return a valid image upload endpoint.");
+  }
+  return apiBase + endpoint.pathname;
+}
+
 export async function deleteManagedImage(
   apiBase: string,
   token: string,
@@ -81,7 +89,7 @@ export async function uploadManagedImage(
   const { key, uploadUrl, publicUrl } = details.data || {};
   if (typeof key !== "string" || typeof uploadUrl !== "string" || typeof publicUrl !== "string")
     throw new Error("The server did not return a valid image upload URL.");
-  const uploaded = await fetch(resolveManagedMediaUrl(uploadUrl, root), {
+  const uploaded = await fetch(managedUploadEndpoint(uploadUrl, root), {
     method: "PUT",
     headers: {"Content-Type": contentType},
     body: webp,

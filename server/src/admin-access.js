@@ -3,6 +3,7 @@ const {createHash} = require('node:crypto');
 const {ObjectId} = require('mongodb');
 const {createBookCoverUpload, adminProfileImageUrl, deleteBookCover, promoteDraftMedia} = require('./s3-books');
 const {publicTeamProfile, defaultFounder} = require('./team-management');
+const {handleAdminMfa} = require('./admin-mfa');
 
 function adminProfile(account, fallbackEmail) {
   return {
@@ -118,7 +119,7 @@ function allowed(user, path, method) {
   const root = path.split('/')[3];
   if(root === 'library-books' && method === 'GET' && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
   if(root === 'library-books' && ['POST','PUT','PATCH'].includes(method) && ['sahaba.manage','amol.manage','pdf_books.manage'].some(has)) return true;
-  if(root === 'session' || root === 'change-password') return true;
+  if(root === 'session' || root === 'change-password' || root === 'security') return true;
   if(path === '/api/admin/profile') return method === 'PATCH';
   if(path === '/api/admin/profile/image-upload') return method === 'POST';
   if(root === 'activity-log' && ((path === '/api/admin/activity-log/mine' && method === 'GET') || (path === '/api/admin/activity-log/sample' && method === 'POST'))) return true;
@@ -150,6 +151,7 @@ function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
       const permissions = account.role === 'super_admin' ? ['*'] : Array.isArray(account.permissions) ? account.permissions : [];
       const current = {...claims, adminId:String(account._id), adminRole:account.role, permissions};
       if(!allowed(current,req.path,req.method)) return res.status(403).json({message:'This team account does not have access to this section.'});
+      if(root === 'security') return await handleAdminMfa(req, res, getAdmins(), account, current, secret);
       if(req.path === '/api/admin/profile/image-upload' && req.method === 'POST') {
         const profileOwner = String(account._id);
         if (!/^[a-f0-9]{24}$/.test(profileOwner)) return res.status(400).json({message:'This account cannot upload a profile image.'});

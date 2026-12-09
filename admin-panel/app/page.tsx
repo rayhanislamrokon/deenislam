@@ -8,6 +8,7 @@ import AdminLanguagePicker, {
 import { FormEvent, useEffect, useRef, useState } from "react";
 import AdminProfile, { type AdminProfileDetails } from "./components/AdminProfile";
 import PasswordInput from "./components/PasswordInput";
+import AdminVerification from "./components/AdminVerification";
 import "./components/grant-premium.css";
 import { createPortal } from "react-dom";
 import PublicationTargets, { type PublicationTarget } from "./components/PublicationTargets";
@@ -252,6 +253,8 @@ export default function Home() {
     [loginChallenge, setLoginChallenge] = useState(""),
     [loginCode, setLoginCode] = useState(""),
     [loginEmail, setLoginEmail] = useState(""),
+    [loginMethod, setLoginMethod] = useState<"auto" | "email" | "authenticator">("auto"),
+    [challengeMethod, setChallengeMethod] = useState("email"),
     [token, setToken] = useState(""),
     [data, setData] = useState(baseSettings),
     [stats, setStats] = useState({
@@ -527,22 +530,21 @@ export default function Home() {
       const payload = JSON.parse(
         atob(sessionToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
       );
-      setAdminRole(
-        (payload.email || email).toLowerCase() === "mdrokon909000@gmail.com"
-          ? "super_admin"
-          : payload.adminRole || "admin",
-      );
+      setAdminRole(payload.adminRole || "admin");
     } catch {
       setAdminRole("admin");
     }
     const root = api.replace(/\/$/, "");
-    const r = await fetch(root + "/api/admin/dashboard", {
-        headers: { Authorization: "Bearer " + sessionToken },
-      }),
-      j = await r.json();
-    if (!r.ok && r.status !== 403) throw Error(j.message);
+    const permissions = tokenPermissions(sessionToken);
+    const can = (...required: string[]) => required.some(permission => hasPermission(permissions, permission));
+    const sessionHeaders = { Authorization: "Bearer " + sessionToken };
+    const preload = (path: string, ...required: string[]) =>
+      can(...required) ? fetch(root + "/api/admin/" + path, { headers: sessionHeaders }) : Promise.resolve(null);
+    const dashboard = await preload("dashboard", "dashboard.view");
+    if (dashboard && !dashboard.ok && dashboard.status !== 403) throw Error((await dashboard.json()).message);
     setToken(sessionToken);
-    if (r.ok) {
+    if (dashboard?.ok) {
+    const j = await dashboard.json();
     setStats(j.data.stats);
     setData({
       ...baseSettings,
@@ -558,33 +560,21 @@ export default function Home() {
       adResponse,
       countriesResponse,
     ] = await Promise.all([
-      fetch(root + "/api/admin/users?limit=200", {
-        headers: { Authorization: "Bearer " + sessionToken },
-      }),
-      fetch(root + "/api/admin/devices", {
-        headers: { Authorization: "Bearer " + sessionToken },
-      }),
-      fetch(root + "/api/admin/library-books", {
-        headers: { Authorization: "Bearer " + sessionToken },
-      }),
-      fetch(root + "/api/admin/analytics?days=14", {
-        headers: { Authorization: "Bearer " + sessionToken },
-      }),
-      fetch(root + "/api/admin/ad-history?limit=100", {
-        headers: { Authorization: "Bearer " + sessionToken },
-      }),
-      fetch(root + "/api/admin/user-countries", {
-        headers: { Authorization: "Bearer " + sessionToken },
-      }),
+      preload("users?limit=200", "users.view"),
+      preload("devices", "devices.view"),
+      preload("library-books", "books.manage", "pdf_books.manage", "sahaba.manage", "amol.manage"),
+      preload("analytics?days=14", "dashboard.view"),
+      preload("ad-history?limit=100", "ads.view"),
+      preload("user-countries", "devices.view"),
     ]);
-    if (usersResponse.ok) setMembers((await usersResponse.json()).data || []);
-    if (countriesResponse.ok)
+    if (usersResponse?.ok) setMembers((await usersResponse.json()).data || []);
+    if (countriesResponse?.ok)
       setCountryStats((await countriesResponse.json()).data || []);
-    if (devicesResponse.ok)
+    if (devicesResponse?.ok)
       setDevices((await devicesResponse.json()).data || []);
-    if (adResponse.ok) setAdHistory((await adResponse.json()).data);
-    if (booksResponse.ok) setLibrary((await booksResponse.json()).data || []);
-    if (analyticsResponse.ok) {
+    if (adResponse?.ok) setAdHistory((await adResponse.json()).data);
+    if (booksResponse?.ok) setLibrary((await booksResponse.json()).data || []);
+    if (analyticsResponse?.ok) {
       const analyticsBody = await analyticsResponse.json(),
         next = analyticsBody.data || emptyAnalytics;
       setAnalytics(next);
@@ -626,7 +616,7 @@ export default function Home() {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(loginChallenge ? { challengeId: loginChallenge, code: loginCode } : { email, password }),
+            body: JSON.stringify(loginChallenge ? { challengeId: loginChallenge, code: loginCode } : { email, password, method: loginMethod }),
           },
         ),
         loginBody = await loginResponse.json();
@@ -634,6 +624,7 @@ export default function Home() {
       if (loginBody.data.challengeId) {
         setLoginChallenge(loginBody.data.challengeId);
         setLoginEmail(loginBody.data.email);
+        setChallengeMethod(loginBody.data.method || "email");
         setPassword("");
         setMessage(loginBody.message);
         return;
@@ -1615,7 +1606,7 @@ export default function Home() {
             </h1>
             <p>
               {recovery === "login"
-                ? (loginChallenge ? `Enter the 6-digit code sent to ${loginEmail}. The code expires in 5 minutes.` : "Sign in to manage your DeenIslam application.")
+                ? (loginChallenge ? challengeMethod === "authenticator" ? "Enter the current 6-digit code from Google Authenticator." : `Enter the 6-digit code sent to ${loginEmail}. The code expires in 5 minutes.` : "Sign in to manage your DeenIslam application.")
                 : recovery === "request"
                   ? "Enter your admin email to receive a reset code."
                   : recovery === "otp"
@@ -1643,10 +1634,18 @@ export default function Home() {
                   required
                 />
               </label>
+              <label>
+                Verification method
+                <select value={loginMethod} onChange={event => setLoginMethod(event.target.value as typeof loginMethod)}>
+                  <option value="auto">Use my enabled method</option>
+                  <option value="email">Email code</option>
+                  <option value="authenticator">Google Authenticator</option>
+                </select>
+              </label>
               </>}
               {message && <p role='status' className='error'>{message}</p>}
               <button disabled={loading}>
-                {loading ? "Please wait..." : loginChallenge ? "Confirm & open dashboard" : "Send login code"}
+                {loading ? "Please wait..." : loginChallenge ? "Confirm & open dashboard" : "Continue"}
               </button>
               <button
                 type='button'
@@ -2140,7 +2139,7 @@ export default function Home() {
             }}
           >
             <NavIcon name="password" />
-            <span>Change Password</span>
+            <span>Password &amp; Security</span>
           </button>
           <button type="button" className={view === "my-activity" ? "active" : ""} onClick={() => setView("my-activity")}>
             <NavIcon name="myActivity" />
@@ -4330,7 +4329,7 @@ export default function Home() {
             onOverview={() => setView("overview")}
           />
         )}
-        {view === "security" && (
+        {view === "security" && (<>
           <section className='securityPanel'>
             <div className='securityCopy'>
               <span>ACCOUNT SECURITY</span>
@@ -4403,7 +4402,8 @@ export default function Home() {
               </button>
             </form>
           </section>
-        )}
+          <AdminVerification api={api} token={token} />
+        </>)}
         {(view === "books" || view === "book-library") && (
           <section className='booksWorkspace'>
             <form className='bookFormPanel' onSubmit={addBook}>

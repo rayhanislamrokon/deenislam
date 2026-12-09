@@ -31,6 +31,7 @@
     "multer": "^2.3.0",
     "nodemailer": "^9.1.0",
     "pdf-lib": "1.17.1",
+    "qrcode": "^1.5.4",
     "scribe.js-ocr": "^0.15.0",
     "sharp": "^0.35.5",
     "web-push": "^3.6.7"
