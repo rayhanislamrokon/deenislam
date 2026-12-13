@@ -17,6 +17,7 @@ export default function ContentRequests() {
   const [loading,setLoading] = useState(true), [loadError,setLoadError] = useState("");
   const [filter,setFilter] = useState('all');
   const [reviewed, setReviewed] = useState<ReviewedRequest[]>([]);
+  const [preview, setPreview] = useState<{ id: string; revision: number; item?: any; error?: string } | null>(null);
   const visibleItems = items.filter(item => filter === 'all' || item.action === filter);
   const activeLoad = useRef<AbortController | null>(null);
   const load = useCallback(async (background = false) => {
@@ -26,7 +27,7 @@ export default function ContentRequests() {
     activeLoad.current = request;
     if (!background) setLoading(true);
     try {
-      const response = await fetch(API + "/api/admin/content-requests", {
+      const response = await fetch(API + "/api/admin/content-requests?summary=1", {
         headers: headers(), cache: "no-store", signal: request.signal,
       });
       const body = await readResponse(response);
@@ -59,6 +60,28 @@ export default function ContentRequests() {
       activeLoad.current = null;
     };
   }, [load]);
+  const previewRevision = items.find(item => item.id === open)?.revision || 1;
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    async function loadPreview() {
+      try {
+        const response = await fetch(API + "/api/admin/content-requests/" + encodeURIComponent(open), {
+          headers: headers(), cache: "no-store", signal: controller.signal,
+        });
+        const result = await readResponse(response);
+        if (!controller.signal.aborted) setPreview({ id: open, revision: previewRevision, item: result.data });
+      } catch (error) {
+        if (!controller.signal.aborted) setPreview({
+          id: open, revision: previewRevision,
+          error: error instanceof Error ? error.message : "Unable to load the request preview.",
+        });
+      }
+    }
+    void loadPreview();
+    return () => controller.abort();
+  }, [open, previewRevision]);
+  const activePreview = preview?.id === open && preview.revision === previewRevision ? preview : null;
   async function decide(id:string, decision:string) {
     const draft = items.find(item=>item.id===id)?.payload?.published === false;
     if(!await adminConfirm(decision==='approve'?(draft?'Approve and save this draft? It will not appear on Web or App until Published is enabled.':'Approve this change for Web and App?'):'Remove this pending change? Existing live content will stay unchanged.')) return;
@@ -78,11 +101,15 @@ export default function ContentRequests() {
       </div>
       {item.payload?.published===false&&<p className='approvalNotice'>Draft submission: Published is disabled. Approval will save this change privately.</p>}
       {item.lastError&&<p className='approvalNotice approvalError'>{item.lastError}</p>}
-      {open===item.id&&<div className='approvalPreview'><div className='approvalPreviewHeading'><b>{item.action === 'add' ? 'New content' : 'Changes requested'}</b><span>Pending approval</span></div><RequestChanges key={item.id + ':' + (item.revision || 1)} item={item} api={API} /></div>}
+      {open===item.id&&<div className='approvalPreview'>
+        <div className='approvalPreviewHeading'><b>{item.action === 'add' ? 'New content' : 'Changes requested'}</b><span>Pending approval</span></div>
+        {activePreview?.item ? <RequestChanges key={item.id + ':' + previewRevision} item={activePreview.item} api={API} />
+          : activePreview?.error ? <p role="alert">{activePreview.error}</p> : <p role="status">Loading request content…</p>}
+      </div>}
     </article>)}
     </section>
     {reviewed.length > 0 && <section className="approvalList" aria-labelledby="recently-reviewed-title">
-      <div className="approvalListHead"><div><h2 id="recently-reviewed-title">Recently reviewed</h2></div></div>
+      <div className="approvalListHead"><div><h2 id="recently-reviewed-title">Reviewed requests · Last 30 days</h2></div></div>
       {reviewed.map(item => <article className="approvalRequest" key={item.id}>
         <div className="approvalRequestTop">
           <div className="approvalRequestInfo">

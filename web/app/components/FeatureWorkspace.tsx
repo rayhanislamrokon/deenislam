@@ -1,6 +1,6 @@
 "use client";
 import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
-import { ArrowLeft, ArrowRight, Banknote, ChartNoAxesCombined, Coins, HandCoins, Info, Medal, Package, Plus, ReceiptText, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Banknote, Bookmark, ChartNoAxesCombined, Coins, HandCoins, Info, LayoutGrid, List, Medal, Package, Plus, ReceiptText, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import PasswordInput from "./PasswordInput";
 import { HadithWorkspace } from "./HadithWorkspace";
@@ -22,6 +22,7 @@ import { ScholarsWorkspace } from "./ScholarsWorkspace";
 import { HelpCenterWorkspace } from "./HelpCenterWorkspace";
 import { DeenIcon } from "./DeenIcon";
 import { RewardedWebAd } from "./RewardedWebAd";
+import "./sahaba-library.css";
 
 declare global {
   interface Window {
@@ -2157,22 +2158,24 @@ function SahabaLibrary({
           </h2>
           <p>{shown.length} available biographies</p>
         </div>
-        <nav>
+        <div className="sahaba-view-switch" role="group" aria-label="Biography layout">
           <button
             className={grid ? "active" : ""}
             onClick={() => setGrid(true)}
             aria-label='Grid view'
+            aria-pressed={grid}
           >
-            ▦
+            <LayoutGrid size={17} />
           </button>
           <button
             className={!grid ? "active" : ""}
             onClick={() => setGrid(false)}
             aria-label='List view'
+            aria-pressed={!grid}
           >
-            ▤
+            <List size={17} />
           </button>
-        </nav>
+        </div>
       </header>
       <Status loading={loading} error={error} />
       <div
@@ -2183,10 +2186,9 @@ function SahabaLibrary({
         {shown.map((item) => (
           <article
             key={item.id || item.slug}
-            onClick={() => void openBiography(item)}
           >
             <div className='app-book-cover'>
-              <img src={cover(item)} alt={item.title} />
+              <img src={cover(item)} alt="" loading="lazy" />
               <span>{item.category}</span>
               <button
                 aria-label={`Bookmark ${item.title}`}
@@ -2195,11 +2197,11 @@ function SahabaLibrary({
                   bookmark(item.title, "Sahaba");
                 }}
               >
-                ▯
+                <Bookmark size={16} />
               </button>
             </div>
             <section>
-              <h3>{item.title}<ContentStatusBadge item={item} contentKey={`sahaba:${item.id || item.slug}`} /></h3>
+              <h3><button type="button" className="sahaba-open-biography" onClick={() => void openBiography(item)}>{item.title}</button><ContentStatusBadge item={item} contentKey={`sahaba:${item.id || item.slug}`} /></h3>
               <p>{item.author || "DeenIslam Editorial"}</p>
               <small>{item.language || language.toUpperCase()}</small>
             </section>

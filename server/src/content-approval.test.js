@@ -58,10 +58,9 @@ test('staged content stays private until Super Admin approval; rejection removes
       foundationIds.push(queued.body.data.requestId);
     }
     assert.equal(new Set(foundationIds).size, 4);
-    const ownFoundation = await call(foundationPath, 'super_admin', { name: 'Super Admin draft', submitForReview: true }, 'POST');
-    assert.equal(ownFoundation.status, 202);
-    foundationIds.push(ownFoundation.body.data.requestId);
-    assert.equal(rows.get(ownFoundation.body.data.requestId).payload.submitForReview, undefined);
+    const foundationDetail = await call('/api/admin/content-requests/' + foundationIds[0], 'super_admin', undefined, 'GET');
+    assert.equal(foundationDetail.body.data.payload.name, 'First foundation');
+    assert.equal((await call('/api/admin/content-requests/' + foundationIds[0], 'admin', undefined, 'GET')).status, 403);
     const reviewList = await call('/api/admin/content-requests', 'super_admin', undefined, 'GET');
     assert.deepEqual(new Set(reviewList.body.data.map(item => item.id)), new Set(foundationIds));
     for (const id of foundationIds) {
@@ -139,5 +138,14 @@ test('staged content stays private until Super Admin approval; rejection removes
     pending.status='pending';
     await call('/api/admin/content-requests/'+edit.body.data.requestId,'super_admin',{decision:'reject'},'PATCH');
     assert.equal([...rows.values()].filter(row=>['pending','processing'].includes(row.status)).length,0);assert.equal(books.get('original').title,'Original book');
+    const parallel = await Promise.all([
+      call('/api/admin/masala/test','admin',{title:'Admin draft'}),
+      call('/api/admin/masala/test','moderator',{title:'Moderator draft'}),
+    ]);
+    assert.ok(parallel.every(result => result.status === 202));
+    assert.notEqual(parallel[0].body.data.requestId, parallel[1].body.data.requestId);
+    for (const {body} of parallel) {
+      assert.equal((await call('/api/admin/content-requests/' + body.data.requestId,'super_admin',{decision:'reject'},'PATCH')).status,200);
+    }
   } finally { server.close(); }
 });

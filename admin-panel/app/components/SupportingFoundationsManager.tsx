@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { uploadManagedImage } from "../lib/imageUpload";
+import { adminConfirm } from "./adminDialog";
 import styles from "./supporting-foundations-manager.module.css";
 
 type Card = { id?: string; name: string; logo: string; role: "sponsor" | "donor"; published: boolean };
@@ -15,7 +16,7 @@ async function request(signal?: AbortSignal, card?: Card) {
   const response = await fetch(url, {
     method: card ? (card.id ? "PUT" : "POST") : "GET",
     headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-    body: card ? JSON.stringify({ ...card, submitForReview: true }) : undefined,
+    body: card ? JSON.stringify(card) : undefined,
     signal,
   });
   const payload = await response.json().catch(() => ({}));
@@ -50,6 +51,28 @@ export default function SupportingFoundationsManager() {
     setFileVersion(version => version + 1);
     setError("");
     setStatus("");
+  }
+
+  async function remove(card: Card) {
+    if (!card.id || saving || !await adminConfirm(`Delete “${card.name}”? Its card and any uploaded logo used only by this card will be removed.`)) return;
+    setSaving(true);
+    setError("");
+    setStatus("");
+    try {
+      const response = await fetch(api + path + "/" + encodeURIComponent(card.id), {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token()}` },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || "Unable to delete the foundation card.");
+      setCards(current => current?.filter(item => item.id !== card.id) ?? null);
+      if (draft.id === card.id) edit(emptyCard);
+      setStatus("Foundation deleted.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to delete the foundation card.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -112,10 +135,10 @@ export default function SupportingFoundationsManager() {
                   <option value="donor">Donor</option>
                 </select>
               </label>
-              <label>Upload logo<input key={fileVersion} type="file" accept="image/*" onChange={event => setFile(event.target.files?.[0] || null)} /></label>
+              <label>Upload logo<input key={fileVersion} type="file" accept="image/*" onChange={event => setFile(event.target.files?.[0] || null)} /><small>Images are converted to WebP when saved.</small></label>
               <label>Logo URL<input type="url" maxLength={2048} value={draft.logo} onChange={event => setDraft({ ...draft, logo: event.target.value })} /></label>
               <label className={styles.checkbox}><input type="checkbox" checked={draft.published} onChange={event => setDraft({ ...draft, published: event.target.checked })} /> Show on homepage</label>
-              <button type="submit">{saving ? "Submitting…" : "Submit for review"}</button>
+              <button type="submit">{saving ? "Saving…" : "Save foundation"}</button>
             </fieldset>
           </form>
           <div>
@@ -127,6 +150,7 @@ export default function SupportingFoundationsManager() {
                     <img src={card.logo} width={52} height={52} alt="" />
                     <div><strong>{card.name}</strong><small>{card.role === "donor" ? "Donor" : "Sponsor"} · {card.published ? "Visible" : "Hidden"}</small></div>
                     <button type="button" disabled={saving} onClick={() => edit(card)} aria-label={`Edit ${card.name}`}>Edit</button>
+                    <button type="button" className={styles.deleteButton} disabled={saving} onClick={() => void remove(card)} aria-label={`Delete ${card.name}`}>Delete</button>
                   </li>
                 ))}
               </ul>

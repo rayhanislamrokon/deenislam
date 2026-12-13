@@ -3,7 +3,7 @@ const { createWebGeolocation } = require("./web-geolocation");
 const { createAdminAccess, createPublicTeamHandler } = require("./admin-access");
 const { createTeamManagement } = require("./team-management");
 const { createWebInsightsRouter } = require("./web-insights");
-const { createContentApprovalRouter } = require("./content-approval");
+const { createContentApprovalRouter, requiresApproval } = require("./content-approval");
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
@@ -87,7 +87,19 @@ app.use(
     },
   }),
 );
-app.use(express.json({ limit: "5mb" }));
+const parseJson = express.json({ limit: "5mb" });
+const parseAdminSaveJson = express.json({ limit: "10mb" });
+app.use((req, res, next) => {
+  const isAdminSave = requiresApproval(req.method, req.path.toLowerCase());
+  const parse = isAdminSave ? parseAdminSaveJson : parseJson;
+  return parse(req, res, (error) => {
+    if (error?.type === "entity.too.large") {
+      const limit = isAdminSave ? 10 : 5;
+      return res.status(413).json({ message: `Save data exceeds the ${limit} MB limit.` });
+    }
+    return next(error);
+  });
+});
 app.put(
   "/api/media-upload/:token",
   express.raw({ type: ["image/*", "application/octet-stream"], limit: "10mb" }),
@@ -1903,6 +1915,7 @@ async function start() {
   contentRequests = db.collection("content_change_requests");
   await contentRequests.createIndex({status:1,createdAt:-1});
   await contentRequests.createIndex({requestedBy:1,updatedAt:-1,createdAt:-1});
+  await contentRequests.createIndex({openEditKey:1},{unique:true,sparse:true});
   deletionRequests = db.collection("deletion_requests");
   adminAuditLogs = db.collection("admin_audit_logs");
   dailyPrayerPlans = db.collection("daily_prayer_plans");

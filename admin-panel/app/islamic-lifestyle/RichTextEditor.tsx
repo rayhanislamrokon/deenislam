@@ -289,6 +289,7 @@ export default function RichTextEditor({
         gapcursor: false,
         dropcursor: false,
         blockquote: false,
+        link: false,
       }),
       ColoredBlockquote,
       InlineQuote,

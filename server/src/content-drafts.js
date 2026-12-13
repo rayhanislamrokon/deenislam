@@ -1,4 +1,5 @@
 const { ObjectId } = require('mongodb');
+const { createHash } = require('node:crypto');
 const owner = user => user.email || user.sub;
 const pathname = path => String(path || '').split('?')[0];
 function draftData(item, base = {}) {
@@ -98,7 +99,17 @@ async function savePending(getRequests, user, req, root) {
     return {...existing,payload,revision,updatedAt:new Date()};
   }
   const item={path:req.originalUrl,method:req.method,resourceType:root,action:req.method==='POST'?'add':'edit',payload,requestedBy,requestedByRole:user.adminRole,status:'pending',revision:1,createdAt:new Date(),updatedAt:new Date()};
-  const result=await store.insertOne(item);
-  return {...item,_id:result.insertedId};
+  if (item.action === 'edit') {
+    item.openEditKey = createHash('sha256').update(JSON.stringify([requestedBy, req.method, req.originalUrl])).digest('hex');
+  }
+  try {
+    const result=await store.insertOne(item);
+    return {...item,_id:result.insertedId};
+  } catch (error) {
+    if (error.code === 11000 && error.keyPattern?.openEditKey) {
+      return {error:409,message:'Another save created a pending draft for this content. Reopen the latest draft before saving.'};
+    }
+    throw error;
+  }
 }
 module.exports={createDraftReadMiddleware,savePending,draftData,owner};

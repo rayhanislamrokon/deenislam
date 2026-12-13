@@ -28,3 +28,48 @@
 .grantPremiumPanel>.empty,.grantPremiumPanel>.success,.grantPremiumPanel>.error{margin:0 26px 22px;padding:15px;border-radius:10px}
 @container grant-premium (max-width:750px){.grantPremiumPanel .usersHead{align-items:stretch;flex-direction:column;gap:22px;padding:24px}.grantPremiumPanel .userSearchField{flex:auto;width:100%;min-width:0}.grantPremiumPanel .userOverview{gap:10px;padding:18px}.grantPremiumPanel .userOverview>div{padding:16px 12px}.grantPremiumPanel .premiumMemberGrid{padding:0 18px 18px;gap:14px}.grantPremiumPanel .userOverview small{font-size:10px;letter-spacing:.4px}}
 @container grant-premium (max-width:430px){.grantPremiumPanel .userOverview{grid-template-columns:1fr}.grantPremiumPanel .userOverview>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px}.grantPremiumPanel .userOverview b{grid-column:2;grid-row:1/3;margin:0}.grantPremiumPanel .userOverview span{grid-column:1}.grantPremiumPanel .premiumMemberCard{padding:18px}.grantPremiumPanel .premiumMemberIdentity{flex-wrap:wrap}.grantPremiumPanel .usersHead h2{font-size:25px}}
+.grantPremiumPanel .premiumListHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0 clamp(14px, 3%, 26px) 12px;
+}
+
+.premiumListHeader h3 { margin: 0; font-size: 16px; font-weight: 750; }
+.premiumListHeader h3 small { margin-inline-start: 6px; color: #38664f; }
+.premiumListHeader label { display: flex; align-items: center; gap: 10px; }
+.premiumListHeader select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #cbded1;
+  border-radius: 8px;
+  background: #fff;
+  color: #173d2e;
+}
+
+.grantPremiumPanel .premiumMemberGrid {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding-inline: clamp(14px, 3%, 26px);
+}
+
+.grantPremiumPanel .premiumMemberGrid .premiumMemberCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 165px) minmax(120px, 150px);
+  align-items: center;
+  gap: 16px;
+  padding: 13px 16px;
+  border-radius: 12px;
+}
+
+.grantPremiumPanel .premiumMemberIdentity .avatar { width: 38px; height: 38px; border-radius: 10px; }
+.grantPremiumPanel .premiumMemberExpiry p { margin: 0; font-size: 12px; color: #5f6f66; }
+.grantPremiumPanel .premiumMemberCard > button { margin: 0; }
+.grantPremiumPanel :is(button, select, input):focus-visible { outline: 2px solid #26946b; outline-offset: 2px; }
+
+@container grant-premium (max-width: 590px) {
+  .grantPremiumPanel .premiumMemberGrid .premiumMemberCard { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .grantPremiumPanel .premiumMemberExpiry:empty { display: none; }
+}

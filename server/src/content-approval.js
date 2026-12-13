@@ -22,7 +22,7 @@ function requestTitle(payload) {
 function closeRequest(status, item) {
   const now = new Date();
   return { $set: { status, contentTitle: requestTitle(item.payload), reviewedAt: now, updatedAt: now },
-    $unset: { payload: '', lastError: '' } };
+    $unset: { payload: '', lastError: '', openEditKey: '' } };
 }
 function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
   const router = express.Router();
@@ -81,20 +81,37 @@ function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
       next(error);
     }
   });
-  router.get('/api/admin/content-requests', superOnly, async (_req,res,next) => {
+  router.get('/api/admin/content-requests', superOnly, async (req,res,next) => {
     try {
       const store = getRequests();
-      const [pending, reviewed] = await Promise.all([
-        store.find({status:{$in:['pending','processing']}}).sort({createdAt:-1}).limit(300).toArray(),
-        store.find({status:{$in:['approved','rejected']}}, {
+      const summary = req.query.summary === '1';
+      const pending = store.find({status:{$in:['pending','processing']}}, summary ? {
+        projection: { action:1, path:1, resourceType:1, requestedBy:1, status:1, revision:1,
+          createdAt:1, updatedAt:1, lastError:1, 'payload.title':1, 'payload.name':1,
+          'payload.label':1, 'payload.published':1 },
+      } : {});
+      const [pendingRows, reviewed] = await Promise.all([
+        (summary ? pending.sort({createdAt:-1}) : pending.sort({createdAt:-1}).limit(300)).toArray(),
+        store.find({status:{$in:['approved','rejected']}, reviewedAt:{$gte:auditCutoff(30)}}, {
           projection: { action:1, resourceType:1, path:1, contentTitle:1, requestedBy:1, status:1, reviewedAt:1 },
-        }).sort({reviewedAt:-1}).limit(20).toArray(),
+        }).sort({reviewedAt:-1}).toArray(),
       ]);
       res.set('Cache-Control', 'no-store').json({
-        data: pending.map(({_id,...row}) => ({...row,id:String(_id)})),
+        data: pendingRows.map(({_id,...row}) => ({...row,id:String(_id)})),
         reviewed: reviewed.map(({_id,payload,...row}) => ({...row,id:String(_id)})),
       });
     } catch(e) { next(e); }
+  });
+  router.get('/api/admin/content-requests/:id', superOnly, async (req, res, next) => {
+    if (!ObjectId.isValid(req.params.id)) return res.status(400).json({message:'Invalid request ID.'});
+    try {
+      const item = await getRequests().findOne({
+        _id: new ObjectId(req.params.id), status: {$in: ['pending', 'processing']},
+      });
+      if (!item) return res.status(404).json({message:'This request is no longer pending.'});
+      const {_id, ...row} = item;
+      res.set('Cache-Control', 'no-store').json({data:{...row,id:String(_id)}});
+    } catch (error) { next(error); }
   });
   router.patch('/api/admin/content-requests/:id', superOnly, async (req,res,next) => {
     let id;
@@ -131,14 +148,12 @@ function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
     const root = req.path.split('/')[3];
     if (!requiresApproval(req.method,req.path)) return next();
     const user = actor(req);
-    const foundationReview = root === 'supporting-foundations' && req.body?.submitForReview === true;
-    if (!user || (user.adminRole === 'super_admin' && !foundationReview)) return next();
+    if (!user || user.adminRole === 'super_admin') return next();
     // Team credentials/roles have always been restricted to Super Admin.
     // Do not persist account passwords as reviewable content drafts.
     if (root === 'team') return res.status(403).json({message:'Only Super Admin can manage team accounts.'});
     if (!req.is('application/json')) return res.status(415).json({message:'Submit content as JSON for Super Admin approval.'});
     try {
-      if (foundationReview) delete req.body.submitForReview;
       const item=await savePending(getRequests,user,req,root);
       if(item.error)return res.status(item.error).json({message:item.message});
       res.status(202).json({message:'Latest draft saved for Super Admin approval. You can continue editing your pending work. Live content is unchanged.',data:{requestId:String(item._id),status:'pending',draft:draftData(item)}});

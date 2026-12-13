@@ -1,6 +1,6 @@
 const express = require("express");
 const { randomUUID } = require("node:crypto");
-const { createBookCoverUpload } = require("./s3-books");
+const { createBookCoverUpload, deleteBookCover, supportingFoundationLogoKey } = require("./s3-books");
 
 function createSupportingFoundationsRouter(getSettings) {
   const router = express.Router();
@@ -69,6 +69,33 @@ function createSupportingFoundationsRouter(getSettings) {
   router.post(adminPath, save);
   router.put(adminPath + "/:id", save);
   router.put(adminPath, save);
+  router.delete(adminPath + "/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const store = getSettings();
+      const document = await store.findOne(settings, { projection: { supportingFoundations: 1 } });
+      const cards = document?.supportingFoundations || [];
+      const card = cards.find(item => item.id === id);
+      if (!card) return res.status(404).json({ message: "Foundation card was not found." });
+      const logoKey = supportingFoundationLogoKey(card.logo);
+      if (logoKey && !cards.some(item => item.id !== id && supportingFoundationLogoKey(item.logo) === logoKey)) {
+        try {
+          await deleteBookCover(logoKey, true);
+        } catch (error) {
+          console.error("Foundation logo deletion failed:", error?.name);
+          return res.status(503).json({ message: "Unable to delete the logo from storage. Try deleting the card again." });
+        }
+      }
+      const result = await store.updateOne(
+        { ...settings, supportingFoundations: { $elemMatch: { id, logo: card.logo } } },
+        { $pull: { supportingFoundations: { id } } },
+      );
+      if (!result.modifiedCount) return res.status(409).json({ message: "The foundation changed while deleting. Refresh and try again." });
+      res.json({ message: "Foundation deleted." });
+    } catch {
+      res.status(500).json({ message: "Unable to delete the foundation card." });
+    }
+  });
 
   return router;
 }

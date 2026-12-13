@@ -370,6 +370,7 @@ export default function Home() {
       | "premium-packages"
     >("overview"),
     [userSearch, setUserSearch] = useState(""),
+    [premiumFilter, setPremiumFilter] = useState("all"),
     [userAction, setUserAction] = useState(""),
     [deviceSearch, setDeviceSearch] = useState(""),
     [deviceCountryFilter, setDeviceCountryFilter] = useState(""),
@@ -388,15 +389,18 @@ export default function Home() {
     [mobileNavOpen, setMobileNavOpen] = useState(false);
   const bookDrafts = useBookDrafts(bookForm, token, api, view === "books" || view === "book-library", commitRichTextUploads);
   const bookCoverPicker = useRef<BookCoverImagesHandle>(null);
+  const bookSaveInFlight = useRef(false);
+  const [conflictedBookSlug, setConflictedBookSlug] = useState("");
   const [adminProfile, setAdminProfile] = useState<AdminProfileDetails | null>(null);
   function openBookForm(next: typeof bookForm) {
+    setConflictedBookSlug("");
     bookDrafts.markClean(next);
     setBookForm(next);
   }
   function acceptBookSave(submitted: typeof bookForm, saved: typeof bookForm) {
     const current = bookDrafts.latest.current;
-    bookDrafts.remove(submitted);
     if (current === submitted) {
+      bookDrafts.remove(submitted);
       openBookForm({ ...submitted, ...saved });
     } else if (current.slug === submitted.slug && current.category === submitted.category) {
       const { slug, _pendingRequestId, _pendingRevision, _pendingUpdatedAt, _pendingStatus } = saved;
@@ -1159,11 +1163,16 @@ export default function Home() {
   }
   async function addBook(e: FormEvent) {
     e.preventDefault();
-    if (coverLoading) return;
+    if (bookSaveInFlight.current || coverLoading) return;
+    if (conflictedBookSlug && conflictedBookSlug === bookForm.slug) {
+      setBookMessage("Check the latest saved version before submitting your edits again.");
+      return;
+    }
     if (!bookForm.title.trim()) {
       setBookMessage("Enter the book title before saving.");
       return;
     }
+    bookSaveInFlight.current = true;
     setLoading(true);
     setBookMessage("");
     let uploaded: BookCoverImage[] = [];
@@ -1191,6 +1200,9 @@ export default function Home() {
           },
         ),
         j = await r.json();
+      if (r.status === 409 && bookDrafts.latest.current.slug === bookForm.slug) {
+        setConflictedBookSlug(bookForm.slug);
+      }
       if (!r.ok) throw Error(j.message);
       commitRichTextUploads();
       if (j.data?.status === 'pending') {
@@ -1222,6 +1234,32 @@ export default function Home() {
       if (uploaded.length) setBookForm((current) => appendBookCovers(current, uploaded));
       setBookMessage(errorMessage(e) || "Unable to add book");
     } finally {
+      bookSaveInFlight.current = false;
+      setLoading(false);
+    }
+  }
+  async function refreshBookSaveVersion() {
+    const slug = conflictedBookSlug;
+    if (!slug || bookSaveInFlight.current) return;
+    bookSaveInFlight.current = true;
+    setLoading(true);
+    try {
+      const response = await fetch(api.replace(/\/$/, "") + "/api/admin/library-books/" + encodeURIComponent(slug), { headers, cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok || !result.data) throw Error(result.message || "Unable to load the latest book version.");
+      if (result.data._pendingStatus === "processing") throw Error("This change is being approved. Try again once the review finishes.");
+      if (bookDrafts.latest.current.slug !== slug) return;
+      if (!await adminConfirm("Keep your current edits and submit them against the latest saved version? Your next save will submit the entire book, including all its parts and pages.")) return;
+      const { _pendingRequestId, _pendingRevision, _pendingUpdatedAt, _pendingStatus } = result.data;
+      setBookForm(current => current.slug === slug ? {
+        ...current, _pendingRequestId, _pendingRevision, _pendingUpdatedAt, _pendingStatus,
+      } : current);
+      setConflictedBookSlug("");
+      setBookMessage("Latest save version loaded. Your edits are still in the form. Press Save Book to submit them.");
+    } catch (error) {
+      setBookMessage(errorMessage(error) || "Unable to load the latest book version.");
+    } finally {
+      bookSaveInFlight.current = false;
       setLoading(false);
     }
   }
@@ -1477,6 +1515,10 @@ export default function Home() {
       setBookAction("");
     }
   }
+  const premiumMembers = members.filter(user =>
+    (premiumFilter === "all" || Boolean(user.premiumActive) === (premiumFilter === "premium")) &&
+    `${user.name || ""} ${user.email || ""}`.toLowerCase().includes(userSearch.trim().toLowerCase()),
+  );
   const bookLibraryItems = library.filter(
       (book) =>
         !["Sahaba", "Male Sahaba", "Female Sahabiyat", "Amol"].includes(
@@ -1959,14 +2001,16 @@ export default function Home() {
               <NavIcon name="featured" />
               <span>Daily Ayah &amp; Hadith</span>
             </button>
-            <button
-              data-permission="settings.manage"
-              className={view === "supporting-foundations" ? "active" : ""} aria-current={view === "supporting-foundations" ? "page" : undefined}
-              onClick={() => setView("supporting-foundations")}
-            >
-              <NavIcon name="featured" />
-              <span>Supporting Foundations</span>
-            </button>
+            {adminRole === "super_admin" && (
+              <button
+                className={view === "supporting-foundations" ? "active" : ""}
+                aria-current={view === "supporting-foundations" ? "page" : undefined}
+                onClick={() => setView("supporting-foundations")}
+              >
+                <NavIcon name="featured" />
+                <span>Supporting Foundations</span>
+              </button>
+            )}
             <button
               data-permission='blogs.manage'
               className={view === "blogs" ? "active" : ""} aria-current={view === "blogs" ? "page" : undefined}
@@ -2618,7 +2662,7 @@ export default function Home() {
             />
           </section>
         )}
-        {view === "supporting-foundations" && <SupportingFoundationsManager />}
+        {view === "supporting-foundations" && adminRole === "super_admin" && <SupportingFoundationsManager />}
         {view === "overview" && <PermissionAwareOverview onNavigate={setView} />}
         {view === "duas" && (
           <section
@@ -2814,12 +2858,8 @@ export default function Home() {
           <section className='usersPanel grantPremiumPanel'>
             <div className='usersHead'>
               <div>
-                <span className='eyebrow'>COMPLIMENTARY ACCESS</span>
                 <h2>Grant Premium</h2>
-                <p>
-                  Give selected users free Premium access without payment, or
-                  revoke it instantly.
-                </p>
+                <p>Manage complimentary Premium access for registered users.</p>
               </div>
               <label className='userSearchField'>
                 <span>Find a user</span>
@@ -2857,14 +2897,18 @@ export default function Home() {
                 {message}
               </p>
             )}
+            <div className="premiumListHeader">
+              <h3>Users <small>{premiumMembers.length}</small></h3>
+              <label>Access status
+                <select value={premiumFilter} onChange={event => setPremiumFilter(event.target.value)}>
+                  <option value="all">All users</option>
+                  <option value="premium">Premium</option>
+                  <option value="free">Free</option>
+                </select>
+              </label>
+            </div>
             <div className='premiumMemberGrid'>
-              {members
-                .filter((u) =>
-                  `${u.name || ""} ${u.email || ""}`
-                    .toLowerCase()
-                    .includes(userSearch.toLowerCase()),
-                )
-                .map((u) => (
+              {premiumMembers.map((u) => (
                   <article key={u.id} className={`premiumMemberCard ${u.premiumActive ? 'isPremium' : ''}`}>
                     <div className='premiumMemberIdentity'>
                       <span className='avatar'>
@@ -2892,14 +2936,8 @@ export default function Home() {
                         {u.premiumActive ? "Premium" : "Free"}
                       </span>
                     </div>
-                    {u.premiumActive && (
-                      <p
-                        style={{
-                          margin: "14px 0 0",
-                          fontSize: 12,
-                          color: "#5f6f66",
-                        }}
-                      >
+                    <div className="premiumMemberExpiry">{u.premiumActive && (
+                      <p>
                         Valid until:{" "}
                         <b>
                           {u.premiumUntil
@@ -2909,7 +2947,7 @@ export default function Home() {
                             : "Active"}
                         </b>
                       </p>
-                    )}
+                    )}</div>
                     <button
                       type='button'
                       className={u.premiumActive ? "unbanButton" : ""}
@@ -2926,8 +2964,8 @@ export default function Home() {
                   </article>
                 ))}
             </div>
-            {!members.some((u) => `${u.name || ""} ${u.email || ""}`.toLowerCase().includes(userSearch.toLowerCase())) && (
-              <p className='empty'>{members.length ? "No users match your search." : "No registered users yet."}</p>
+            {!premiumMembers.length && (
+              <p className='empty'>{members.length ? "No users match your filters." : "No registered users yet."}</p>
             )}
           </section>
         )}
@@ -4485,6 +4523,11 @@ export default function Home() {
                 <p className={bookMessageIsError ? "error" : "success"}>
                   {bookMessage}
                 </p>
+              )}
+              {conflictedBookSlug && conflictedBookSlug === bookForm.slug && (
+                <button type="button" disabled={loading} onClick={() => void refreshBookSaveVersion()}>
+                  Refresh save version and keep edits
+                </button>
               )}
               <div className='bookFields'>
                 <label>

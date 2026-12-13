@@ -47,12 +47,19 @@ function createDeletionApprovalRouter(getRequests, getUsers, jwtSecret, port) {
       return res.status(403).json({
         message: "Only Super Admin or Admin can review deletion requests.",
       });
+    const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const items = await getRequests()
-      .find({ resourceType: { $ne: "user-account" } })
+      .find({
+        resourceType: { $ne: "user-account" },
+        $or: [
+          { status: { $in: ["pending", "processing"] } },
+          { status: { $in: ["approved", "rejected"] }, reviewedAt: { $gte: cutoff } },
+          { status: { $in: ["approved", "rejected"] }, reviewedAt: { $exists: false }, createdAt: { $gte: cutoff } },
+        ],
+      })
       .sort({ createdAt: -1 })
-      .limit(300)
       .toArray();
-    res.json({
+    res.set("Cache-Control", "no-store").json({
       data: items.map((x) => ({ ...x, id: x._id.toString(), _id: undefined })),
     });
   });

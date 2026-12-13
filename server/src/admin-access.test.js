@@ -26,6 +26,11 @@ test('Sahaba assignment can read shared biographies without exposing unrelated b
 });
 
 test('section assignments do not inherit administrator-wide access',()=>{
+ for (const [method, suffix] of [['GET',''], ['POST',''], ['PUT','/card'], ['POST','/logo-upload'], ['DELETE','/card']]) {
+  const path = '/api/admin/supporting-foundations' + suffix;
+  assert.equal(allowed({adminRole:'admin',permissions:['settings.manage','*']},path,method),false);
+  assert.equal(allowed({adminRole:'super_admin'},path,method),true);
+ }
  const user={adminRole:'admin',permissions:['books.manage']};
  for(const path of ['users','team','masala','quran','dashboard','deletion-requests']) assert.equal(allowed(user,'/api/admin/'+path,'GET'),false,path);
  assert.equal(allowed(user,'/api/admin/library-books','GET'),true);

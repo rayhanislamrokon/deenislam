@@ -45,6 +45,16 @@
   margin: 0;
 }
 
+.manager select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #d5dfd8;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fff;
+}
+
 .manager button {
   padding: 10px 14px;
   border: 0;
@@ -82,4 +92,19 @@
 
 .list img {
   object-fit: contain;
+}
+
+.manager .deleteButton {
+  background: #fceceb;
+  color: #a12e27;
+}
+
+@media (max-width: 440px) {
+  .list li {
+    flex-wrap: wrap;
+  }
+
+  .list li div {
+    flex-basis: calc(100% - 64px);
+  }
 }

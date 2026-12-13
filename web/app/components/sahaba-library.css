@@ -1,0 +1,125 @@
+.app-books.sahaba-library {
+  container: sahaba-library / inline-size;
+}
+
+.sahaba-library > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sahaba-library .sahaba-view-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #d4e4da;
+  border-radius: 10px;
+}
+
+.sahaba-view-switch button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sahaba-view-switch button[aria-pressed="true"] {
+  color: #fff;
+  background: #087a51;
+}
+
+.sahaba-library .sahaba-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2.5cqw, 20px);
+}
+
+.sahaba-library :is(.sahaba-grid, .sahaba-list) > article {
+  position: relative;
+  min-width: 0;
+}
+
+.sahaba-library .sahaba-grid .app-book-cover {
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+.sahaba-library .app-book-cover {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
+.sahaba-library .app-book-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sahaba-library .app-book-cover > span {
+  position: absolute;
+  inset: auto 8px 8px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #063f32;
+  color: #fff;
+  font-size: clamp(9px, 2.5cqw, 12px);
+  line-height: 1.2;
+}
+
+.sahaba-library .app-book-cover > button {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #ffffff72;
+  border-radius: 50%;
+  color: #fff;
+  background: #063f32;
+  cursor: pointer;
+}
+
+.sahaba-library .sahaba-open-biography {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.sahaba-open-biography::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+}
+
+.sahaba-open-biography:focus-visible::after {
+  outline: 2px solid #15845c;
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+@container sahaba-library (max-width: 760px) {
+  .sahaba-library .sahaba-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sahaba-library .sahaba-grid article > section { padding: 11px; }
+  .sahaba-library .sahaba-grid article h3 { font-size: clamp(13px, 3.5cqw, 17px); line-height: 1.3; }
+  .sahaba-library .sahaba-list .app-book-cover { width: 86px; height: 112px; }
+  .sahaba-library .sahaba-list .app-book-cover > span { display: none; }
+}
