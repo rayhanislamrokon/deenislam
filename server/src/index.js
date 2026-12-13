@@ -34,6 +34,7 @@ const { createDailyPrayerRouter } = require("./daily-prayer-admin");
 const { createHomeEventsRouter } = require("./home-events-admin");
 const { createContentEngagementAdminRouter } = require("./content-engagement-admin");
 const { createDailyFeaturedContentRouter } = require("./daily-featured-content-admin");
+const { createSupportingFoundationsRouter } = require("./supporting-foundations");
 const { createAboutContentRouter } = require("./about-content-admin");
 const { createPrivacyContentRouter } = require("./privacy-content-admin");
 const { createTermsContentRouter } = require("./terms-content-admin");
@@ -1161,6 +1162,7 @@ app.use(createHomeEventsRouter(() => homeEvents, jwtSecret));
 app.use(createNewsletterRouter(() => newsletterSubscribers, jwtSecret));
 app.use(createContentEngagementAdminRouter(() => analyticsEvents, jwtSecret));
 app.use(createDailyFeaturedContentRouter(() => appSettings, jwtSecret, { surahs: () => surahs, hadith: () => hadithContent }));
+app.use(createSupportingFoundationsRouter(() => appSettings));
 app.use(createAboutContentRouter(() => appSettings, jwtSecret));
 app.use(createPrivacyContentRouter(() => appSettings, jwtSecret));
 app.use(createTermsContentRouter(() => appSettings, jwtSecret));
@@ -1281,6 +1283,7 @@ async function localize(items, lv, _edition, req) {
     key = requested.toLowerCase(),
     lang = languageOf(requested);
   return items.map((s) => {
+    const translationMeta = s.translationMeta?.[lang];
     const localized =
       s.localizedNames?.[requested] ||
       s.localizedNames?.[key] ||
@@ -1295,6 +1298,9 @@ async function localize(items, lv, _edition, req) {
           : pronunciation;
     return {
       ...s,
+      contentUpdatedAt: translationMeta && isPublishedOnPlatform(translationMeta, req)
+        ? translationMeta.updatedAt
+        : undefined,
       englishName: cleanPronunciation,
       englishNameTranslation: localized?.meaning || s.englishNameTranslation,
       ayahs: s.ayahs.map((a) => {

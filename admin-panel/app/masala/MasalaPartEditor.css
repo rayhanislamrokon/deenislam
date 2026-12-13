@@ -1,0 +1,46 @@
+.masala-admin .masala-qa-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.masala-admin .masala-qa-parts,
+.masala-admin .masala-qa-fields {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #d7e6db;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.masala-admin .masala-qa-toolbar,
+.masala-admin .masala-qa-toolbar > div,
+.masala-admin .masala-answer-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.masala-admin .masala-qa-toolbar { justify-content: space-between; }
+.masala-admin .masala-qa-toolbar h3 { margin: 0; font-size: 16px; }
+.masala-admin .masala-qa-parts > label,
+.masala-admin .masala-qa-fields > label {
+  display: block;
+  margin-block: 14px;
+}
+
+.masala-admin .masala-qa-toolbar button,
+.masala-admin .masala-answer-pages button {
+  height: auto;
+  min-height: 34px;
+  white-space: normal;
+}
+
+.masala-admin .masala-answer-pages { margin-block: 10px; }
+.masala-admin .masala-answer-pages button[aria-pressed='true'] {
+  background: #e8f5ec;
+  color: #173d2e;
+}

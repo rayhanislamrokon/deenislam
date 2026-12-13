@@ -11,6 +11,7 @@ export default function AdminVerification({ api, token }: { api: string; token: 
   const [setup, setSetup] = useState<Setup | null>(null);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,6 +47,7 @@ export default function AdminVerification({ api, token }: { api: string; token: 
       if (!response.ok) throw Error(body.message);
       setPassword("");
       if (action === "setup") {
+        setCopyStatus("");
         setSetup(body.data);
       } else {
         setMethods(body.data);
@@ -66,6 +68,15 @@ export default function AdminVerification({ api, token }: { api: string; token: 
     void submit(setup ? "confirm" : "methods");
   }
 
+  async function copySetupKey(key: string) {
+    try {
+      await navigator.clipboard.writeText(key);
+      setCopyStatus("Setup key copied.");
+    } catch {
+      setCopyStatus("Couldn’t copy automatically. Select the setup key and copy it.");
+    }
+  }
+
   const changed = methods && selection && (methods.email !== selection.email || methods.authenticator !== selection.authenticator);
   return (
     <section className="securityPanel" aria-labelledby="admin-verification-heading">
@@ -75,17 +86,29 @@ export default function AdminVerification({ api, token }: { api: string; token: 
       </div>
       {selection && methods && <form onSubmit={save}>
         {setup ? <>
-          <p>Scan this QR code in Google Authenticator, or enter the setup key manually.</p>
-          <img src={setup.qr} width={240} height={240} alt="Authenticator setup QR code" />
-          <label>Setup key <code style={{ overflowWrap: "anywhere" }}>{setup.key}</code></label>
-          <label>Authenticator code
-            <input autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, ""))} />
+          <p>In Google Authenticator, tap + and choose Scan a QR code.</p>
+          <img className="securitySetupQr" src={setup.qr} width={240} height={240} alt="Authenticator setup QR code" />
+          <details className="securitySetupManual">
+            <summary>Setting up on this phone?</summary>
+            <p>Tap + in Google Authenticator, choose Enter a setup key, then paste the key below. Name the account DeenIslam and select Time based.</p>
+            <code>{setup.key}</code>
+            <button type="button" onClick={() => void copySetupKey(setup.key)}>Copy setup key</button>
+            <p role="status">{copyStatus}</p>
+          </details>
+          <label>6-digit code from Google Authenticator
+            <input autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} />
           </label>
-          <button disabled={busy}>Verify and enable</button>
+          <button disabled={busy || code.length !== 6}>Verify and enable</button>
           <button type="button" disabled={busy} onClick={() => { setSetup(null); setCode(""); }}>Cancel setup</button>
         </> : <>
-          <label><input type="checkbox" checked={selection.email} disabled={busy} onChange={event => setSelection({ ...selection, email: event.target.checked })} /> Email codes</label>
-          <label><input type="checkbox" checked={selection.authenticator} disabled={busy || !methods.authenticator} onChange={event => setSelection({ ...selection, authenticator: event.target.checked })} /> Google Authenticator</label>
+          <label className="securityMethod">
+            <input type="checkbox" checked={selection.email} disabled={busy} onChange={event => setSelection({ ...selection, email: event.target.checked })} />
+            Email codes
+          </label>
+          <label className="securityMethod">
+            <input type="checkbox" checked={selection.authenticator} disabled={busy || !methods.authenticator} onChange={event => setSelection({ ...selection, authenticator: event.target.checked })} />
+            Google Authenticator
+          </label>
           <label>Current password
             <input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
           </label>

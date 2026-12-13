@@ -30,6 +30,7 @@ function publicBook(x, withContent = false) {
     published: !!x.published,
     coverImageKey: x.coverImageKey || "",
     coverImageUrl: x.coverImageUrl || "",
+    createdAt: x.createdAt,
     updatedAt: x.updatedAt,
   };
   if (withContent) {

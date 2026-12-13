@@ -1,4 +1,5 @@
 "use client";
+import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -20,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 
-export interface BlogPost {
+export interface BlogPost extends ContentDates {
   id: string;
   slug: string;
   image: string;
@@ -973,7 +974,7 @@ export function BlogWorkspace({
               </div>
 
               <h1 className='blog-article-title'>
-                {getTitle(selectedPost)}
+                {getTitle(selectedPost)}<ContentStatusBadge item={selectedPost} contentKey={`blog:${selectedPost.id}`} reading />
               </h1>
 
               <div className='blog-author-strip'>
@@ -1090,7 +1091,7 @@ export function BlogWorkspace({
                         <Clock size={12} />
                         <span>{getReadTime(post)}</span>
                       </div>
-                      <h3 className='blog-card-title'>{getTitle(post)}</h3>
+                      <h3 className='blog-card-title'>{getTitle(post)}<ContentStatusBadge item={post} contentKey={`blog:${post.id}`} /></h3>
                       <p className='blog-card-excerpt'>{getExcerpt(post)}</p>
                       <div className='blog-card-footer'>
                         <span className='blog-read-link'>
@@ -1191,7 +1192,7 @@ export function BlogWorkspace({
                 </div>
 
                 <h2 className='featured-title'>
-                  {getTitle(featuredPost)}
+                  {getTitle(featuredPost)}<ContentStatusBadge item={featuredPost} contentKey={`blog:${featuredPost.id}`} />
                 </h2>
 
                 <p className='featured-excerpt'>
@@ -1286,7 +1287,7 @@ export function BlogWorkspace({
                       </div>
 
                       <h3 className='blog-card-title'>
-                        {getTitle(post)}
+                        {getTitle(post)}<ContentStatusBadge item={post} contentKey={`blog:${post.id}`} />
                       </h3>
 
                       <p className='blog-card-excerpt'>

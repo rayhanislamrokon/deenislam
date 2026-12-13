@@ -1,0 +1,64 @@
+.shell > aside nav.adminWorkspaceNav {
+  display: flex !important;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 5px 12px 0;
+  scroll-snap-type: none;
+}
+
+.adminWorkspaceNavGroup {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 3px;
+  padding-block-start: 9px;
+  border-block-start: 1px solid #e5ece7;
+}
+
+.adminWorkspaceNavGroup:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
+.adminWorkspaceNavHeading {
+  margin: 0;
+  padding: 4px 12px 5px;
+  color: #60766a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.shell > aside nav.adminWorkspaceNav button {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: auto;
+  max-height: none;
+  padding: 6px 11px;
+  gap: 10px;
+  line-height: 1.22;
+  text-align: start;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  transform: none;
+}
+
+.shell > aside nav.adminWorkspaceNav button:hover {
+  background: #f0f7f3;
+}
+
+.shell > aside nav.adminWorkspaceNav button.active {
+  color: #075d40;
+  background: #e4f4eb;
+  border-color: #cde7d8;
+  box-shadow: inset 3px 0 #087a4b;
+}
+
+.shell > aside nav.adminWorkspaceNav button:focus-visible {
+  outline: 2px solid #087a4b;
+  outline-offset: -2px;
+}

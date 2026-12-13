@@ -44,6 +44,25 @@ test('staged content stays private until Super Admin approval; rejection removes
     const countUrl = '/api/admin/content-requests/count';
     assert.equal((await call(countUrl,'admin',undefined,'GET')).status,403);
     assert.deepEqual((await call(countUrl,'super_admin',undefined,'GET')).body,{count:0});
+    const foundationPath = '/api/admin/supporting-foundations';
+    assert.equal(requiresApproval('POST', foundationPath + '/logo-upload'), false);
+    const foundationIds = [];
+    for (const [path, method, name] of [
+      [foundationPath, 'POST', 'First foundation'],
+      [foundationPath, 'POST', 'Second foundation'],
+      [foundationPath + '/existing-one', 'PUT', 'First edit'],
+      [foundationPath + '/existing-two', 'PUT', 'Second edit'],
+    ]) {
+      const queued = await call(path, 'admin', { name }, method);
+      assert.equal(queued.status, 202);
+      foundationIds.push(queued.body.data.requestId);
+    }
+    assert.equal(new Set(foundationIds).size, 4);
+    const reviewList = await call('/api/admin/content-requests', 'super_admin', undefined, 'GET');
+    assert.deepEqual(new Set(reviewList.body.data.map(item => item.id)), new Set(foundationIds));
+    for (const id of foundationIds) {
+      assert.equal((await call('/api/admin/content-requests/' + id, 'super_admin', { decision: 'reject' }, 'PATCH')).status, 200);
+    }
     // Non-content sections follow the same staging and review flow.
     for (const path of ['/api/admin/app-config','/api/admin/users/123/ban','/api/admin/notifications','/api/admin/web-insights/funnels']) {
       const queued=await call(path,'admin',{title:'Pending data'});

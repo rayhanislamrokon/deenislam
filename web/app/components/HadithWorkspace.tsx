@@ -1,8 +1,10 @@
 "use client";
+import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 import { useEffect, useMemo, useState } from "react";
+import { BookOpen } from "lucide-react";
 import { transliterate } from "transliteration";
 
-type Collection = {
+type Collection = ContentDates & {
   id: string;
   title: string;
   arabic: string;
@@ -13,7 +15,7 @@ type Collection = {
   coverImageUrl?: string;
   languages?: string[];
 };
-type Hadith = {
+type Hadith = ContentDates & {
   id: string;
   cid: string;
   no: string;
@@ -741,11 +743,11 @@ export function HadithWorkspace({
           className='sahaba-back hadith-reader-back'
           onClick={closeReader}
         >
-          <b>‹</b> {selected.title}
+          <b aria-hidden="true">‹</b> Back to Hadith list
         </button>
         <header>
           <span>HADITH {reading.no}</span>
-          <h2>{reading.title}</h2>
+          <h2>{reading.title}<ContentStatusBadge item={reading} contentKey={`hadith:${reading.id}`} reading /></h2>
           <p>{selected.author}</p>
         </header>
         <section className='hadith-main-card'>
@@ -858,11 +860,11 @@ export function HadithWorkspace({
         </button>
         <div className='hadith-collection-head'>
           <div>
-            <span>{selected.mark}</span>
+            <span aria-hidden="true">{selected.mark || <BookOpen size={24} />}</span>
             <section>
-              <h2>{selected.title}</h2>
+              <h2>{selected.id === "hadeethenc" ? "Hadith Encyclopedia" : selected.title}<ContentStatusBadge item={selected} contentKey={`hadith-collection:${selected.id}`} reading /></h2>
               <p>
-                {selected.author} ·{" "}
+                {selected.id !== "hadeethenc" && selected.author && `${selected.author} · `}
                 {items.length || selected.hadiths.toLocaleString()} Hadiths
               </p>
             </section>
@@ -899,7 +901,7 @@ export function HadithWorkspace({
               <button key={item.id} onClick={() => openHadith(item)}>
                 <b>{item.no}</b>
                 <span>
-                  <strong>{item.title}</strong>
+                  <strong>{item.title}<ContentStatusBadge item={item} contentKey={`hadith:${item.id}`} /></strong>
                   <small>
                     {item.text.slice(0, 210)}
                     {item.text.length > 210 ? "…" : ""}
@@ -973,7 +975,7 @@ function CollectionCard({
           <img src={collectionCovers[item.id]} alt={`${item.title} cover`} />
         </span>
         <div>
-          <h3>{item.title}</h3>
+          <h3>{item.title}<ContentStatusBadge item={item} contentKey={`hadith-collection:${item.id}`} /></h3>
           <b dir='rtl'>{item.arabic}</b>
           <p>{item.author}</p>
           <small>

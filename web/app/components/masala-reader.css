@@ -16,3 +16,35 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.masala-workspace .masala-qa-trigger {
+  text-decoration: none;
+}
+
+.masala-workspace .masala-qa-trigger:focus-visible {
+  outline: 2px solid #167958;
+  outline-offset: -3px;
+}
+
+.masala-workspace .masala-part-article {
+  padding: clamp(18px, 4vw, 38px);
+}
+
+.masala-workspace .masala-part-heading {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #dce8e1;
+  overflow-wrap: anywhere;
+}
+
+.masala-workspace .masala-part-heading h1 {
+  margin: 10px 0 0;
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1.2;
+  font-weight: 700;
+  color: #124f3f;
+}
+
+.masala-workspace .masala-part-heading p {
+  margin: 10px 0 0;
+  color: #65796f;
+}

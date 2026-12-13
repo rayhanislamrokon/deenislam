@@ -780,8 +780,8 @@ function formatDoc(doc, requestedLang = "en", adminView = false) {
     language: trans ? code : (code === "bn" && doc.titleBn ? "bn" : "en"),
     hasTranslation: code === "en" ? true : Boolean(trans || (code === "bn" && doc.titleBn)),
     availableLanguages: Array.from(new Set(["en", "bn", ...Object.keys(translations)])),
-    createdAt: doc.createdAt || new Date(),
-    updatedAt: doc.updatedAt || new Date(),
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
   };
 }
 

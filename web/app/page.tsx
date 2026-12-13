@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { FeatureWorkspace } from "./components/FeatureWorkspace";
+import { ContentStatusBadge, type ContentDates } from "./components/ContentStatusBadge";
 import { DeenIcon } from "./components/DeenIcon";
 import { SiteFooter } from "./components/SiteFooter";
+import { SupportingFoundations } from "./components/SupportingFoundations";
 import { HOME_LANGUAGES } from "./data/homeLanguages";
 import { getSeoForSlug, SITE_URL, slugFromPath } from "./seo";
 const QURAN_TRANSLATION_LANGUAGES = new Set([
@@ -96,7 +98,7 @@ import { detectWebLocale } from "./services/localePreference";
 const WEB_API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002"
 ).replace(/\/$/, "");
-type HomeEvent = {
+type HomeEvent = ContentDates & {
   id: string;
   label: string;
   title: string;
@@ -1593,7 +1595,7 @@ export default function Home({
                   <small>
                     {currentHomeEvent.label || "Upcoming Islamic Event"}
                   </small>
-                  <strong>{currentHomeEvent.title}</strong>
+                  <strong>{currentHomeEvent.title}<ContentStatusBadge item={currentHomeEvent} /></strong>
                   <span>
                     {Number.isNaN(homeEventDate.getTime())
                       ? currentHomeEvent.eventDate
@@ -1633,11 +1635,11 @@ export default function Home({
                     onClick={() => navigate("Hadith")}
                   />
                   <a
-                    className='daily-hadith-detail'
+                    className='daily-hadith-preview'
                     href={dailyHadithHref(dailyFeatured.hadith)}
                     aria-label={language === "bn" ? "আজকের হাদিস পড়ুন" : "Read today’s hadith"}
                   >
-                    <p dir='rtl'>{dailyFeatured.hadith.arabic}</p>
+                    <p lang='ar' dir='rtl'>{dailyFeatured.hadith.arabic}</p>
                     <blockquote>“{dailyFeatured.hadith.translation}”</blockquote>
                   </a>
                   <footer className='daily-content-actions'>
@@ -1695,6 +1697,7 @@ export default function Home({
             translate={t}
           />
         )}
+        {active === "Home" && <SupportingFoundations language={language} />}
         <SiteFooter navigate={navigate} act={act} />
       </section>
       <nav className='mobile' aria-label='Mobile navigation'>

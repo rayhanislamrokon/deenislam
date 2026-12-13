@@ -1,4 +1,6 @@
 "use client";
+import SupportingFoundationsManager from "./components/SupportingFoundationsManager";
+import "./admin-workspace-nav.css";
 import NavIcon from "./components/AdminNavIcon";
 import BookCoverImages, { bookCoverImages, type BookCoverImage, type BookCoverImagesHandle, type CoverUploadResult } from "./components/BookCoverImages";
 import { adminConfirm, adminPrompt, adminAlert } from "./components/adminDialog";
@@ -349,6 +351,7 @@ export default function Home() {
       | "hadith-books"
       | "home-events"
       | "daily-featured-content"
+      | "supporting-foundations"
       | "duas"
       | "daily-prayer"
       | "about-content"
@@ -1813,342 +1816,368 @@ export default function Home() {
           </button>
         </div>
         <p className='menuLabel'>WORKSPACE</p>
-        <nav onClick={() => setMobileNavOpen(false)}>
-          <button
-            className={view === "overview" ? "active" : ""}
-            onClick={() => setView("overview")}
-          >
-            <NavIcon name="overview" />
-            <span>Overview</span>
-          </button>
-          <button
-            className={view === "users" ? "active" : ""}
-            onClick={() => setView("users")}
-          >
-            <NavIcon name="users" />
-            <span>Users</span>
-          </button>
-          <button
-            className={view === "premium" ? "active" : ""}
-            onClick={() => setView("premium")}
-          >
-            <NavIcon name="grant" />
-            <span>Grant Premium</span>
-          </button>
-          <button
-            className={view === "premium-packages" ? "active" : ""}
-            onClick={() => setView("premium-packages")}
-          >
-            <NavIcon name="packages" />
-            <span>Premium Packages</span>
-          </button>
-          <button
-            className={view === "team" ? "active" : ""}
-            onClick={() => setView("team")}
-          >
-            <NavIcon name="team" />
-            <span>Add Team Member</span>
-          </button>
-          <button
-            className={view === "access-control" ? "active" : ""}
-            onClick={() => setView("access-control")}
-          >
-            <NavIcon name="access" />
-            <span>Access Control</span>
-          </button>
-          {adminRole === "super_admin" && (
+        <nav className="adminWorkspaceNav" aria-label="Admin workspace" onClick={event => { if ((event.target as HTMLElement).closest("button")) setMobileNavOpen(false); }}>
+          <div className="adminWorkspaceNavGroup" role="group" aria-labelledby="admin-nav-heading-0">
+            <p className="adminWorkspaceNavHeading" id="admin-nav-heading-0">Dashboard</p>
             <button
-              className={view === "content-requests" ? "active" : ""}
-              onClick={() => setView("content-requests")}
+              className={view === "overview" ? "active" : ""} aria-current={view === "overview" ? "page" : undefined}
+              onClick={() => setView("overview")}
             >
-              <NavIcon name="contentRequests" />
-              <span>Add & Edit Requests</span>
-              {requestBadge("content-requests")}
+              <NavIcon name="overview" />
+              <span>Overview</span>
             </button>
-          )}
-          <button
-            data-permission="deletions.review"
-            className={view === "deletion-requests" ? "active" : ""}
-            onClick={() => setView("deletion-requests")}
-          >
-            <NavIcon name="contentDeletion" />
-            <span>Content Deletion Requests</span>
-            {requestBadge("deletion-requests")}
-          </button>
-          <button
-            data-permission="deletions.review"
-            className={view === "user-deletion-requests" ? "active" : ""}
-            onClick={() => setView("user-deletion-requests")}
-          >
-            <NavIcon name="userDeletion" />
-            <span>User Deletion Requests</span>
-            {requestBadge("user-deletion-requests")}
-          </button>
-          <button
-            className={view === "activity-log" ? "active" : ""}
-            onClick={() => setView("activity-log")}
-          >
-            <NavIcon name="audit" />
-            <span>{adminRole === "super_admin" ? "All Activity Logs" : "Admin Activity Log"}</span>
-          </button>
-          <button
-            className={view === "devices" ? "active" : ""}
-            onClick={() => setView("devices")}
-          >
-            <NavIcon name="device" />
-            <span>Device IDs</span>
-          </button>
-          <button
-            className={view === "ads" ? "active" : ""}
-            onClick={() => {
-              setView("ads");
-              void loadAdHistory();
-            }}
-          >
-            <NavIcon name="adHistory" />
-            <span>Ad History</span>
-          </button>
-          <button
-            className={view === "ad-rewards" ? "active" : ""}
-            onClick={() => setView("ad-rewards")}
-          >
-            <NavIcon name="adRewards" />
-            <span>Ad Rewards Analytics</span>
-          </button>
-          <button
-            className={view === "ad-revenue" ? "active" : ""}
-            onClick={() => setView("ad-revenue")}
-          >
-            <NavIcon name="adRevenue" />
-            <span>Ad Revenue</span>
-          </button>
-          <button
-            className={view === "billing-history" ? "active" : ""}
-            onClick={() => setView("billing-history")}
-          >
-            <NavIcon name="billing" />
-            <span>Billing History</span>
-          </button>
-          <button
-            className={view === "books" ? "active" : ""}
-            onClick={() => setView("books")}
-          >
-            <NavIcon name="books" />
-            <span>Books Manager</span>
-          </button>
-          <button
-            className={view === "book-library" ? "active" : ""}
-            onClick={() => setView("book-library")}
-          >
-            <NavIcon name="pdfBooks" />
-            <span>PDF Books Manager</span>
-          </button>
-          <button
-            className={view === "lifestyle" ? "active" : ""}
-            onClick={() => setView("lifestyle")}
-          >
-            <NavIcon name="lifestyle" />
-            <span>Lifestyle Categories</span>
-          </button>
-          <button
-            className={view === "prophets" ? "active" : ""}
-            onClick={() => setView("prophets")}
-          >
-            <NavIcon name="prophets" />
-            <span>Prophets Content</span>
-          </button>
-          <button
-            className={view === "islamic-history" ? "active" : ""}
-            onClick={() => setView("islamic-history")}
-          >
-            <NavIcon name="history" />
-            <span>Islamic History</span>
-          </button>
-          <button
-            className={view === "sahaba" ? "active" : ""}
-            onClick={() => setView("sahaba")}
-          >
-            <NavIcon name="sahaba" />
-            <span>Sahaba Content</span>
-          </button>
-          <button
-            className={view === "quran" ? "active" : ""}
-            onClick={() => setView("quran")}
-          >
-            <NavIcon name="quran" />
-            <span>Quran Content</span>
-          </button>
-          <button
-            className={view === "tafsir" ? "active" : ""}
-            onClick={() => setView("tafsir")}
-          >
-            <NavIcon name="tafsir" />
-            <span>Tafsir Content</span>
-          </button>
-          <button
-            className={view === "tafsir-books" ? "active" : ""}
-            onClick={() => setView("tafsir-books")}
-          >
-            <NavIcon name="tafsirBooks" />
-            <span>Tafsir Books</span>
-          </button>
-          <button
-            className={view === "hadith" ? "active" : ""}
-            onClick={() => setView("hadith")}
-          >
-            <NavIcon name="hadith" />
-            <span>Hadith Content</span>
-          </button>
-          <button
-            className={view === "hadith-books" ? "active" : ""}
-            onClick={() => setView("hadith-books")}
-          >
-            <NavIcon name="hadithBooks" />
-            <span>Hadith Books</span>
-          </button>
-          <button
-            data-home-events-nav='true'
-            data-permission='notifications.manage'
-            className={view === "home-events" ? "active" : ""}
-            onClick={() => setView("home-events")}
-          >
-            <NavIcon name="homeEvents" />
-            <span>Home Event Slider</span>
-          </button>
-          <button
-            data-daily-featured-nav='true'
-            data-permission='notifications.manage'
-            className={view === "daily-featured-content" ? "active" : ""}
-            onClick={() => setView("daily-featured-content")}
-          >
-            <NavIcon name="featured" />
-            <span>Daily Ayah &amp; Hadith</span>
-          </button>
-          <button
-            className={view === "duas" ? "active" : ""}
-            onClick={() => setView("duas")}
-          >
-            <NavIcon name="duas" />
-            <span>Duas Content</span>
-          </button>
-          <button
-            className={view === "amol" ? "active" : ""}
-            onClick={() => {
-              setView("amol");
-              setBookForm((current) => ({ ...current, category: "Amol" }));
-            }}
-          >
-            <NavIcon name="amol" />
-            <span>Amol Content</span>
-          </button>
-          <button
-            className={view === "daily-prayer" ? "active" : ""}
-            onClick={() => setView("daily-prayer")}
-          >
-            <NavIcon name="prayer" />
-            <span>Daily Prayer Control</span>
-          </button>
-          <button
-            className={view === "about-content" ? "active" : ""}
-            onClick={() => setView("about-content")}
-          >
-            <NavIcon name="about" />
-            <span>About Page</span>
-          </button>
-          <button
-            className={view === "privacy-content" ? "active" : ""}
-            onClick={() => setView("privacy-content")}
-          >
-            <NavIcon name="privacy" />
-            <span>Privacy Policy</span>
-          </button>
-          <button
-            data-terms-content-nav
-            data-permission='privacy.manage'
-            className={view === "terms-content" ? "active" : ""}
-            onClick={() => setView("terms-content")}
-          >
-            <NavIcon name="terms" />
-            <span>Terms &amp; Conditions</span>
-          </button>
-          <button
-            data-help-content-nav
-            data-permission='privacy.manage'
-            className={view === "help-content" ? "active" : ""}
-            onClick={() => setView("help-content")}
-          >
-            <NavIcon name="help" />
-            <span>Help Center</span>
-          </button>
-          <button
-            className={view === "notifications" ? "active" : ""}
-            onClick={() => setView("notifications")}
-          >
-            <NavIcon name="notifications" />
-            <span>Push Notifications</span>
-          </button>
-          <button
-            data-permission='newsletter.manage'
-            className={view === "newsletter" ? "active" : ""}
-            onClick={() => setView("newsletter")}
-          >
-            <NavIcon name="newsletter" />
-            <span>Newsletter</span>
-          </button>
-          <button
-            data-permission='volunteers.manage'
-            className={view === "volunteer-applications" ? "active" : ""}
-            onClick={() => setView("volunteer-applications")}
-          >
-            <NavIcon name="volunteers" />
-            <span>Volunteer Applications</span>
-            {requestBadge("volunteer-applications")}
-          </button>
-          {adminRole === "super_admin" && (
-            <button className={view === "team-profiles" ? "active" : ""} onClick={() => setView("team-profiles")}>
-              <NavIcon name="publicTeam" />
-              <span>Deen Islam Team</span>
-              {requestBadge("team-profiles")}
+          </div>
+          <div className="adminWorkspaceNavGroup" role="group" aria-labelledby="admin-nav-heading-1">
+            <p className="adminWorkspaceNavHeading" id="admin-nav-heading-1">Islamic Content</p>
+            <button
+              className={view === "quran" ? "active" : ""} aria-current={view === "quran" ? "page" : undefined}
+              onClick={() => setView("quran")}
+            >
+              <NavIcon name="quran" />
+              <span>Quran Content</span>
             </button>
-          )}
-          <button
-            data-permission='blogs.manage'
-            className={view === "blogs" ? "active" : ""}
-            onClick={() => setView("blogs")}
-          >
-            <NavIcon name="blogs" />
-            <span>Blogs &amp; Articles</span>
-          </button>
-          <button
-            data-permission='masala.manage'
-            className={view === "masala" ? "active" : ""}
-            onClick={() => setView("masala")}
-          >
-            <NavIcon name="masala" />
-            <span>Masala</span>
-          </button>
-          <button type="button" className={view === "profile" ? "active" : ""} onClick={() => setView("profile")}>
-            <NavIcon name="profile" />
-            <span>My Profile</span>
-          </button>
-          <button
-            className={view === "security" ? "active" : ""}
-            onClick={() => {
-              setView("security");
-              setChangeMessage("");
-            }}
-          >
-            <NavIcon name="password" />
-            <span>Password &amp; Security</span>
-          </button>
-          <button type="button" className={view === "my-activity" ? "active" : ""} onClick={() => setView("my-activity")}>
-            <NavIcon name="myActivity" />
-            <span>My Activity Log</span>
-          </button>
-          <button type="button" className={view === "my-request-history" ? "active" : ""} onClick={() => setView("my-request-history")}>
-            <NavIcon name="myEdits" />
-            <span>My Add &amp; Edit History</span>
-          </button>
+            <button
+              className={view === "tafsir" ? "active" : ""} aria-current={view === "tafsir" ? "page" : undefined}
+              onClick={() => setView("tafsir")}
+            >
+              <NavIcon name="tafsir" />
+              <span>Tafsir Content</span>
+            </button>
+            <button
+              className={view === "tafsir-books" ? "active" : ""} aria-current={view === "tafsir-books" ? "page" : undefined}
+              onClick={() => setView("tafsir-books")}
+            >
+              <NavIcon name="tafsirBooks" />
+              <span>Tafsir Books</span>
+            </button>
+            <button
+              className={view === "hadith" ? "active" : ""} aria-current={view === "hadith" ? "page" : undefined}
+              onClick={() => setView("hadith")}
+            >
+              <NavIcon name="hadith" />
+              <span>Hadith Content</span>
+            </button>
+            <button
+              className={view === "hadith-books" ? "active" : ""} aria-current={view === "hadith-books" ? "page" : undefined}
+              onClick={() => setView("hadith-books")}
+            >
+              <NavIcon name="hadithBooks" />
+              <span>Hadith Books</span>
+            </button>
+            <button
+              className={view === "books" ? "active" : ""} aria-current={view === "books" ? "page" : undefined}
+              onClick={() => setView("books")}
+            >
+              <NavIcon name="books" />
+              <span>Books Manager</span>
+            </button>
+            <button
+              className={view === "book-library" ? "active" : ""} aria-current={view === "book-library" ? "page" : undefined}
+              onClick={() => setView("book-library")}
+            >
+              <NavIcon name="pdfBooks" />
+              <span>PDF Books Manager</span>
+            </button>
+            <button
+              className={view === "duas" ? "active" : ""} aria-current={view === "duas" ? "page" : undefined}
+              onClick={() => setView("duas")}
+            >
+              <NavIcon name="duas" />
+              <span>Duas Content</span>
+            </button>
+            <button
+              className={view === "amol" ? "active" : ""} aria-current={view === "amol" ? "page" : undefined}
+              onClick={() => {
+                setView("amol");
+                setBookForm((current) => ({ ...current, category: "Amol" }));
+              }}
+            >
+              <NavIcon name="amol" />
+              <span>Amol Content</span>
+            </button>
+            <button
+              className={view === "daily-prayer" ? "active" : ""} aria-current={view === "daily-prayer" ? "page" : undefined}
+              onClick={() => setView("daily-prayer")}
+            >
+              <NavIcon name="prayer" />
+              <span>Daily Prayer Control</span>
+            </button>
+            <button
+              data-permission='masala.manage'
+              className={view === "masala" ? "active" : ""} aria-current={view === "masala" ? "page" : undefined}
+              onClick={() => setView("masala")}
+            >
+              <NavIcon name="masala" />
+              <span>Masala</span>
+            </button>
+            <button
+              className={view === "lifestyle" ? "active" : ""} aria-current={view === "lifestyle" ? "page" : undefined}
+              onClick={() => setView("lifestyle")}
+            >
+              <NavIcon name="lifestyle" />
+              <span>Lifestyle Categories</span>
+            </button>
+            <button
+              className={view === "prophets" ? "active" : ""} aria-current={view === "prophets" ? "page" : undefined}
+              onClick={() => setView("prophets")}
+            >
+              <NavIcon name="prophets" />
+              <span>Prophets Content</span>
+            </button>
+            <button
+              className={view === "sahaba" ? "active" : ""} aria-current={view === "sahaba" ? "page" : undefined}
+              onClick={() => setView("sahaba")}
+            >
+              <NavIcon name="sahaba" />
+              <span>Sahaba Content</span>
+            </button>
+            <button
+              className={view === "islamic-history" ? "active" : ""} aria-current={view === "islamic-history" ? "page" : undefined}
+              onClick={() => setView("islamic-history")}
+            >
+              <NavIcon name="history" />
+              <span>Islamic History</span>
+            </button>
+          </div>
+          <div className="adminWorkspaceNavGroup" role="group" aria-labelledby="admin-nav-heading-2">
+            <p className="adminWorkspaceNavHeading" id="admin-nav-heading-2">Website &amp; Community</p>
+            <button
+              data-home-events-nav='true'
+              data-permission='notifications.manage'
+              className={view === "home-events" ? "active" : ""} aria-current={view === "home-events" ? "page" : undefined}
+              onClick={() => setView("home-events")}
+            >
+              <NavIcon name="homeEvents" />
+              <span>Home Event Slider</span>
+            </button>
+            <button
+              data-daily-featured-nav='true'
+              data-permission='notifications.manage'
+              className={view === "daily-featured-content" ? "active" : ""} aria-current={view === "daily-featured-content" ? "page" : undefined}
+              onClick={() => setView("daily-featured-content")}
+            >
+              <NavIcon name="featured" />
+              <span>Daily Ayah &amp; Hadith</span>
+            </button>
+            <button
+              data-permission="settings.manage"
+              className={view === "supporting-foundations" ? "active" : ""} aria-current={view === "supporting-foundations" ? "page" : undefined}
+              onClick={() => setView("supporting-foundations")}
+            >
+              <NavIcon name="featured" />
+              <span>Supporting Foundations</span>
+            </button>
+            <button
+              data-permission='blogs.manage'
+              className={view === "blogs" ? "active" : ""} aria-current={view === "blogs" ? "page" : undefined}
+              onClick={() => setView("blogs")}
+            >
+              <NavIcon name="blogs" />
+              <span>Blogs &amp; Articles</span>
+            </button>
+            <button
+              className={view === "about-content" ? "active" : ""} aria-current={view === "about-content" ? "page" : undefined}
+              onClick={() => setView("about-content")}
+            >
+              <NavIcon name="about" />
+              <span>About Page</span>
+            </button>
+            <button
+              data-help-content-nav
+              data-permission='privacy.manage'
+              className={view === "help-content" ? "active" : ""} aria-current={view === "help-content" ? "page" : undefined}
+              onClick={() => setView("help-content")}
+            >
+              <NavIcon name="help" />
+              <span>Help Center</span>
+            </button>
+            <button
+              className={view === "privacy-content" ? "active" : ""} aria-current={view === "privacy-content" ? "page" : undefined}
+              onClick={() => setView("privacy-content")}
+            >
+              <NavIcon name="privacy" />
+              <span>Privacy Policy</span>
+            </button>
+            <button
+              data-terms-content-nav
+              data-permission='privacy.manage'
+              className={view === "terms-content" ? "active" : ""} aria-current={view === "terms-content" ? "page" : undefined}
+              onClick={() => setView("terms-content")}
+            >
+              <NavIcon name="terms" />
+              <span>Terms &amp; Conditions</span>
+            </button>
+            <button
+              className={view === "notifications" ? "active" : ""} aria-current={view === "notifications" ? "page" : undefined}
+              onClick={() => setView("notifications")}
+            >
+              <NavIcon name="notifications" />
+              <span>Push Notifications</span>
+            </button>
+            <button
+              data-permission='newsletter.manage'
+              className={view === "newsletter" ? "active" : ""} aria-current={view === "newsletter" ? "page" : undefined}
+              onClick={() => setView("newsletter")}
+            >
+              <NavIcon name="newsletter" />
+              <span>Newsletter</span>
+            </button>
+            <button
+              data-permission='volunteers.manage'
+              className={view === "volunteer-applications" ? "active" : ""} aria-current={view === "volunteer-applications" ? "page" : undefined}
+              onClick={() => setView("volunteer-applications")}
+            >
+              <NavIcon name="volunteers" />
+              <span>Volunteer Applications</span>
+              {requestBadge("volunteer-applications")}
+            </button>
+            {adminRole === "super_admin" && (
+              <button className={view === "team-profiles" ? "active" : ""} aria-current={view === "team-profiles" ? "page" : undefined} onClick={() => setView("team-profiles")}>
+                <NavIcon name="publicTeam" />
+                <span>Deen Islam Team</span>
+                {requestBadge("team-profiles")}
+              </button>
+            )}
+          </div>
+          <div className="adminWorkspaceNavGroup" role="group" aria-labelledby="admin-nav-heading-3">
+            <p className="adminWorkspaceNavHeading" id="admin-nav-heading-3">Users &amp; Revenue</p>
+            <button
+              className={view === "users" ? "active" : ""} aria-current={view === "users" ? "page" : undefined}
+              onClick={() => setView("users")}
+            >
+              <NavIcon name="users" />
+              <span>Users</span>
+            </button>
+            <button
+              className={view === "devices" ? "active" : ""} aria-current={view === "devices" ? "page" : undefined}
+              onClick={() => setView("devices")}
+            >
+              <NavIcon name="device" />
+              <span>Device IDs</span>
+            </button>
+            <button
+              className={view === "premium" ? "active" : ""} aria-current={view === "premium" ? "page" : undefined}
+              onClick={() => setView("premium")}
+            >
+              <NavIcon name="grant" />
+              <span>Grant Premium</span>
+            </button>
+            <button
+              className={view === "premium-packages" ? "active" : ""} aria-current={view === "premium-packages" ? "page" : undefined}
+              onClick={() => setView("premium-packages")}
+            >
+              <NavIcon name="packages" />
+              <span>Premium Packages</span>
+            </button>
+            <button
+              className={view === "billing-history" ? "active" : ""} aria-current={view === "billing-history" ? "page" : undefined}
+              onClick={() => setView("billing-history")}
+            >
+              <NavIcon name="billing" />
+              <span>Billing History</span>
+            </button>
+            <button
+              className={view === "ads" ? "active" : ""} aria-current={view === "ads" ? "page" : undefined}
+              onClick={() => {
+                setView("ads");
+                void loadAdHistory();
+              }}
+            >
+              <NavIcon name="adHistory" />
+              <span>Ad History</span>
+            </button>
+            <button
+              className={view === "ad-rewards" ? "active" : ""} aria-current={view === "ad-rewards" ? "page" : undefined}
+              onClick={() => setView("ad-rewards")}
+            >
+              <NavIcon name="adRewards" />
+              <span>Ad Rewards Analytics</span>
+            </button>
+            <button
+              className={view === "ad-revenue" ? "active" : ""} aria-current={view === "ad-revenue" ? "page" : undefined}
+              onClick={() => setView("ad-revenue")}
+            >
+              <NavIcon name="adRevenue" />
+              <span>Ad Revenue</span>
+            </button>
+          </div>
+          <div className="adminWorkspaceNavGroup" role="group" aria-labelledby="admin-nav-heading-4">
+            <p className="adminWorkspaceNavHeading" id="admin-nav-heading-4">Team &amp; Moderation</p>
+            <button
+              className={view === "team" ? "active" : ""} aria-current={view === "team" ? "page" : undefined}
+              onClick={() => setView("team")}
+            >
+              <NavIcon name="team" />
+              <span>Add Team Member</span>
+            </button>
+            <button
+              className={view === "access-control" ? "active" : ""} aria-current={view === "access-control" ? "page" : undefined}
+              onClick={() => setView("access-control")}
+            >
+              <NavIcon name="access" />
+              <span>Access Control</span>
+            </button>
+            {adminRole === "super_admin" && (
+              <button
+                className={view === "content-requests" ? "active" : ""} aria-current={view === "content-requests" ? "page" : undefined}
+                onClick={() => setView("content-requests")}
+              >
+                <NavIcon name="contentRequests" />
+                <span>Add & Edit Requests</span>
+                {requestBadge("content-requests")}
+              </button>
+            )}
+            <button
+              data-permission="deletions.review"
+              className={view === "deletion-requests" ? "active" : ""} aria-current={view === "deletion-requests" ? "page" : undefined}
+              onClick={() => setView("deletion-requests")}
+            >
+              <NavIcon name="contentDeletion" />
+              <span>Content Deletion Requests</span>
+              {requestBadge("deletion-requests")}
+            </button>
+            <button
+              data-permission="deletions.review"
+              className={view === "user-deletion-requests" ? "active" : ""} aria-current={view === "user-deletion-requests" ? "page" : undefined}
+              onClick={() => setView("user-deletion-requests")}
+            >
+              <NavIcon name="userDeletion" />
+              <span>User Deletion Requests</span>
+              {requestBadge("user-deletion-requests")}
+            </button>
+            <button
+              className={view === "activity-log" ? "active" : ""} aria-current={view === "activity-log" ? "page" : undefined}
+              onClick={() => setView("activity-log")}
+            >
+              <NavIcon name="audit" />
+              <span>{adminRole === "super_admin" ? "All Activity Logs" : "Admin Activity Log"}</span>
+            </button>
+          </div>
+          <div className="adminWorkspaceNavGroup" role="group" aria-labelledby="admin-nav-heading-5">
+            <p className="adminWorkspaceNavHeading" id="admin-nav-heading-5">My Account</p>
+            <button type="button" className={view === "profile" ? "active" : ""} aria-current={view === "profile" ? "page" : undefined} onClick={() => setView("profile")}>
+              <NavIcon name="profile" />
+              <span>My Profile</span>
+            </button>
+            <button
+              className={view === "security" ? "active" : ""} aria-current={view === "security" ? "page" : undefined}
+              onClick={() => {
+                setView("security");
+                setChangeMessage("");
+              }}
+            >
+              <NavIcon name="password" />
+              <span>Password &amp; Security</span>
+            </button>
+            <button type="button" className={view === "my-activity" ? "active" : ""} aria-current={view === "my-activity" ? "page" : undefined} onClick={() => setView("my-activity")}>
+              <NavIcon name="myActivity" />
+              <span>My Activity Log</span>
+            </button>
+            <button type="button" className={view === "my-request-history" ? "active" : ""} aria-current={view === "my-request-history" ? "page" : undefined} onClick={() => setView("my-request-history")}>
+              <NavIcon name="myEdits" />
+              <span>My Add &amp; Edit History</span>
+            </button>
+          </div>
         </nav>
         <button
           className='logout'
@@ -2589,6 +2618,7 @@ export default function Home() {
             />
           </section>
         )}
+        {view === "supporting-foundations" && <SupportingFoundationsManager />}
         {view === "overview" && <PermissionAwareOverview onNavigate={setView} />}
         {view === "duas" && (
           <section
@@ -4329,7 +4359,7 @@ export default function Home() {
             onOverview={() => setView("overview")}
           />
         )}
-        {view === "security" && (<>
+        {view === "security" && (<div className="securityPanels">
           <section className='securityPanel'>
             <div className='securityCopy'>
               <span>ACCOUNT SECURITY</span>
@@ -4403,7 +4433,7 @@ export default function Home() {
             </form>
           </section>
           <AdminVerification api={api} token={token} />
-        </>)}
+        </div>)}
         {(view === "books" || view === "book-library") && (
           <section className='booksWorkspace'>
             <form className='bookFormPanel' onSubmit={addBook}>
@@ -4576,6 +4606,7 @@ export default function Home() {
                 </label>
                 <div className='bookWide coverUploader'>
                   <span>Cover image</span>
+                  <small>Recommended size 544 × 640 px (width × height)</small>
                   <BookCoverImages
                     key={bookForm.slug || bookForm.languageCode}
                     api={api}

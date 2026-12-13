@@ -385,6 +385,8 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
       res.json({
         data: rows.map((x) => ({
           id: x.collectionId,
+          createdAt: x.createdAt,
+          updatedAt: x.updatedAt,
           title: x.collectionName,
           arabic: x.arabicTitle || "",
           author: x.author || "",
@@ -505,6 +507,8 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
           return {
             id: String(row._id),
             cid: row.collectionId,
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt,
             no: row.hadithNumber,
             title: t?.title || row.title || `Hadith ${row.hadithNumber}`,
             text: t?.text || row.text,
@@ -655,6 +659,8 @@ function createHadithRouter(getCollection, adminKey, jwtSecret) {
             id: String(row._id),
             cid: row.collectionId,
             no: String(row.hadithNumber),
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt,
             title: t?.title || row.title || `Hadith ${row.hadithNumber}`,
             text: t?.text || row.text || "",
             arabic: row.arabic || "",

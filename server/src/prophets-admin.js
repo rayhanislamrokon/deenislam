@@ -49,6 +49,8 @@ const publicItem = (item, requested = "en", adminView = false) => {
     copy = translation || item;
   return {
     id: item._id.toString(),
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
     slug: item.slug,
     order: item.order || 1,
     name: copy.name || item.name,

@@ -2980,10 +2980,28 @@ button {
   text-decoration: underline;
 }
 
-.daily-hadith-detail {
+.railcard .daily-hadith-preview {
   display: block;
   color: inherit;
   text-decoration: none;
+}
+
+.railcard .daily-hadith-preview p,
+.railcard .daily-hadith-preview blockquote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.railcard .daily-hadith-preview p {
+  -webkit-line-clamp: 3;
+  max-block-size: 4.8em;
+}
+
+.railcard .daily-hadith-preview blockquote {
+  -webkit-line-clamp: 2;
+  max-block-size: 3.1em;
 }
 
 .aicard {
@@ -20774,50 +20792,82 @@ body.dialog-open {
   background: #cbdcd1;
 }
 
-/* Quick Category Pills */
-.books-category-pills {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-.books-category-pills::-webkit-scrollbar {
-  display: none;
-}
-.books-cat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: #f0f7f3;
+.books-loading {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 18px;
+  min-block-size: clamp(170px, 24vw, 235px);
+  padding: 24px;
+  border: 1px solid #d7e8dc;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at center, #e4f1e7, #f7faf7 72%);
   color: #174836;
-  border: 1px solid #d6e8dd;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-size: 14px;
+  font-weight: 600;
 }
-.books-cat-pill:hover {
-  background: #e1f2e8;
-  border-color: #b7dbcb;
-  transform: translateY(-1px);
+
+.books-loading-book {
+  position: relative;
+  display: block;
+  inline-size: 84px;
+  block-size: 60px;
+  border-radius: 8px;
+  background: #07533e;
+  box-shadow: 0 8px 16px rgb(7 83 62 / 20%);
+  perspective: 220px;
 }
-.books-cat-pill.active {
-  background: #06513f;
-  color: #ffffff;
-  border-color: #06513f;
-  box-shadow: 0 4px 12px rgba(6, 81, 63, 0.25);
+
+.books-loading-book::before,
+.books-loading-book::after,
+.books-loading-book > span {
+  content: "";
+  position: absolute;
+  inset-block: 5px;
+  inline-size: calc(50% - 5px);
+  border: 1px solid #d5b56b;
+  background:
+    repeating-linear-gradient(to bottom, #d4b875 0 1px, transparent 1px 7px)
+      center / 65% 24px no-repeat,
+    #fff5da;
+}
+
+.books-loading-book::before {
+  left: 4px;
+  border-radius: 5px 2px 2px 5px;
+}
+
+.books-loading-book::after,
+.books-loading-book > span {
+  left: 50%;
+  border-radius: 2px 5px 5px 2px;
+}
+
+.books-loading-book > span {
+  z-index: 1;
+  transform-origin: left center;
+  animation: books-loading-page-turn 2.2s ease-in-out infinite;
+}
+
+.dark .books-loading {
+  border-color: #36574c;
+  background: radial-gradient(ellipse at center, #204438, #102820 74%);
+  color: #e8f4ef;
+}
+
+@keyframes books-loading-page-turn {
+  0%, 25% { transform: rotateY(0); }
+  75%, 100% { transform: rotateY(-180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .books-loading-book > span { animation: none; }
 }
 
 /* 3. BOOK GRID & CARD */
 .app-books-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 28px;
 }
 .app-books-grid > article {
@@ -20986,17 +21036,6 @@ body.dialog-open {
   max-width: 90%;
   margin: 0 auto 5px;
 }
-.cover-edition-tag {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 4px;
-  border: 1px solid;
-  font-size: 7px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  background: rgba(0, 0, 0, 0.2);
-}
-
 /* Floating Badges on Cover */
 .cover-category-badge {
   position: absolute;
@@ -21051,21 +21090,96 @@ body.dialog-open {
   flex-direction: column;
   padding: 20px 22px 22px;
 }
+.book-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
 .book-title-row h3 {
+  min-inline-size: 0;
   margin: 0;
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 18px;
   font-weight: 800;
   color: #12382c;
   line-height: 1.35;
+  transition: color 0.2s ease;
+}
+.content-status-badge {
+  position: relative;
+  display: inline-block;
+  margin-inline-start: 6px;
+  flex: none;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  animation: content-status-enter 320ms cubic-bezier(0.2, 0.75, 0.35, 1) both;
+}
+.content-status-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 18%) 50%, transparent 70%);
+  pointer-events: none;
+  animation: content-status-shine 850ms ease-out 420ms both;
+}
+@keyframes content-status-enter {
+  0% { opacity: 0; transform: translateY(2px) scale(0.85); }
+  65% { opacity: 1; transform: translateY(0) scale(1.06); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes content-status-shine {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-status-badge,
+  .content-status-badge::after { animation: none; }
+  .content-status-badge::after { display: none; }
+}
+.book-title-row > .content-status-badge { margin-inline-start: 0; }
+.content-status-new {
+  background: #c93410;
+  color: #fff;
+}
+.content-status-updated {
+  background: #fff0d2;
+  color: #714a12;
+}
+.dark .content-status-updated {
+  background: #58421e;
+  color: #ffebbd;
+}
+.app-books-grid > article:hover .book-title-row h3 {
+  color: #06513f;
+}
+.book-title-button {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: color 0.2s ease;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
-.app-books-grid > article:hover .book-title-row h3 {
-  color: #06513f;
+.book-title-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@media (min-width: 601px) {
+  .app-books-grid .book-title-row h3 {
+    min-block-size: 2lh;
+  }
 }
 .book-author-row {
   display: flex;
@@ -21083,18 +21197,7 @@ body.dialog-open {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
-}
-.verified-author-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #059669;
-  color: #ffffff;
-  font-size: 9px;
-  font-weight: 900;
+  min-inline-size: 0;
 }
 .app-book-description {
   font-size: 12px;
@@ -21105,66 +21208,7 @@ body.dialog-open {
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 38px;
-  margin: 0 0 16px;
-}
-
-/* Meta Chips */
-.book-meta-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: auto;
-  margin-bottom: 18px;
-}
-.meta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 9px;
-  border-radius: 7px;
-  font-size: 10px;
-  font-weight: 700;
-  background: #f0f7f3;
-  color: #075b3f;
-  border: 1px solid #dce9e1;
-}
-.chip-verified {
-  background: #e6f6ee;
-  color: #057a53;
-  border-color: #bfe6d2;
-}
-
-/* Read Book Button */
-.book-action-row {
-  margin-top: auto;
-}
-.book-read-btn {
-  width: 100%;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #06513f 0%, #0a7354 100%);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  border: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: all 0.22s ease;
-  box-shadow: 0 4px 14px rgba(6, 81, 63, 0.22);
-}
-.book-read-btn:hover {
-  background: linear-gradient(135deg, #075b47 0%, #0c8a65 100%);
-  box-shadow: 0 6px 20px rgba(6, 81, 63, 0.32);
-  transform: translateY(-2px);
-}
-.btn-arrow {
-  transition: transform 0.2s ease;
-}
-.book-read-btn:hover .btn-arrow {
-  transform: translateX(4px);
+  margin: 0;
 }
 
 /* 6. LIST VIEW MODE */
@@ -21213,7 +21257,6 @@ body.dialog-open {
     align-items: center;
   }
   .app-books-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 18px;
   }
 }
@@ -21377,12 +21420,6 @@ body.dialog-open {
   color: #fff
 }
 
-@media(max-width:1050px) {
-  .app-books-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr))
-  }
-}
-
 @media(max-width:760px) {
   .app-books-tools {
     grid-template-columns: 1fr;
@@ -21394,7 +21431,6 @@ body.dialog-open {
   }
 
   .app-books-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px 14px
   }
 

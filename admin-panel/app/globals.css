@@ -3566,3 +3566,72 @@ aside nav button[hidden]{display:none!important}
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+.securityPanels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+  gap: 22px;
+  max-inline-size: 1062px;
+  margin-block-start: 22px;
+}
+
+.securityPanels > .securityPanel {
+  margin-block-start: 0;
+}
+
+.securityPanel .securityMethod {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 24px;
+}
+
+.securityPanel .securityMethod input[type="checkbox"] {
+  appearance: auto;
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--g);
+}
+
+.securityPanel .securityMethod input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--gd);
+  outline-offset: 2px;
+}
+
+.securityPanel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.securityPanel .securitySetupQr {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin: 12px auto;
+}
+
+.securityPanel .securitySetupManual {
+  margin-block: 16px;
+}
+
+.securityPanel .securitySetupManual summary {
+  color: var(--gd);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.securityPanel .securitySetupManual code {
+  display: block;
+  margin-block-start: 8px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.securityPanel .securitySetupManual button {
+  inline-size: auto;
+  margin-block-start: 8px;
+}

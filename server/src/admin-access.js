@@ -110,6 +110,7 @@ const sections = {
   'volunteer-applications':'volunteers.manage',
   'activity-log':'audit.view', 'deletion-requests':'deletions.review',
   'user-deletion-requests':'deletions.review', 'app-config':'settings.manage',
+  'supporting-foundations':'settings.manage',
 };
 const publicActions = new Set(['login','verify-login-code','forgot-password','verify-reset-code','reset-password']);
 function allowed(user, path, method) {

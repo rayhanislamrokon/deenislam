@@ -15,6 +15,8 @@ function publicTeamProfile(profile, featured = false) {
       ? { description: profile.description?.trim() || defaultFounder.description }
       : typeof profile.description === "string" ? { description: profile.description } : {}),
     avatarPath: profile.imageKey ? "/api/media/" + profile.imageKey.split("/").map(encodeURIComponent).join("/") : "",
+    ...(profile.createdAt ? { createdAt: profile.createdAt } : {}),
+    ...(profile.updatedAt ? { updatedAt: profile.updatedAt } : {}),
     featured,
   };
 }
@@ -75,7 +77,13 @@ function createTeamManagement(getAdmins, getMembers, founderEmail = "") {
     }
     const filter = { _id: new ObjectId(req.params.id), active: true, "teamRequest.id": new ObjectId(requestId) };
     const updates = [];
-    if (decision === "approve") updates.push({ $set: { publishedTeamProfile: "$teamRequest", teamProfileRemoved: false } });
+    if (decision === "approve") updates.push({ $set: {
+      publishedTeamProfile: { $mergeObjects: ["$teamRequest", {
+        createdAt: { $ifNull: ["$publishedTeamProfile.createdAt", { $ifNull: ["$publishedTeamProfile.submittedAt", "$$NOW"] }] },
+        updatedAt: "$$NOW",
+      }] },
+      teamProfileRemoved: false,
+    } });
     updates.push({ $unset: "teamRequest" });
     const result = await getAdmins().updateOne(filter, updates);
     if (!result.matchedCount) return res.status(409).json({ message: "The request changed. Refresh and review the latest submission." });
@@ -106,12 +114,12 @@ function createTeamManagement(getAdmins, getMembers, founderEmail = "") {
     if (imageKey !== undefined && imageKey !== "" && (typeof imageKey !== "string" || !adminProfileImageUrl(req.admin.adminId, imageKey, imageReceipt))) {
       return res.status(400).json({ message: "Upload a valid team photo before saving." });
     }
-    const profile = { name: name.trim(), title: title.trim() };
+    const profile = { name: name.trim(), title: title.trim(), updatedAt: new Date() };
     if (description !== undefined) profile.description = description.trim();
     if (imageKey !== undefined) profile.imageKey = imageKey;
     const media = await promoteDraftMedia(profile);
     try {
-      if (!target) await getMembers().insertOne(profile);
+      if (!target) await getMembers().insertOne({ ...profile, createdAt: profile.updatedAt });
       else {
         const updates = target.linked ? Object.fromEntries(Object.entries(profile).map(([key, value]) => ["publishedTeamProfile." + key, value])) : profile;
         const result = await target.collection.updateOne(target.filter, { $set: updates });

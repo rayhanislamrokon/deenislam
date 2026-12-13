@@ -9,7 +9,7 @@ export default function AdminHeaderTools(){
   const[host,setHost]=useState<HTMLElement|null>(null),[query,setQuery]=useState(""),[message,setMessage]=useState("");
 
   useEffect(()=>{
-    if(pathname==="/"||pathname==="/masala"){setHost(null);return}
+    if(pathname==="/"||pathname==="/masala"||pathname.startsWith("/masala/")){setHost(null);return}
     let header:HTMLElement|null=null;
     const attach=()=>{
       header=document.querySelector("main > header, .page > header, main header") as HTMLElement|null;

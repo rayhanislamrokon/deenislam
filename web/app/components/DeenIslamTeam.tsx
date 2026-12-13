@@ -1,11 +1,12 @@
 "use client";
+import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 
 import { useEffect, useRef, useState } from "react";
 import { DeenIcon } from "./DeenIcon";
 import styles from "./DeenIslamTeam.module.css";
 import VolunteerForm from "./VolunteerForm";
 
-type TeamMember = { id?: string; name: string; title: string; description?: string; avatarPath: string; featured: boolean };
+type TeamMember = ContentDates & { id?: string; name: string; title: string; description?: string; avatarPath: string; featured: boolean };
 const teamApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 
 export default function DeenIslamTeam() {
@@ -94,7 +95,7 @@ export default function DeenIslamTeam() {
         </div>
         <div className={styles.founderCopy}>
           <span className={styles.role}><DeenIcon name="Crown" size={17} /> {founder?.title || "Founder & Developer"}</span>
-          <h2>{founder?.name || "Rayhan Islam Rokon"}</h2>
+          <h2>{founder?.name || "Rayhan Islam Rokon"}{founder && <ContentStatusBadge item={founder} existing={!founder.createdAt} />}</h2>
           {founderDescription && <p>{founderDescription}</p>}
         </div>
       </article>}
@@ -111,7 +112,7 @@ export default function DeenIslamTeam() {
                   </span>}
             </div>
             <div className={styles.memberCopy}>
-              <h2>{member.name}</h2>
+              <h2>{member.name}<ContentStatusBadge item={member} existing={!member.createdAt} /></h2>
               {member.title && <p className={styles.memberRole}>{member.title}</p>}
               {member.description && <p className={styles.memberDescription}>{member.description}</p>}
             </div>

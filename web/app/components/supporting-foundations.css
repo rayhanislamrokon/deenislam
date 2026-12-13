@@ -1,0 +1,69 @@
+.panel.supporting-foundations {
+  margin-block: 20px;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.supporting-foundations h2 {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.supporting-foundations-viewport {
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.supporting-foundations-track {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  animation: supporting-foundations-scroll 23s linear -2s infinite;
+}
+
+.supporting-foundations-viewport:hover .supporting-foundations-track {
+  animation-play-state: paused;
+}
+
+@keyframes supporting-foundations-scroll {
+  from { transform: translateX(100cqw); }
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supporting-foundations-viewport {
+    overflow-x: auto;
+  }
+
+  .supporting-foundations-track {
+    animation-name: none;
+  }
+
+}
+
+.supporting-foundations-card {
+  display: grid;
+  flex: 0 0 min(13rem, 85cqw);
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.supporting-foundations-card img {
+  width: min(100%, 160px);
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 4px;
+}
+
+.supporting-foundations-card small {
+  font-size: 0.8125rem;
+}

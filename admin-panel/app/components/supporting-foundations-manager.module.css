@@ -1,0 +1,85 @@
+.manager {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #d6e4db;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.header, .list li, .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 24px;
+}
+
+.manager fieldset, .list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.manager fieldset {
+  padding: 16px;
+  border: 1px solid #d6e4db;
+  border-radius: 12px;
+}
+
+.manager label:not(.checkbox) {
+  display: grid;
+  gap: 6px;
+}
+
+.manager input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.manager button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #08754e;
+  color: #fff;
+  cursor: pointer;
+}
+
+.manager button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.list {
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  padding: 10px;
+  border: 1px solid #d6e4db;
+  border-radius: 10px;
+}
+
+.list li div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list small {
+  display: block;
+}
+
+.list img {
+  object-fit: contain;
+}

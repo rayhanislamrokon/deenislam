@@ -165,6 +165,7 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
     }
   });
   router.get("/api/duas/admin-content", async (req, res) => {
+    res.set("Cache-Control", "no-store");
     try {
       const language = lang(req.query.language),
         rows = await getCollection()
@@ -176,6 +177,8 @@ function createDuaRouter(getCollection, adminKey, jwtSecret) {
           const t = language === "en" ? null : row.translations?.[language];
           return {
             id: String(row._id),
+            createdAt: row.createdAt ?? row._id?.getTimestamp?.(),
+            updatedAt: row.updatedAt,
             key: row.key,
             name: t?.name || row.name,
             description: t?.description || row.description || "",

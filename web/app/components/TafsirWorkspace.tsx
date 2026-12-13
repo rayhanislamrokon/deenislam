@@ -1,10 +1,11 @@
 "use client";
+import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 import { useEffect, useMemo, useState } from "react";
 
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 ).replace(/\/$/, "");
-type Source = {
+type Source = ContentDates & {
   id: number | string;
   sourceId?: string;
   name: string;
@@ -383,7 +384,7 @@ export function TafsirWorkspace({
           <small>
             TAFSIR · {surah.number}:{ayah.numberInSurah}
           </small>
-          <h2>{source.name}</h2>
+          <h2>{source.name}<ContentStatusBadge item={source} contentKey={`tafsir:${source.id}`} reading /></h2>
           <p>
             {source.author_name} · {source.language_name}
           </p>
@@ -462,7 +463,7 @@ export function TafsirWorkspace({
         </button>
         <div className='tafsir-selected'>
           <b>SELECTED TAFSIR</b>
-          <h2>{source.name}</h2>
+          <h2>{source.name}<ContentStatusBadge item={source} contentKey={`tafsir:${source.id}`} reading /></h2>
           <p>
             {source.author_name} · {source.language_name}
           </p>
@@ -500,7 +501,7 @@ export function TafsirWorkspace({
         </button>
         <div className='tafsir-selected'>
           <b>SELECTED TAFSIR</b>
-          <h2>{source.name}</h2>
+          <h2>{source.name}<ContentStatusBadge item={source} contentKey={`tafsir:${source.id}`} reading /></h2>
           <p>
             {source.author_name} · {source.language_name}
           </p>
@@ -556,7 +557,7 @@ export function TafsirWorkspace({
             <button key={String(item.id)} onClick={() => chooseSource(item)}>
               <i>ق</i>
               <span>
-                <b>{item.name}</b>
+                <b>{item.name}<ContentStatusBadge item={item} contentKey={`tafsir:${item.id}`} /></b>
                 <small>{item.author_name}</small>
                 <em>{item.language_name}</em>
               </span>

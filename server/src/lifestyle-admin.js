@@ -151,6 +151,8 @@ const publicItem = (item, language = "en", adminView = false) => {
     localized = translation || item;
   return {
     id: item._id.toString(),
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
     slug: item.slug,
     kind: item.kind || "chapter",
     section: item.section || "General Muslim Life",

@@ -1,4 +1,5 @@
 "use client";
+import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 import { ArrowLeft, ArrowRight, Banknote, ChartNoAxesCombined, Coins, HandCoins, Info, Medal, Package, Plus, ReceiptText, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import PasswordInput from "./PasswordInput";
@@ -245,6 +246,7 @@ type WebNotification = {
   };
 };
 type Surah = {
+  contentUpdatedAt?: string;
   number: number;
   name: string;
   englishName: string;
@@ -260,7 +262,7 @@ type Ayah = {
   juz?: number;
   page?: number;
 };
-type Dua = {
+type Dua = ContentDates & {
   id: string;
   key: string;
   name: string;
@@ -273,7 +275,7 @@ type Dua = {
   language: string;
   hasTranslation: boolean;
 };
-type AmolBook = {
+type AmolBook = ContentDates & {
   id: string;
   slug: string;
   title: string;
@@ -286,7 +288,7 @@ type AmolBook = {
   sourceUrl?: string;
   pages?: Array<{ number: number; title?: string; description?: string; reference?: string; text?: string; markdown?: string }>;
 };
-type LibraryBook = {
+type LibraryBook = ContentDates & {
   id: string;
   slug: string;
   title: string;
@@ -312,7 +314,7 @@ type LibraryBook = {
   }>;
   extraction?: { sourceFile?: string; method?: string };
 };
-type LifestyleItem = {
+type LifestyleItem = ContentDates & {
   id: string;
   slug: string;
   kind: "category" | "chapter";
@@ -677,7 +679,7 @@ function Feature({
   return <Knowledge title={feature} query={query} />;
 }
 
-type CalendarEvent = {
+type CalendarEvent = ContentDates & {
   id: string;
   title: string;
   label?: string;
@@ -858,7 +860,7 @@ function IslamicCalendar({ onBack, language }: { onBack: () => void; language: s
             <p>{hijri(selected, { day: "numeric", month: "long", year: "numeric" })}</p>
             {selectedEvents.length ? selectedEvents.map((event) => (
               <button key={event.id} onClick={() => { if (event.link) window.location.href = event.link; }}>
-                <i>✦</i><span><b>{event.title}</b><small>{event.description || event.label || "Islamic event"}</small></span>
+                <i>✦</i><span><b>{event.title}<ContentStatusBadge item={event} /></b><small>{event.description || event.label || "Islamic event"}</small></span>
               </button>
             )) : <div className='calendar-no-event'>No event scheduled for this date.</div>}
           </section>
@@ -868,7 +870,7 @@ function IslamicCalendar({ onBack, language }: { onBack: () => void; language: s
               const date = new Date(`${event.eventDate}T12:00:00`);
               return <button key={event.id} onClick={() => { setMonth(new Date(date.getFullYear(), date.getMonth(), 1)); setSelected(date); }}>
                 <time><b>{date.getDate()}</b><small>{date.toLocaleDateString(locale, { month: "short" })}</small></time>
-                <span><strong>{event.title}</strong><small>{event.label || hijri(date, { day: "numeric", month: "long" })}</small></span>
+                <span><strong>{event.title}<ContentStatusBadge item={event} /></strong><small>{event.label || hijri(date, { day: "numeric", month: "long" })}</small></span>
                 <em>›</em>
               </button>;
             }) : <p>No upcoming events.</p>}
@@ -1455,7 +1457,7 @@ function getBookCoverTheme(title: string, category = ""): {
   bgGradient: string;
   accentColor: string;
   borderColor: string;
-  arabicTitle: string;
+  arabicTitle?: string;
   icon: string;
 } {
   const lower = (title + " " + category).toLowerCase();
@@ -1464,7 +1466,7 @@ function getBookCoverTheme(title: string, category = ""): {
       bgGradient: "linear-gradient(145deg, #042e20 0%, #0a583e 50%, #032117 100%)",
       accentColor: "#f7e394",
       borderColor: "rgba(247, 227, 148, 0.45)",
-      arabicTitle: "رياض الصالحين",
+      arabicTitle: /riyad.*(?:saliheen|salihin)/i.test(title) ? "رياض الصالحين" : undefined,
       icon: "🕌",
     };
   }
@@ -1473,7 +1475,6 @@ function getBookCoverTheme(title: string, category = ""): {
       bgGradient: "linear-gradient(145deg, #350b18 0%, #63162e 50%, #24050d 100%)",
       accentColor: "#fce79f",
       borderColor: "rgba(252, 231, 159, 0.45)",
-      arabicTitle: "آداب إسلامية",
       icon: "📜",
     };
   }
@@ -1482,7 +1483,6 @@ function getBookCoverTheme(title: string, category = ""): {
       bgGradient: "linear-gradient(145deg, #091d3d 0%, #163b74 50%, #061124 100%)",
       accentColor: "#fce79f",
       borderColor: "rgba(252, 231, 159, 0.45)",
-      arabicTitle: "طريق العلم",
       icon: "📖",
     };
   }
@@ -1490,7 +1490,6 @@ function getBookCoverTheme(title: string, category = ""): {
     bgGradient: "linear-gradient(145deg, #2e1a06 0%, #59330c 50%, #1d1002 100%)",
     accentColor: "#f5d582",
     borderColor: "rgba(245, 213, 130, 0.45)",
-    arabicTitle: "كتاب نافع",
     icon: "📚",
   };
 }
@@ -1553,13 +1552,10 @@ function BookCoverVisual({
             )}
           </div>
 
-          {/* Bottom Author & Verification Seal */}
+          {/* Cover author */}
           <div className='cover-bottom-meta'>
             <div className='cover-author-text' style={{ color: theme.accentColor }}>
               {item.author || "DeenIslam Editorial"}
-            </div>
-            <div className='cover-edition-tag' style={{ borderColor: theme.borderColor, color: theme.accentColor }}>
-              AUTHENTIC SOURCE VERIFIED
             </div>
           </div>
         </div>
@@ -1603,7 +1599,6 @@ function IslamicBooks({
     [selectedPart, setSelectedPart] = useState<number | null>(null),
     [selectedPage, setSelectedPage] = useState(0),
     [search, setSearch] = useState(""),
-    [selectedCat, setSelectedCat] = useState("all"),
     [grid, setGrid] = useState(true),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
@@ -1619,6 +1614,7 @@ function IslamicBooks({
           setRows(
             (Array.isArray(body.data) ? body.data : []).filter(
               (item: LibraryBook) =>
+                item.slug !== "daily-adab-pdf-demo" &&
                 !["Sahaba", "Male Sahaba", "Female Sahabiyat", "Amol"].includes(
                   item.category || "",
                 ),
@@ -1639,32 +1635,16 @@ function IslamicBooks({
   }, [language, reload]);
   const shown = useMemo(() => {
     const value = (search || query).trim().toLowerCase();
-    return rows.filter((item) => {
-      const textMatch =
+    return rows.filter(
+      (item) =>
         !value ||
         `${item.title} ${item.author || ""} ${item.category || ""}`
           .toLowerCase()
-          .includes(value);
-
-      if (!textMatch) return false;
-
-      if (selectedCat === "all") return true;
-      const combined = `${item.title} ${item.category || ""}`.toLowerCase();
-      if (selectedCat === "hadith")
-        return combined.includes("hadith") || combined.includes("saliheen");
-      if (selectedCat === "adab")
-        return combined.includes("adab") || combined.includes("manner");
-      if (selectedCat === "knowledge")
-        return (
-          combined.includes("knowledge") ||
-          combined.includes("path") ||
-          combined.includes("ilm")
-        );
-      if (selectedCat === "pdf")
-        return combined.includes("pdf") || item.category === "PDF Books";
-      return true;
-    });
-  }, [rows, query, search, selectedCat]);
+          .includes(value),
+    );
+  }, [rows, query, search]);
+  const loadingFirstBooks = loading && rows.length === 0;
+  const statusTime = Date.now();
   const bookRequest = useRef(0);
   const partSlugs = (book: LibraryBook) => {
     const used = new Set<string>();
@@ -1748,7 +1728,7 @@ function IslamicBooks({
         <article>
           <header className='amol-reader-head sahaba-detail-head'>
             {selected.coverImageUrl ? <img src={selected.coverImageUrl} alt={selected.title} /> : <i className='amol-reader-mark'>◆</i>}
-            <div><small>{selected.category || "ISLAMIC BOOK"}{parts.length > 1 ? ` · PART ${activePart + 1}` : ""}</small><h2>{parts.length === 1 ? selected.title : part.title}</h2><b>{selected.author || "DeenIslam Editorial"}</b></div>
+            <div><small>{selected.category || "ISLAMIC BOOK"}{parts.length > 1 ? ` · PART ${activePart + 1}` : ""}</small><h2>{parts.length === 1 ? selected.title : part.title}<ContentStatusBadge item={selected} contentKey={`book:${selected.id || selected.slug}`} reading /></h2><b>{selected.author || "DeenIslam Editorial"}</b></div>
           </header>
           {selectedPage === 0 && selected.description && !isPdfBook && (
             <div className='amol-reader-intro book-reader-description'>
@@ -1772,7 +1752,7 @@ function IslamicBooks({
       <button className='section-back' onClick={() => { setSelected(null); window.history.pushState({},"","/islamic-books"); }}>← All Books</button>
       <header className='amol-profile sahaba-detail-profile'>
         {selected.coverImageUrl ? <img src={selected.coverImageUrl} alt={selected.title} /> : <div className='book-detail-fallback'>◆</div>}
-        <div className='book-overview-copy'><span className='book-overview-label'>ISLAMIC BOOK LIBRARY</span><h2>{selected.title}</h2><b>{selected.author || 'DeenIslam Editorial'}</b><p>{descriptionText(selected.description) || "Read this Islamic book part by part."}</p><small>{visibleParts.length} {visibleParts.length===1?"PART":"PARTS"} · {visibleParts.reduce((total, part) => total + part.pages.length, 0)} PAGES</small></div>
+        <div className='book-overview-copy'><span className='book-overview-label'>ISLAMIC BOOK LIBRARY</span><h2>{selected.title}<ContentStatusBadge item={selected} contentKey={`book:${selected.id || selected.slug}`} reading /></h2><b>{selected.author || 'DeenIslam Editorial'}</b><p>{descriptionText(selected.description) || "Read this Islamic book part by part."}</p><small>{visibleParts.length} {visibleParts.length===1?"PART":"PARTS"} · {visibleParts.reduce((total, part) => total + part.pages.length, 0)} PAGES</small></div>
       </header>
       <div className='amol-parts'>{visibleParts.map((part) => (
         <button key={part.index} onClick={() => navigateBook(part.index, 0)}>
@@ -1799,10 +1779,13 @@ function IslamicBooks({
         </div>
 
         <div className='books-hero-stats'>
-          <div className='books-count-chip'>
-            <span className='livePulseDot' />
-            <b>{shown.length}</b> Books Available
-          </div>
+          {!loadingFirstBooks && (
+            <div className='books-count-chip'>
+              <span className='livePulseDot' />
+              <b>{shown.length}</b>
+              {loading ? <span role='status'>Refreshing…</span> : "Books Available"}
+            </div>
+          )}
 
           <div className='books-view-toggle'>
             <button
@@ -1849,34 +1832,21 @@ function IslamicBooks({
             </button>
           )}
         </div>
-
-        {/* Quick Category Pills */}
-        <div className='books-category-pills'>
-          {[
-            { id: "all", label: "All Books", icon: "📚" },
-            { id: "hadith", label: "Hadith Collections", icon: "🕌" },
-            { id: "adab", label: "Adab & Manners", icon: "📜" },
-            { id: "knowledge", label: "Islamic Knowledge", icon: "✨" },
-            { id: "pdf", label: "PDF Books", icon: "📄" },
-          ].map((cat) => (
-            <button
-              key={cat.id}
-              type='button'
-              className={`books-cat-pill ${selectedCat === cat.id ? "active" : ""}`}
-              onClick={() => setSelectedCat(cat.id)}
-            >
-              <span>{cat.icon}</span>
-              <span>{cat.label}</span>
-            </button>
-          ))}
-        </div>
       </div>
 
-      <Status loading={loading} error={error} />
+      {loadingFirstBooks && (
+        <div className='books-loading' role='status'>
+          <span className='books-loading-book' aria-hidden='true'>
+            <span />
+          </span>
+          <span>Loading books…</span>
+        </div>
+      )}
+      <Status loading={false} error={error} />
       {error && <button className="section-back" disabled={loading} onClick={() => setReload(value => value + 1)}>Retry loading books</button>}
 
       {/* 3. BOOK CARDS GRID / LIST */}
-      <div className={grid ? "app-books-grid" : "app-books-list"}>
+      <div className={grid ? "app-books-grid" : "app-books-list"} aria-busy={loadingFirstBooks}>
         {shown.map((item) => (
           <article key={item.id || item.slug} onClick={() => open(item)}>
             {/* Visual Cover */}
@@ -1890,13 +1860,24 @@ function IslamicBooks({
             {/* Book Details */}
             <section className='app-book-details'>
               <div className='book-title-row'>
-                <h3 title={item.title}>{item.title}</h3>
+                <h3 title={item.title}>
+                  <button
+                    type='button'
+                    className='book-title-button'
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      open(item);
+                    }}
+                  >
+                    {item.title}
+                  </button>
+                </h3>
+                <ContentStatusBadge item={item} now={statusTime} contentKey={`book:${item.id || item.slug}`} />
               </div>
 
               <div className='book-author-row'>
                 <span className='author-icon'>✍️</span>
                 <span className='author-name'>{item.author || "DeenIslam Editorial"}</span>
-                <span className='verified-author-badge' title='Verified Islamic Scholar'>✓</span>
               </div>
 
               {descriptionText(item.description) && (
@@ -1905,39 +1886,6 @@ function IslamicBooks({
                 </p>
               )}
 
-              {/* Meta Chips */}
-              <div className='book-meta-chips'>
-                <span className='meta-chip chip-lang'>
-                  <span>🌐</span>
-                  <span>{item.language || "English"}</span>
-                </span>
-                <span className='meta-chip chip-type'>
-                  <span>📑</span>
-                  <span>{item.pages?.length ? `${item.pages.length} Parts` : "Full Edition"}</span>
-                </span>
-                {item.publicDomain && (
-                  <span className='meta-chip chip-verified'>
-                    <span>✓</span>
-                    <span>Source Verified</span>
-                  </span>
-                )}
-              </div>
-
-              {/* Read Action Button */}
-              <div className='book-action-row'>
-                <button
-                  type='button'
-                  className='book-read-btn'
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    open(item);
-                  }}
-                >
-                  <span className='btn-read-icon'>📖</span>
-                  <span>Read Book</span>
-                  <span className='btn-arrow'>→</span>
-                </button>
-              </div>
             </section>
           </article>
         ))}
@@ -1947,7 +1895,7 @@ function IslamicBooks({
         <div className='empty-state'>
           <b>⌕</b>
           <h2>No books found</h2>
-          <p>Try searching with another title, author, or select "All Books".</p>
+          <p>Try searching by title, author, or category.</p>
         </div>
       )}
     </div>
@@ -2092,7 +2040,7 @@ function SahabaLibrary({
               <img src={cover(selected)} alt={selected.title} />
               <div>
                 <small>{selected.category || "SAHABA"} · BIOGRAPHY</small>
-                <h2>{active.title || selected.title}</h2>
+                <h2>{active.title || selected.title}<ContentStatusBadge item={selected} contentKey={`sahaba:${selected.id || selected.slug}`} reading /></h2>
                 <b>{selected.author || "DeenIslam Editorial"}</b>
               </div>
             </header>
@@ -2131,7 +2079,7 @@ function SahabaLibrary({
         </button>
         <header className='amol-profile sahaba-detail-profile'>
           <img src={cover(selected)} alt={selected.title} />
-          <h2>{selected.title}</h2>
+          <h2>{selected.title}<ContentStatusBadge item={selected} contentKey={`sahaba:${selected.id || selected.slug}`} reading /></h2>
           <p>{selected.description || "Read the complete biography and lessons."}</p>
           <small>{parts.length} {parts.length === 1 ? "PART" : "PARTS"}</small>
         </header>
@@ -2251,7 +2199,7 @@ function SahabaLibrary({
               </button>
             </div>
             <section>
-              <h3>{item.title}</h3>
+              <h3>{item.title}<ContentStatusBadge item={item} contentKey={`sahaba:${item.id || item.slug}`} /></h3>
               <p>{item.author || "DeenIslam Editorial"}</p>
               <small>{item.language || language.toUpperCase()}</small>
             </section>
@@ -2433,7 +2381,7 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
           {!activePage && (
             <header className='lifestyle-chapter-hero'>
               <p className='lifestyle-chapter-context'>{activePart ? chapter.title : category?.title || "Islamic Lifestyle"}</p>
-              <h2>{activePart ? activePart.title || `Part ${(partIndex ?? 0) + 1}` : chapter.title}</h2>
+              <h2>{activePart ? activePart.title || `Part ${(partIndex ?? 0) + 1}` : chapter.title}<ContentStatusBadge item={chapter} contentKey={`lifestyle:${chapter.id}`} reading /></h2>
               {!activePart && chapter.subtitle && <p className='lifestyle-lead'>{chapter.subtitle}</p>}
               {activePart?.reference && <p className='lifestyle-lead'>{activePart.reference}</p>}
             </header>
@@ -2509,7 +2457,7 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
         </button>
         <div className='feature-hero'>
           <span>ISLAMIC LIFESTYLE GUIDANCE</span>
-          <h2>{category.title}</h2>
+          <h2>{category.title}<ContentStatusBadge item={category} contentKey={"lifestyle:" + category.id} reading /></h2>
           <p>{category.subtitle}</p>
         </div>
         <div className='lifestyle-chapters'>
@@ -2525,7 +2473,7 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
             >
               <i>{String(item.order || index + 1).padStart(2, "0")}</i>
               <span>
-                <strong>{item.title}</strong>
+                <strong>{item.title}<ContentStatusBadge item={item} contentKey={`lifestyle:${item.id}`} /></strong>
                 <small>{item.subtitle}</small>
               </span>
               <b>›</b>
@@ -2576,7 +2524,7 @@ function Lifestyle({ query, language }: { query: string; language: string }) {
                   }}
                 >
                   <i>{item.icon || "◆"}</i>
-                  <strong>{item.title}</strong>
+                  <strong>{item.title}<ContentStatusBadge item={item} contentKey={`lifestyle:${item.id}`} /></strong>
                   <p>{item.subtitle}</p>
                   <b>Read full guide →</b>
                 </button>
@@ -3031,7 +2979,7 @@ function Quran({
         <div className='reader-title'>
           <span>{selected.number}</span>
           <div>
-            <h2>{selected.englishName}</h2>
+            <h2>{selected.englishName}<ContentStatusBadge item={{ updatedAt: selected.contentUpdatedAt }} contentKey={`surah:${selected.number}:${language}`} existing reading /></h2>
             <p>
               {selected.englishNameTranslation} · {selected.numberOfAyahs}{" "}
               {translate("Ayahs")}
@@ -3268,7 +3216,7 @@ function Quran({
                 <i>{s.number}</i>
                 <div>
                   <div>
-                    <strong>{s.englishName}</strong>
+                    <strong>{s.englishName}<ContentStatusBadge item={{ updatedAt: s.contentUpdatedAt }} contentKey={`surah:${s.number}:${language}`} existing /></strong>
                     <span>{s.numberOfAyahs} {translate("Ayahs")}</span>
                     <button
                       type='button'
@@ -3539,7 +3487,7 @@ function AmolLibrary({
           </button>
           <header className='amol-profile'>
             <i>✦</i>
-            <h2>{selected.title}</h2>
+            <h2>{selected.title}<ContentStatusBadge item={selected} contentKey={`amol:${selected.id || selected.slug}`} reading /></h2>
             <p>{selected.description || "Authentic daily deeds and beneficial guidance."}</p>
             <small>{parts.length} {parts.length === 1 ? "PART" : "PARTS"}</small>
           </header>
@@ -3588,7 +3536,7 @@ function AmolLibrary({
             <div className='amol-reader-mark'>✦</div>
             <div>
               <small>{selected.category || "AMOL"} · DAILY GUIDANCE</small>
-              <h2>{selected.title}</h2>
+              <h2>{selected.title}<ContentStatusBadge item={selected} contentKey={`amol:${selected.id || selected.slug}`} reading /></h2>
               <b>{selected.author || "DeenIslam Editorial"}</b>
               {activePart?.title && <p>{activePart.title}</p>}
             </div>
@@ -3660,7 +3608,7 @@ function AmolLibrary({
             <div className='amol-row'>
               <i>{String(index + 1).padStart(2, "0")}</i>
               <div>
-                <h3>{item.title}</h3>
+                <h3>{item.title}<ContentStatusBadge item={item} contentKey={`amol:${item.id || item.slug}`} /></h3>
                 <b>{item.author || "DeenIslam Editorial"}</b>
                 <p>{item.description || "Open to read the complete Amol and guidance."}</p>
               </div>
@@ -3685,6 +3633,10 @@ const duaDate = new Intl.DateTimeFormat("sv-SE", {
   month: "2-digit",
   day: "2-digit",
 });
+
+function duaCategoryName(category?: string) {
+  return !category || category === "General" || category === "App collection" ? "Dua & Azkar" : category;
+}
 
 function Duas({ query, language }: { query: string; language: string }) {
   const detail = useSyncExternalStore(
@@ -3738,7 +3690,7 @@ function Duas({ query, language }: { query: string; language: string }) {
   const shown = useMemo(() => {
     const value = (localQuery || query).trim().toLowerCase();
     return rows.filter((item) => {
-      const category = !item.category || item.category === "General" || item.category === "App collection" ? "Dua & Azkar" : item.category;
+      const category = duaCategoryName(item.category);
       return (!selectedCategory || category === selectedCategory) && (!value ||
           (
             item.name +
@@ -3754,10 +3706,16 @@ function Duas({ query, language }: { query: string; language: string }) {
     });
   }, [rows, query, localQuery, selectedCategory]);
   const categories = useMemo(() => {
-    const values = new Map<string, number>();
+    const values = new Map<string, { count: number; latest: Dua }>();
     rows.forEach((item) => {
-      const category = !item.category || item.category === "General" || item.category === "App collection" ? "Dua & Azkar" : item.category;
-      values.set(category, (values.get(category) || 0) + 1);
+      const category = duaCategoryName(item.category);
+      const current = values.get(category);
+      const updatedAt = Date.parse(item.updatedAt ?? "") || 0;
+      const previousUpdate = Date.parse(current?.latest.updatedAt ?? "") || 0;
+      values.set(category, {
+        count: (current?.count ?? 0) + 1,
+        latest: !current || updatedAt > previousUpdate ? item : current.latest,
+      });
     });
     return [...values.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [rows]);
@@ -3767,7 +3725,7 @@ function Duas({ query, language }: { query: string; language: string }) {
       <div className='dua-reader'>
         <button type='button' className='section-back' onClick={() => openDua()}><ArrowLeft size={16} aria-hidden='true' /><span>All Duas</span></button>
         <article className='dua-full-card'>
-          <header className='dua-reader-title'><small>DAILY SUPPLICATION</small><h2>{selected.name}</h2></header>
+          <header className='dua-reader-title'><small>DAILY SUPPLICATION</small><h2>{selected.name}<ContentStatusBadge item={selected} contentKey={`dua:${selected.key || selected.id}`} reading /></h2></header>
           <p className='dua-full-arabic' dir='rtl'>{selected.arabic}</p>
           {selected.pronunciation && <section className='dua-pronunciation'><small>PRONUNCIATION</small><em>{descriptionText(selected.pronunciation)}</em></section>}
           <section className='dua-meaning-section'><small>MEANING</small><p className='dua-full-meaning'>{descriptionText(selected.meaning)}</p></section>
@@ -3794,7 +3752,15 @@ function Duas({ query, language }: { query: string; language: string }) {
       <div className='dua-category-title'><div><h3>Categories</h3><p>Choose a collection to continue</p></div><b>{categoryRows.length}</b></div>
       <Status loading={loading} error={error} />
       {!loading && !error && !categoryRows.length ? <div className='empty-state'><h2>No matching collections</h2><p>Try another search or check back for new content.</p></div> : null}
-      <div className='dua-categories'>{categoryRows.map(([name, count], index) => <button key={name} onClick={() => {setSelectedCategory(name);setLocalQuery("")}}><i>{index % 3 === 0 ? "🤲" : index % 3 === 1 ? "✦" : "☾"}</i><div><h3>{name}</h3><b>{count} {count === 1 ? "Dua" : "Duas"}</b><p>Arabic, pronunciation and meaning</p></div><span>›</span></button>)}</div>
+      <div className='dua-categories'>
+        {categoryRows.map(([name, { count, latest }], index) => (
+          <button key={name} onClick={() => { setSelectedCategory(name); setLocalQuery(""); }}>
+            <i>{index % 3 === 0 ? "🤲" : index % 3 === 1 ? "✦" : "☾"}</i>
+            <div><h3>{name}<ContentStatusBadge item={latest} contentKey={`dua:${latest.key || latest.id}`} /></h3><b>{count} {count === 1 ? "Dua" : "Duas"}</b><p>Arabic, pronunciation and meaning</p></div>
+            <span>›</span>
+          </button>
+        ))}
+      </div>
     </div>;
   }
   return (
@@ -3814,7 +3780,7 @@ function Duas({ query, language }: { query: string; language: string }) {
             onClick={() => openDua(item)}
           >
             <i>{String(index + 1).padStart(2, "0")}</i>
-            <div><h3>{item.name}</h3><b dir='rtl'>{descriptionText(item.arabic)}</b><p>{descriptionText(item.meaning)}</p></div><span>›</span>
+            <div><h3>{item.name}<ContentStatusBadge item={item} contentKey={`dua:${item.key || item.id}`} /></h3><b dir='rtl'>{descriptionText(item.arabic)}</b><p>{descriptionText(item.meaning)}</p></div><span>›</span>
           </button>
         ))}
       </div>
@@ -4296,6 +4262,7 @@ const dailyFallbackPrayers: WebDailyPrayer[] = [
   status: index === 0 ? "current" : "upcoming",
 }));
 function DailyTasks() {
+  const [planDates, setPlanDates] = useState<ContentDates>({});
   const now = new Date(),
     today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
     storage = `deenislam_daily_tasks_${today}`,
@@ -4330,6 +4297,7 @@ function DailyTasks() {
         const plan = body.data;
         if (!plan?.tasks?.length)
           throw Error("No published Daily Prayer plan is available yet.");
+        setPlanDates({ createdAt: plan.createdAt, updatedAt: plan.updatedAt });
         const oldTasks = new Map(
             (saved.tasks || []).map((item: WebDailyTask) => [item.id, item]),
           ),
@@ -4715,7 +4683,7 @@ function DailyTasks() {
           <b>‹</b> Back to Home
         </a>
         <div className='daily-greeting'>
-          <h2>{greetingTitle}</h2>
+          <h2>{greetingTitle}<ContentStatusBadge item={planDates} contentKey={"daily-plan:" + today} reading /></h2>
           <p>{greetingSubtitle} 💚</p>
           <time>
             <DeenIcon name='Islamic Calendar' size={22} />
@@ -7417,7 +7385,7 @@ const adamStory = [
     reference: "Quran 2:36–38; 7:23",
   },
 ];
-type WebProphet = {
+type WebProphet = ContentDates & {
   name: string;
   slug?: string;
   arabic?: string;
@@ -7548,7 +7516,7 @@ function Prophets({
           </button>
           <header>
             <small>PART {String(part + 1).padStart(2, "0")}</small>
-            <h2>{article.title}</h2>
+            <h2>{article.title}{fromApi && <ContentStatusBadge item={fromApi} contentKey={"prophet:" + selected[0]} reading />}</h2>
             <p>{selected[0]}</p>
           </header>
           <article>
@@ -7612,7 +7580,7 @@ function Prophets({
         </button>
         <header className='prophet-profile'>
           <b dir='rtl'>{arabic}</b>
-          <h2>{selected[0]}</h2>
+          <h2>{selected[0]}{fromApi && <ContentStatusBadge item={fromApi} contentKey={"prophet:" + selected[0]} reading />}</h2>
           <p>{summary}</p>
           <small>{parts.length} PARTS</small>
         </header>
@@ -7697,7 +7665,7 @@ function Prophets({
               <div className='prophet-row'>
                 <i>{String(number).padStart(2, "0")}</i>
                 <div>
-                  <h3>{item[0]}</h3>
+                  <h3>{item[0]}<ContentStatusBadge item={remote.find((prophet) => prophet.name === item[0] || prophet.slug === item[0]) ?? {}} contentKey={"prophet:" + item[0]} /></h3>
                   <b dir='rtl'>{item[1]}</b>
                   <p>{item[2]}</p>
                 </div>

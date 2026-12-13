@@ -3,7 +3,7 @@ import ImageUploadField from "../components/ImageUploadField";
 import PublicationTargets, { type PublicationTarget } from "../components/PublicationTargets";
 import { SectionDraftControls, useSectionDraft } from "../components/SectionDraftControls";
 import { adminConfirm } from "../components/adminDialog";
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import StandaloneAdminNav from '../components/StandaloneAdminNav';
 import BookPageBuilder from '../books/BookPageBuilder';
 import { commitRichTextUploads } from '../islamic-lifestyle/RichTextEditor';
@@ -25,6 +25,7 @@ type Part = { id: string; title: string; description?: string; content: string; 
 type Topic = { id: string; title: string; parts: Part[] };
 type Category = { id?: string; hidden?: boolean; categoryKey?: string; icon?: string; customIcon?: string; title: string; description: string; language: string; order: number; published: boolean; topics: Topic[] };
 const empty = (): Category => ({ title: '', description: '', language: 'bn', order: 0, published: false, topics: [{ id: 'new-topic', title: 'Parts', parts: [] }] });
+const defaultCategory = (key: string, language: string): Category => ({ ...empty(), language, title: key, categoryKey: key, published: true });
 const API = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:6002').replace(/\/$/, '');
 export default function MasalaAdmin({ inline = false }: { inline?: boolean }) {
   const [embedded, setEmbedded] = useState(inline);
@@ -41,6 +42,8 @@ export default function MasalaAdmin({ inline = false }: { inline?: boolean }) {
 
   const [languageOpen, setLanguageOpen] = useState(false), [languageSearch, setLanguageSearch] = useState(''), [libraryLanguage, setLibraryLanguage] = useState('');
   const [uploadingIcon, setUploadingIcon] = useState(false);
+  const [categorySettingsOpen, setCategorySettingsOpen] = useState(false);
+  const [contentLanguage, setContentLanguage] = useState('');
   const headers = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${sessionStorage.getItem('deenislam_admin_token') || ''}` });
   async function request(path: string, options: RequestInit = {}) {
     const r = await fetch(`${API}/api/admin/masala${path}`, { ...options, headers: headers() });
@@ -61,22 +64,72 @@ export default function MasalaAdmin({ inline = false }: { inline?: boolean }) {
     finally { setBusy(false); }
   }
   const editTopics = (fn: (topics: Topic[]) => void) => { const topics = structuredClone(form.topics); fn(topics); (sectionDraft.markChanged(), setForm({ ...form, topics })); };
-  const move = <T,>(list: T[], i: number, by: number) => { const j = i + by; if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]]; };
+  const defaultLanguage = contentLanguage || form.language;
+  const contentCategories = [
+    ...items.filter(item => item.id && !item.hidden && (!contentLanguage || item.language === contentLanguage)),
+    ...MASALA_CATEGORIES.filter(key => !items.some(item => item.language === defaultLanguage && (item.categoryKey === key || item.title === key)))
+      .map(key => defaultCategory(key, defaultLanguage)),
+  ];
+  const categoryValue = (item: Category) => item.id || `default:${item.language}:${item.categoryKey}`;
+  const selectedContentCategory = contentCategories.find(item => categoryValue(item) === categoryValue(form));
+
+  async function selectContentCategory(id: string) {
+    const selected = contentCategories.find(item => categoryValue(item) === id);
+    if ((id && !selected) || id === (selectedContentCategory ? categoryValue(selectedContentCategory) : '')) return;
+    const saved = items.find(item => item.id === form.id);
+    const hasChanges = saved
+      ? JSON.stringify(saved) !== JSON.stringify(form)
+      : Boolean(form.title || form.description || form.topics.some(topic => topic.parts.length));
+    if (hasChanges && !await adminConfirm('Switch categories and leave the current unsaved changes?')) return;
+    const next = selected ? structuredClone(selected) : empty();
+    if (!next.topics?.length) next.topics = empty().topics;
+    setForm(next);
+    setCategorySettingsOpen(false);
+    setMessage('');
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>, categoryOnly = false) {
+    event.preventDefault();
+    if (busy || uploadingIcon) return;
+    if (!form.title.trim()) {
+      setCategorySettingsOpen(true);
+      setMessage('Enter the category title before saving.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await request(form.id ? `/${form.id}` : '', {
+        method: form.id ? 'PUT' : 'POST',
+        body: JSON.stringify(categoryOnly
+          ? { ...form, saveScope: 'category' }
+          : { ...form, topics: form.topics.map(topic => ({ ...topic, title: topic.title || 'Parts' })) }),
+      });
+      commitRichTextUploads();
+      if (result.data?.status === 'pending') {
+        if (result.data.draft) setForm(current => ({ ...current, ...result.data.draft }));
+        setMessage(result.message);
+        return;
+      }
+      if (result.data) setForm(categoryOnly ? { ...result.data, topics: form.topics } : result.data);
+      if (categoryOnly) {
+        if (contentLanguage && contentLanguage !== form.language) setContentLanguage(form.language);
+        setCategorySettingsOpen(false);
+      }
+      setMessage(categoryOnly ? 'Category saved.' : 'Masala content saved.');
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Save failed');
+    } finally {
+      setBusy(false);
+    }
+  }
   return <div className={inline ? "masala-admin inline" : "masala-admin"}>{!embedded && <StandaloneAdminNav active="Masala" />}<main style={embedded ? { marginLeft: 0, padding: 20 } : undefined}>
     {!inline && <header><div><a href='/'>‹ Back to Dashboard</a><small>ISLAMIC MAS’ALA LIBRARY</small><h1>Mas’ala Content</h1><p>Add and manage categories, parts and content.</p></div><b>{items.length}<span>CATEGORIES</span></b></header>}
     {message && <p role='status'>{message}</p>}
-    <div className='layout'><aside className='panel library'><div className='existingIconManager'><div className='categoryManagerHead'><div><small className='sectionEyebrow'>WEBSITE CATEGORIES</small><h2>Manage category cards</h2></div><button type='button' className='addCard' disabled={busy || uploadingIcon} onClick={()=>{setForm({...empty(),language:form.language,categoryKey:'custom'});window.scrollTo({top:0,behavior:'smooth'});}}>+ Add category</button></div><p>Icon, name, parts and pages ? all in one place.</p><div className='managedCardGrid'>{MASALA_CATEGORIES.map((key,index)=>{
-const existing=items.find(item=>item.language===form.language&&(item.categoryKey===key||item.title===key));
-const card=existing||{...empty(),language:form.language,categoryKey:key,title:key,published:true};
-return <article className='managedIconCard' key={key}><div className='managedCardTop'><i>{card.customIcon ? (/^https?:\/\//i.test(card.customIcon)?<img src={card.customIcon} alt='' width={28} height={28}/>:<span>{card.customIcon}</span>):<DeenIcon name={ICON_CHOICES.find(icon=>icon.value===card.icon)?.preview||ICON_CHOICES[index]?.preview||'Quran'} size={25}/>}</i><span className={card.hidden?'cardStatus removed':'cardStatus'}>{card.hidden?'Hidden':existing?(card.published?'Published':'Draft'):'Default'}</span></div><h3>{card.title}</h3><small>{card.topics.reduce((n,t)=>n+t.parts.length,0)} parts ? {form.language.toUpperCase()}</small><div className='managedCardActions'><button type='button' disabled={busy||uploadingIcon} onClick={()=>{setForm({...structuredClone(card),hidden:false});setMessage('Editing '+card.title);window.scrollTo({top:0,behavior:'smooth'});}}>Edit card & icon</button><button type='button' className='removeCard' disabled={busy||uploadingIcon||card.hidden} onClick={async()=>{if(!await adminConfirm('Hide '+card.title+' from the website? Existing content will be kept.'))return;setBusy(true);try{await request(card.id?'/'+card.id:'',{method:card.id?'PUT':'POST',body:JSON.stringify({...card,hidden:true,published:true})});await load();setMessage('Category hidden from website. Edit and save to restore.');}catch(e){setMessage(e instanceof Error?e.message:'Unable to remove card')}finally{setBusy(false)}}}>Delete</button></div></article>})}</div></div><small>CONTENT LIBRARY</small><h2>Categories ({items.length})</h2><select aria-label='Filter library by language' value={libraryLanguage} onChange={e => setLibraryLanguage(e.target.value)}><option value=''>All languages</option>{LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}</select><input aria-label='Search categories' placeholder='Search categories…' value={filter} onChange={e => setFilter(e.target.value)} />{items.filter(item => !item.hidden && (!libraryLanguage || item.language === libraryLanguage) && item.title.toLowerCase().includes(filter.toLowerCase())).map(item => <div className='categoryEntry' key={item.id}><button className={form.id === item.id ? 'categoryCard selected' : 'categoryCard'} key={item.id} onClick={() => { setForm(structuredClone(item)); setMessage('Editing: ' + item.title); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><strong>{item.title}</strong><small>{LANGUAGES.find(l => l.code === item.language)?.label || item.language} · {item.topics.reduce((count, topic) => count + topic.parts.length, 0)} parts · {item.published ? 'Published' : 'Draft'}</small><span className='editLabel'>Edit category & content</span></button><button type='button' className='categoryDelete' disabled={busy || uploadingIcon} onClick={() => void deleteCategory(item)}>Delete</button></div>)}{!items.length && <p>No categories yet. Create your first category.</p>}</aside>
-    <form className='panel form' onSubmit={async e => { e.preventDefault(); if (busy || uploadingIcon) return; setBusy(true); try { const result = await request(form.id ? `/${form.id}` : '', { method: form.id ? 'PUT' : 'POST', body: JSON.stringify({ ...form, topics: form.topics.map(t => ({ ...t, title: t.title || 'Parts' })) }) }); commitRichTextUploads(); if (result.data?.status === "pending") { if (result.data.draft) setForm((current: any) => ({ ...current, ...result.data.draft }));  setMessage(result.message); return; } setMessage(form.id ? 'Category and content updated successfully' : 'Category created successfully'); if (result.data) setForm(result.data); await load(); } catch(e) { setMessage(e instanceof Error ? e.message : 'Save failed'); } finally { setBusy(false); } }}>
-      <div className='panelHead'><div><small>{form.id ? 'EDIT CATEGORY' : 'NEW CATEGORY'}</small><h2>{form.id ? form.title || 'Edit Mas’ala' : 'Add Mas’ala content'}</h2></div><button disabled={busy || uploadingIcon} type='submit'>{busy ? 'Saving...' : 'Save Mas’ala'}</button></div>
-      <div className='editorSteps' aria-label='Content workflow'><span><b>01</b> Category details</span><span><b>02</b> Icon & language</span><span><b>03</b> Parts & pages</span></div>
+    <div className='layout'><aside className='panel library'><div className='existingIconManager'><div className='categoryManagerHead'><div><small className='sectionEyebrow'>WEBSITE CATEGORIES</small><h2>Manage category cards</h2></div><button type='button' className='addCard' disabled={busy || uploadingIcon} onClick={()=>{setForm({...empty(),language:form.language,categoryKey:'custom'});setCategorySettingsOpen(true);window.scrollTo({top:0,behavior:'smooth'});}}>+ Add category</button></div><p>Icon, name, parts and pages ? all in one place.</p>{categorySettingsOpen && (
+          <form className='masala-category-settings' onSubmit={event => void save(event, true)}>
+            <h3>{form.id ? 'Edit category' : 'Add category'}</h3>
       <div className='categoryLivePreview'><small>WEBSITE CARD PREVIEW</small><div><i>{form.customIcon?.trim() ? (/^https?:\/\//i.test(form.customIcon.trim()) ? <img src={form.customIcon.trim()} alt='' width={30} height={30} /> : <span>{form.customIcon}</span>) : <DeenIcon name={ICON_CHOICES.find(icon => icon.value === form.icon)?.preview || 'Quran'} size={28} />}</i><span><strong>{form.title || 'Your category name'}</strong><small>{form.topics.reduce((total, topic) => total + topic.parts.length, 0)} parts · {LANGUAGES.find(item => item.code === form.language)?.label || form.language}</small></span><b>›</b></div><em className={form.published ? 'published' : ''}>{form.published ? 'Published' : 'Draft'}</em></div>
-      <button type='button' disabled={busy || uploadingIcon} onClick={async () => {
-        if ((form.id || form.title) && !await adminConfirm('Start a new category? Unsaved changes will be cleared.')) return;
-        setForm({ ...empty(), language: form.language, categoryKey: 'custom' }); setMessage('Add a new category name, parts and pages below.');
-      }}>+ Add new category</button>
       <label>Website category<select required value={form.categoryKey || (MASALA_CATEGORIES.includes(form.title) ? form.title : 'custom')} onChange={e => {
         const key = e.target.value;
         if (key === 'custom') { setForm({ ...empty(), language: form.language, categoryKey: 'custom' }); return; }
@@ -117,7 +170,34 @@ return <article className='managedIconCard' key={key}><div className='managedCar
       {form.customIcon?.trim() && <div className='customIconPreview'><strong>Icon preview</strong>{/^https?:\/\//i.test(form.customIcon.trim()) ? <img src={form.customIcon.trim()} alt='Custom category icon' width={48} height={48} style={{ objectFit: 'contain' }} /> : <span style={{ fontSize: 36 }}>{form.customIcon}</span>}<button type='button' onClick={() => (sectionDraft.markChanged(), setForm({ ...form, customIcon: '' }))}>Remove custom icon</button></div>}
       <fieldset className='categoryIconPicker'><legend>Category icon — Select an icon</legend><p>This icon will appear on the website category card.</p><div className='categoryIconOptions'>{ICON_CHOICES.map(icon => <button type='button' key={icon.value} aria-label={`Select ${icon.label} icon`} aria-pressed={form.icon === icon.value} className={form.icon === icon.value ? 'chosen' : ''} onClick={() => (sectionDraft.markChanged(), setForm({ ...form, icon: icon.value }))}><DeenIcon name={icon.preview} size={25} /><span>{icon.label}</span>{form.icon === icon.value && <b>✓</b>}</button>)}</div><button type='button' className='resetCategoryIcon' onClick={() => (sectionDraft.markChanged(), setForm({ ...form, icon: '' }))}>Use default icon</button></fieldset>
       <div className='row'><label>Language <small>{LANGUAGES.length} available</small><button type='button' className='languagePicker' onClick={() => { setLanguageSearch(''); setLanguageOpen(true); }}><i>{form.language.toUpperCase()}</i><span><b>{LANGUAGES.find(l => l.code === form.language)?.label || form.language}</b><small>Select content language</small></span><strong>›</strong></button></label><label>Display order<input type='number' value={form.order} onChange={e => (sectionDraft.markChanged(), setForm({ ...form, order: Number(e.target.value) }))} /></label><PublicationTargets value={(form as typeof form & { publicationTargets?: PublicationTarget[] }).publicationTargets} published={form.published !== false} onChange={publicationTargets => { sectionDraft.markChanged(); setForm(current => ({ ...current, publicationTargets, published: publicationTargets.length > 0 })); }} /></div>
-      {form.topics.map((topic, ti) => <section className='topicPanel' key={topic.id}><div className='row'><h3>Parts & Content</h3></div>
+            <div className='row'>
+              <button type='submit' disabled={busy || uploadingIcon}>{busy ? 'Saving...' : 'Save category'}</button>
+              <button type='button' disabled={busy || uploadingIcon} onClick={() => setCategorySettingsOpen(false)}>Close</button>
+            </div>
+          </form>
+        )}<div className='managedCardGrid'>{MASALA_CATEGORIES.map((key,index)=>{
+const existing=items.find(item=>item.language===form.language&&(item.categoryKey===key||item.title===key));
+const card=existing||defaultCategory(key,form.language);
+return <article className='managedIconCard' key={key}><div className='managedCardTop'><i>{card.customIcon ? (/^https?:\/\//i.test(card.customIcon)?<img src={card.customIcon} alt='' width={28} height={28}/>:<span>{card.customIcon}</span>):<DeenIcon name={ICON_CHOICES.find(icon=>icon.value===card.icon)?.preview||ICON_CHOICES[index]?.preview||'Quran'} size={25}/>}</i><span className={card.hidden?'cardStatus removed':'cardStatus'}>{card.hidden?'Hidden':existing?(card.published?'Published':'Draft'):'Default'}</span></div><h3>{card.title}</h3><small>{card.topics.reduce((n,t)=>n+t.parts.length,0)} parts ? {form.language.toUpperCase()}</small><div className='managedCardActions'><button type='button' disabled={busy||uploadingIcon} onClick={()=>{setForm({...structuredClone(card),hidden:false});setCategorySettingsOpen(true);setMessage('Editing '+card.title);window.scrollTo({top:0,behavior:'smooth'});}}>Edit card & icon</button><button type='button' className='removeCard' disabled={busy||uploadingIcon||card.hidden} onClick={async()=>{if(!await adminConfirm('Hide '+card.title+' from the website? Existing content will be kept.'))return;setBusy(true);try{await request(card.id?'/'+card.id:'',{method:card.id?'PUT':'POST',body:JSON.stringify({...card,hidden:true,published:true})});await load();setMessage('Category hidden from website. Edit and save to restore.');}catch(e){setMessage(e instanceof Error?e.message:'Unable to remove card')}finally{setBusy(false)}}}>Delete</button></div></article>})}</div></div><small>CONTENT LIBRARY</small><h2>Categories ({items.length})</h2><select aria-label='Filter library by language' value={libraryLanguage} onChange={e => setLibraryLanguage(e.target.value)}><option value=''>All languages</option>{LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}</select><input aria-label='Search categories' placeholder='Search categories…' value={filter} onChange={e => setFilter(e.target.value)} />{items.filter(item => !item.hidden && (!libraryLanguage || item.language === libraryLanguage) && item.title.toLowerCase().includes(filter.toLowerCase())).map(item => <div className='categoryEntry' key={item.id}><button className={form.id === item.id ? 'categoryCard selected' : 'categoryCard'} key={item.id} onClick={() => { setForm(structuredClone(item)); setCategorySettingsOpen(true); setMessage('Editing: ' + item.title); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><strong>{item.title}</strong><small>{LANGUAGES.find(l => l.code === item.language)?.label || item.language} · {item.topics.reduce((count, topic) => count + topic.parts.length, 0)} parts · {item.published ? 'Published' : 'Draft'}</small><span className='editLabel'>Edit category & content</span></button><button type='button' className='categoryDelete' disabled={busy || uploadingIcon} onClick={() => void deleteCategory(item)}>Delete</button></div>)}{!items.length && <p>No categories yet. Create your first category.</p>}</aside>
+    <form className='panel form' onSubmit={event => void save(event)}>
+      <div className='masala-content-selectors'>
+        <label>
+          Select language
+          <select value={contentLanguage} disabled={busy || uploadingIcon} onChange={event => setContentLanguage(event.target.value)}>
+            <option value=''>All languages</option>
+            {LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.label}</option>)}
+          </select>
+        </label>
+        <label>
+          Select category
+          <select value={selectedContentCategory ? categoryValue(selectedContentCategory) : ''} disabled={busy || uploadingIcon} onChange={event => void selectContentCategory(event.target.value)}>
+            <option value=''>{contentCategories.length ? 'Select a category' : 'No categories available'}</option>
+            {contentCategories.map(item => <option key={categoryValue(item)} value={categoryValue(item)}>{item.title} ({LANGUAGES.find(language => language.code === item.language)?.label || item.language}){!item.id ? ' — Default' : ''}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className='panelHead'><div><small>{form.id ? 'EDIT CATEGORY' : 'NEW CATEGORY'}</small><h2>{form.id ? form.title || 'Edit Mas’ala' : 'Add Mas’ala content'}</h2></div><button disabled={busy || uploadingIcon} type='submit'>{busy ? 'Saving...' : 'Save Mas’ala'}</button></div>
+      {form.topics.map((topic, ti) => <section className='topicPanel' key={`${form.id || 'new'}:${topic.id}`}><div className='row'><h3>Parts & Content</h3></div>
 <BookPageBuilder
           kind='structured-book'
           pages={topic.parts.map((part, index) => ({ number: index + 1, title: part.title, description: part.description, reference: part.reference, markdown: part.content, text: part.content, pages: part.pages }))}
@@ -130,7 +210,7 @@ return <article className='managedIconCard' key={key}><div className='managedCar
           onChange={(pages) => editTopics(topics => { topics[ti].parts = pages.map((page, index) => ({ id: topic.parts[index]?.id || crypto.randomUUID(), title: page.title || `Part ${index + 1}`, description: page.description || '', reference: page.reference || '', pages: page.pages, content: page.pages?.map(p => p.markdown || p.text || '').join('\n\n') || page.markdown || page.text || '' })); })}
         />
       </section>)}
-      <footer><button type='button' disabled={busy || uploadingIcon} onClick={async () => { if (await adminConfirm('Clear this editor and start a new category?')) { setForm(empty()); setMessage(''); } }}>New category</button><SectionDraftControls draft={sectionDraft}/><button disabled={busy || uploadingIcon} type='submit'>{busy ? 'Saving…' : 'Save category'}</button>{form.id && <button disabled={busy || uploadingIcon} type='button' onClick={async () => { if (!await adminConfirm('Delete this category, topics and parts?')) return; setBusy(true); try { await request(`/${form.id}`, { method: 'DELETE' }); setForm(empty()); await load(); } catch(e) { setMessage(e instanceof Error ? e.message : 'Delete failed'); } finally { setBusy(false); } }}>Delete category</button>}</footer>
+      <footer><button type='button' disabled={busy || uploadingIcon} onClick={async () => { if (await adminConfirm('Clear this editor and start a new category?')) { setForm(empty()); setCategorySettingsOpen(true); setMessage(''); } }}>New category</button><SectionDraftControls draft={sectionDraft}/><button disabled={busy || uploadingIcon} type='submit'>{busy ? 'Saving…' : 'Save category'}</button>{form.id && <button disabled={busy || uploadingIcon} type='button' onClick={async () => { if (!await adminConfirm('Delete this category, topics and parts?')) return; setBusy(true); try { await request(`/${form.id}`, { method: 'DELETE' }); setForm(empty()); await load(); } catch(e) { setMessage(e instanceof Error ? e.message : 'Delete failed'); } finally { setBusy(false); } }}>Delete category</button>}</footer>
     </form></div>
     </main>
     {languageOpen && <div className='languageBackdrop' onClick={() => setLanguageOpen(false)}><div className='languageDialog' role='dialog' aria-modal='true' aria-labelledby='masala-language-title' onClick={e => e.stopPropagation()} onKeyDown={e => { if(e.key === 'Escape') setLanguageOpen(false); }}>
@@ -142,6 +222,26 @@ return <article className='managedIconCard' key={key}><div className='managedCar
         return <button type='button' key={l.code} aria-pressed={form.language === l.code} className={form.language === l.code ? 'selected' : ''} onClick={() => { (sectionDraft.markChanged(), setForm({ ...form, language: l.code })); setLanguageOpen(false); }}><i>{l.code.toUpperCase()}</i><span><b>{l.label}</b><small>{uploaded ? `${uploaded} uploaded ${uploaded === 1 ? 'category' : 'categories'}` : 'Not uploaded yet'}</small></span><em>{form.language === l.code ? '✓' : ''}</em><strong>›</strong></button>;
       })}{!LANGUAGES.some(l => `${l.label} ${l.code}`.toLowerCase().includes(languageSearch.toLowerCase())) && <p className='languageEmpty'>No matching languages</p>}</div>
     </div></div>}<style jsx>{`
+        .masala-admin .masala-category-settings {
+          display: grid;
+          gap: 12px;
+          margin-block: 16px;
+          padding: 14px;
+          border: 1px solid #d7e6db;
+          border-radius: 12px;
+          background: #f7fbf8;
+        }
+        .masala-admin .masala-category-settings fieldset { min-inline-size: 0; }
+        .masala-admin .masala-category-settings .row > fieldset { flex-basis: 100%; }
+        .masala-admin .masala-category-settings button { height: auto; min-height: 38px; }
+        .masala-admin .masala-content-selectors {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+          gap: 12px;
+          align-items: start;
+          margin-bottom: 18px;
+        }
+        .masala-admin .masala-content-selectors > label { margin: 0; min-width: 0; }
         .masala-admin * {
           box-sizing: border-box;
         }
@@ -658,7 +758,7 @@ return <article className='managedIconCard' key={key}><div className='managedCar
           }
         }
       `}</style><style jsx>{`
-.masala-admin.inline{min-height:0;background:transparent}.masala-admin>main{margin-left:255px}.masala-admin.inline>main{margin:0;padding:0;min-height:0}.masala-admin .layout{align-items:start;margin-top:0}.masala-admin .layout>.form{grid-column:1;grid-row:1;min-width:0}.masala-admin .layout>.library{grid-column:2;grid-row:1;position:static;inset:auto;width:auto;height:auto;min-height:0;max-height:none;display:block;overflow:visible}.masala-admin .library>button{display:block;width:100%;text-align:left;margin:12px 0;padding:16px}.masala-admin .library>button.selected{background:#def2e5;color:#075b3b}.masala-admin .library>button small{display:block;margin-top:7px}.masala-admin .library>p{padding:30px;text-align:center;color:#758179}.masala-admin .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.masala-admin .row>label{flex:1;min-width:140px}.masala-admin .row h3{margin-right:auto}.masala-admin .topicPanel{padding:18px;border:1px solid #d7e6db;border-radius:14px;background:#f7fbf8;margin:22px 0}.masala-admin .topicPanel>.row{margin-bottom:14px}.masala-admin .topicPanel>input{margin-bottom:18px}.masala-admin .row label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}.masala-admin .row input[type=checkbox]{width:16px;margin:0}.masala-admin .form>label{display:block;margin:16px 0}.masala-admin .editorHint{color:#758179;font-size:12px}.masala-admin .form>footer{display:flex;gap:10px;margin-top:20px}.masala-admin .form>.panelHead button,.masala-admin .form>footer button,.masala-admin .topicPanel>.row button{padding:10px 14px;border:0;border-radius:9px;background:#087a4d;color:white;font-weight:800}.masala-admin .languageBackdrop{position:fixed;inset:0;z-index:200;background:#062e2477;display:grid;place-items:center;padding:20px}.masala-admin .languageDialog{background:white;border-radius:20px;padding:24px;width:min(640px,100%);max-height:85vh;overflow:auto}.masala-admin .languageOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.masala-admin .languageOptions button{padding:12px;border:1px solid #cbded1;border-radius:9px;background:white;text-align:left}.masala-admin .languageOptions button.selected{background:#087a4d;color:white}.masala-admin .form .languagePicker{background:white;color:#173d2e;border:1px solid #cbded1;font-weight:normal}@media(max-width:1000px){.masala-admin .layout{grid-template-columns:1fr}.masala-admin .layout>.form,.masala-admin .layout>.library{grid-column:1;grid-row:auto}}@media(max-width:900px){.masala-admin>main{margin-left:0}} 
+.masala-admin.inline{min-height:0;background:transparent}.masala-admin>main{margin-left:255px}.masala-admin.inline>main{margin:0;padding:0;min-height:0}.masala-admin .layout{align-items:start;margin-top:0}.masala-admin .layout>.form{grid-column:1;grid-row:1;min-width:0}.masala-admin .layout>.library{grid-column:2;grid-row:1;position:static;inset:auto;width:auto;height:auto;min-height:0;max-height:none;display:block;overflow:visible}.masala-admin .library>button{display:block;width:100%;text-align:left;margin:12px 0;padding:16px}.masala-admin .library>button.selected{background:#def2e5;color:#075b3b}.masala-admin .library>button small{display:block;margin-top:7px}.masala-admin .library>p{padding:30px;text-align:center;color:#758179}.masala-admin .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.masala-admin .row>label{flex:1;min-width:140px}.masala-admin .row h3{margin-right:auto}.masala-admin .topicPanel{padding:18px;border:1px solid #d7e6db;border-radius:14px;background:#f7fbf8;margin:22px 0}.masala-admin .topicPanel>.row{margin-bottom:14px}.masala-admin .topicPanel>input{margin-bottom:18px}.masala-admin .row label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}.masala-admin .row input[type=checkbox]{width:16px;margin:0}.masala-admin .form>label{display:block;margin:16px 0}.masala-admin .editorHint{color:#758179;font-size:12px}.masala-admin .form>footer{display:flex;gap:10px;margin-top:20px}.masala-admin .form>.panelHead button,.masala-admin .form>footer button,.masala-admin .topicPanel>.row button{padding:10px 14px;border:0;border-radius:9px;background:#087a4d;color:white;font-weight:800}.masala-admin .languageBackdrop{position:fixed;inset:0;z-index:200;background:#062e2477;display:grid;place-items:center;padding:20px}.masala-admin .languageDialog{background:white;border-radius:20px;padding:24px;width:min(640px,100%);max-height:85vh;overflow:auto}.masala-admin .languageOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.masala-admin .languageOptions button{padding:12px;border:1px solid #cbded1;border-radius:9px;background:white;text-align:left}.masala-admin .languageOptions button.selected{background:#087a4d;color:white}.masala-admin .masala-category-settings .languagePicker{background:white;color:#173d2e;border:1px solid #cbded1;font-weight:normal}@media(max-width:1000px){.masala-admin .layout{grid-template-columns:1fr}.masala-admin .layout>.form,.masala-admin .layout>.library{grid-column:1;grid-row:auto}}@media(max-width:900px){.masala-admin>main{margin-left:0}}
 `}</style><style jsx>{`
 .masala-admin .languageBackdrop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:rgba(5,47,35,.65);backdrop-filter:blur(6px)}
 .masala-admin .languageDialog{position:relative;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;width:min(620px,100%);height:min(760px,90dvh);max-height:90dvh;padding:28px 26px 24px;border-radius:24px;background:#f8fcf9;color:#183f30;box-shadow:0 24px 80px #062e2440}

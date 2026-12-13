@@ -1,3 +1,12 @@
 {
-  "expo": {}
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "6efcf38b-f768-4464-a316-cdb6206cfc01"
+      }
+    },
+    "android": {
+      "package": "com.mdrokon909000.deenislamplatform"
+    }
+  }
 }

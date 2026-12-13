@@ -1,6 +1,7 @@
 "use client";
+import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 import { useEffect, useMemo, useState } from "react";
-type Era = {
+type Era = ContentDates & {
   id: string;
   range: string;
   title: string;
@@ -316,6 +317,8 @@ export function IslamicHistoryWorkspace({
         const rows = (body.data || [])
           .map((item: any) => ({
             id: item.slug,
+            createdAt: item.createdAt,
+            updatedAt: item.updatedAt,
             range: item.range,
             title: item.title,
             subtitle: item.subtitle,
@@ -418,7 +421,7 @@ export function IslamicHistoryWorkspace({
           <small>
             CHAPTER {String(chapter + 1).padStart(2, "0")} · {selected.range}
           </small>
-          <h1>{title}</h1>
+          <h1>{title}<ContentStatusBadge item={selected} contentKey={`history:${selected.id}`} reading /></h1>
           <p>{selected.subtitle}</p>
         </header>
         <article>
@@ -516,7 +519,7 @@ export function IslamicHistoryWorkspace({
         </button>
         <header>
           <small>{selected.range}</small>
-          <h1>{selected.title}</h1>
+          <h1>{selected.title}<ContentStatusBadge item={selected} contentKey={`history:${selected.id}`} reading /></h1>
           <p>{selected.subtitle}</p>
         </header>
         <article>
@@ -580,7 +583,7 @@ export function IslamicHistoryWorkspace({
               <em>{era.range}</em>
               <b>›</b>
             </header>
-            <h2>{era.title}</h2>
+            <h2>{era.title}<ContentStatusBadge item={era} contentKey={`history:${era.id}`} /></h2>
             <strong>{era.subtitle}</strong>
             <p>{era.summary}</p>
             <footer>

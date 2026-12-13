@@ -702,6 +702,8 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
 
       const managedList = managed.map((m) => ({
         id: m.sourceId || String(m._id),
+        createdAt: m.createdAt,
+        updatedAt: m.updatedAt,
         sourceId: m.sourceId,
         name: m.name,
         author_name: m.author_name,

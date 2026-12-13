@@ -1,0 +1,116 @@
+.masala-admin.inline > main {
+  background: transparent;
+}
+
+.masala-admin .layout > .panel.form,
+.masala-admin .layout > .panel.library {
+  border: 1px solid var(--line, #e1e8e3);
+  border-radius: 12px;
+  padding: clamp(14px, 2vw, 22px);
+  box-shadow: none;
+}
+
+.masala-admin .masala-panel-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.masala-admin .masala-panel-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.masala-admin .masala-panel-title > button {
+  height: auto;
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+.masala-admin .masala-content-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+}
+
+.masala-admin .masala-default-categories {
+  display: grid;
+  gap: 8px;
+}
+
+.masala-admin .library article.masala-default-category {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #e1e8e3);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.masala-admin .masala-default-category h3 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-size: 13px;
+}
+
+.masala-admin .masala-default-category > small {
+  grid-column: 1;
+  color: var(--muted, #758179);
+}
+
+.masala-admin .masala-default-icon {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.masala-admin .masala-default-icon > i {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 7px;
+  background: var(--soft, #eef8f2);
+  color: var(--g, #087a4b);
+}
+
+.masala-admin .masala-default-icon svg,
+.masala-admin .masala-default-icon img {
+  inline-size: 18px;
+  block-size: 18px;
+  object-fit: contain;
+}
+
+.masala-admin .masala-category-status { font-size: 10px; }
+
+.masala-admin .masala-default-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.masala-admin .library .masala-default-actions > button {
+  height: auto;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--line, #e1e8e3);
+  background: var(--soft, #eef8f2);
+  color: var(--gd, #065d3d);
+  font-size: 11px;
+}
+
+.masala-admin .library .masala-default-actions > .removeCard {
+  background: #fff4f1;
+  color: #a33f34;
+}

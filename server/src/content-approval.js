@@ -12,6 +12,7 @@ function requiresApproval(method, path) {
   return clean.startsWith('/api/admin/') && CONTENT.has(clean.split('/')[3]) &&
     ['POST','PUT','PATCH'].includes(method) &&
     !/\/(?:cover-upload|icon-upload|image-upload|extract-pdf|commentary-match)$/.test(clean) &&
+    clean !== '/api/admin/supporting-foundations/logo-upload' &&
     !/^\/api\/admin\/media(?:\/|$)/.test(clean);
 }
 function requestTitle(payload) {
@@ -81,7 +82,7 @@ function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
     }
   });
   router.get('/api/admin/content-requests', superOnly, async (_req,res,next) => {
-    try { const rows = await getRequests().find({status:{$in:['pending','processing']}}).sort({createdAt:-1}).limit(300).toArray(); res.json({data:rows.map(({_id,...row})=>({...row,id:String(_id)}))}); } catch(e) { next(e); }
+    try { const rows = await getRequests().find({status:{$in:['pending','processing']}}).sort({createdAt:-1}).limit(300).toArray(); res.set('Cache-Control', 'no-store').json({data:rows.map(({_id,...row})=>({...row,id:String(_id)}))}); } catch(e) { next(e); }
   });
   router.patch('/api/admin/content-requests/:id', superOnly, async (req,res,next) => {
     let id;

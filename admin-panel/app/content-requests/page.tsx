@@ -1,23 +1,61 @@
 "use client";
 import { adminConfirm } from "../components/adminDialog";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RequestChanges } from "./RequestChanges";
 import "./approval.css";
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
+const headers = () => ({"Content-Type":"application/json",Authorization:"Bearer "+(sessionStorage.getItem("deenislam_admin_token") || "")});
+async function readResponse(response: Response) {
+  if (!(response.headers.get("content-type") || "").includes("application/json")) throw Error("Approval API is unavailable.");
+  const body = await response.json();
+  if (!response.ok) throw Error(body.message || "Unable to load approval requests.");
+  return body;
+}
 export default function ContentRequests() {
   const [items,setItems] = useState<any[]>([]), [message,setMessage] = useState(""), [working,setWorking] = useState(""), [open,setOpen] = useState("");
   const [loading,setLoading] = useState(true), [loadError,setLoadError] = useState("");
   const [filter,setFilter] = useState('all');
   const visibleItems = items.filter(item => filter === 'all' || item.action === filter);
-  async function readResponse(response:Response) {
-    if (!(response.headers.get('content-type') || '').includes('application/json')) throw Error('Approval API is unavailable. Restart the backend server to load the new approval routes.');
-    const body = await response.json();
-    if (!response.ok) throw Error(body.message || 'Unable to load approval requests.');
-    return body;
-  }
-  const headers = () => ({"Content-Type":"application/json",Authorization:"Bearer "+(sessionStorage.getItem("deenislam_admin_token") || "")});
-  async function load() { setLoading(true);setLoadError("");try { const response=await fetch(API+"/api/admin/content-requests",{headers:headers(),cache:'no-store'}); const body=await readResponse(response); setItems(body.data || []); } catch(e:any) { setLoadError(e.message); } finally {setLoading(false);} }
-  useEffect(()=>{ void load(); },[]);
+  const activeLoad = useRef<AbortController | null>(null);
+  const load = useCallback(async (background = false) => {
+    if (background && activeLoad.current) return;
+    activeLoad.current?.abort();
+    const request = new AbortController();
+    activeLoad.current = request;
+    if (!background) setLoading(true);
+    try {
+      const response = await fetch(API + "/api/admin/content-requests", {
+        headers: headers(), cache: "no-store", signal: request.signal,
+      });
+      const body = await readResponse(response);
+      if (request.signal.aborted) return;
+      setItems(body.data || []);
+      setLoadError("");
+    } catch (error) {
+      if (!request.signal.aborted && !background) {
+        setLoadError(error instanceof Error ? error.message : "Unable to load approval requests.");
+      }
+    } finally {
+      if (activeLoad.current === request) {
+        activeLoad.current = null;
+        setLoading(false);
+      }
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+    const refresh = () => { if (document.visibilityState === "visible") void load(true); };
+    const timer = window.setInterval(refresh, 5000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      activeLoad.current?.abort();
+      activeLoad.current = null;
+    };
+  }, [load]);
   async function decide(id:string, decision:string) {
     const draft = items.find(item=>item.id===id)?.payload?.published === false;
     if(!await adminConfirm(decision==='approve'?(draft?'Approve and save this draft? It will not appear on Web or App until Published is enabled.':'Approve this change for Web and App?'):'Remove this pending change? Existing live content will stay unchanged.')) return;
