@@ -5,6 +5,7 @@ import { RequestChanges } from "./RequestChanges";
 import "./approval.css";
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002").replace(/\/$/, "");
 const headers = () => ({"Content-Type":"application/json",Authorization:"Bearer "+(sessionStorage.getItem("deenislam_admin_token") || "")});
+type ReviewedRequest = { id: string; contentTitle?: string; path: string; resourceType: string; requestedBy: string; status: "approved" | "rejected"; reviewedAt?: string };
 async function readResponse(response: Response) {
   if (!(response.headers.get("content-type") || "").includes("application/json")) throw Error("Approval API is unavailable.");
   const body = await response.json();
@@ -15,6 +16,7 @@ export default function ContentRequests() {
   const [items,setItems] = useState<any[]>([]), [message,setMessage] = useState(""), [working,setWorking] = useState(""), [open,setOpen] = useState("");
   const [loading,setLoading] = useState(true), [loadError,setLoadError] = useState("");
   const [filter,setFilter] = useState('all');
+  const [reviewed, setReviewed] = useState<ReviewedRequest[]>([]);
   const visibleItems = items.filter(item => filter === 'all' || item.action === filter);
   const activeLoad = useRef<AbortController | null>(null);
   const load = useCallback(async (background = false) => {
@@ -30,6 +32,7 @@ export default function ContentRequests() {
       const body = await readResponse(response);
       if (request.signal.aborted) return;
       setItems(body.data || []);
+      setReviewed(body.reviewed || []);
       setLoadError("");
     } catch (error) {
       if (!request.signal.aborted && !background) {
@@ -78,5 +81,17 @@ export default function ContentRequests() {
       {open===item.id&&<div className='approvalPreview'><div className='approvalPreviewHeading'><b>{item.action === 'add' ? 'New content' : 'Changes requested'}</b><span>Pending approval</span></div><RequestChanges key={item.id + ':' + (item.revision || 1)} item={item} api={API} /></div>}
     </article>)}
     </section>
+    {reviewed.length > 0 && <section className="approvalList" aria-labelledby="recently-reviewed-title">
+      <div className="approvalListHead"><div><h2 id="recently-reviewed-title">Recently reviewed</h2></div></div>
+      {reviewed.map(item => <article className="approvalRequest" key={item.id}>
+        <div className="approvalRequestTop">
+          <div className="approvalRequestInfo">
+            <span className={`approvalBadge approvalBadge-${item.status === "approved" ? "add" : "edit"}`}>{item.status === "approved" ? "Approved" : "Rejected"}</span>
+            <h3>{item.contentTitle || item.path}</h3>
+            <p>{item.requestedBy}{item.reviewedAt && <> · <time dateTime={item.reviewedAt}>{new Date(item.reviewedAt).toLocaleString()}</time></>}</p>
+          </div>
+        </div>
+      </article>)}
+    </section>}
   </main>;
 }

@@ -119,12 +119,13 @@ export default function BookLibrary() {
         ),
         j = await r.json();
       if (!r.ok) throw Error(j.message || "Unable to update this book.");
+      const updated = r.status === 202 ? j.data?.draft : j.data;
       setBooks((rows) =>
         rows.map((book) =>
           book.slug === editing.slug
             ? {
                 ...book,
-                ...j.data,
+                ...updated,
                 pageCount: book.pageCount,
                 partCount: book.partCount,
               }
@@ -186,7 +187,7 @@ export default function BookLibrary() {
           body: JSON.stringify({
             title,
             author: pdfAuthor.trim() || "DeenIslam Editorial",
-            category: "Books",
+            category: "PDF Books",
             language: languageName,
             languageCode: pdfLanguage,
             description: `Imported from ${pdfFile.name}`,
@@ -211,9 +212,11 @@ export default function BookLibrary() {
         savedBody = await saved.json();
       if (!saved.ok)
         throw Error(savedBody.message || "Unable to save this PDF book.");
+      const queued = saved.status === 202;
+      const book = queued ? savedBody.data?.draft : savedBody.data;
       setBooks((rows) => [
         {
-          ...savedBody.data,
+          ...book,
           pageCount: report.pageCount,
           partCount: report.pageCount,
         },
@@ -226,7 +229,7 @@ export default function BookLibrary() {
       const input = document.getElementById("pdf-book-file") as HTMLInputElement;
       if (input) input.value = "";
       setMessage(
-        `${title} imported successfully with ${report.pageCount} pages.`,
+        queued ? `${title} sent for Super Admin approval.` : `${title} imported successfully with ${report.pageCount} pages.`,
       );
     } catch (error: any) {
       setPdfProgress(0);

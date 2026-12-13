@@ -58,6 +58,10 @@ test('staged content stays private until Super Admin approval; rejection removes
       foundationIds.push(queued.body.data.requestId);
     }
     assert.equal(new Set(foundationIds).size, 4);
+    const ownFoundation = await call(foundationPath, 'super_admin', { name: 'Super Admin draft', submitForReview: true }, 'POST');
+    assert.equal(ownFoundation.status, 202);
+    foundationIds.push(ownFoundation.body.data.requestId);
+    assert.equal(rows.get(ownFoundation.body.data.requestId).payload.submitForReview, undefined);
     const reviewList = await call('/api/admin/content-requests', 'super_admin', undefined, 'GET');
     assert.deepEqual(new Set(reviewList.body.data.map(item => item.id)), new Set(foundationIds));
     for (const id of foundationIds) {
@@ -83,6 +87,9 @@ test('staged content stays private until Super Admin approval; rejection removes
     assert.equal(rejected.contentTitle,'New');
     assert.equal('payload' in rejected,false);
     assert.equal(rows.get(rejected.id).payload,undefined);
+    const superQueue = (await call('/api/admin/content-requests','super_admin',undefined,'GET')).body;
+    assert.equal(superQueue.data.length,0);
+    assert.equal(superQueue.reviewed.find(row=>row.id===rejected.id)?.status,'rejected');
     assert.deepEqual((await call(historyUrl,'moderator',undefined,'GET')).body.data,[]);
     assert.equal([...rows.values()].filter(row=>['pending','processing'].includes(row.status)).length,0);assert.equal(live.title,'Original');
     assert.deepEqual((await call(countUrl,'super_admin',undefined,'GET')).body,{count:0});

@@ -26,7 +26,7 @@ function closeRequest(status, item) {
 }
 function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
   const router = express.Router();
-  const actor = req => { try { const user = jwt.verify(String(req.get('authorization') || '').replace(/^Bearer\s+/i,''), secret); return user.role === 'admin' && (user.email || user.sub) ? user : null; } catch { return null; } };
+  const actor = req => { try { const user = req.admin || jwt.verify(String(req.get('authorization') || '').replace(/^Bearer\s+/i,''), secret); return user.role === 'admin' && (user.email || user.sub) ? user : null; } catch { return null; } };
   const superOnly = (req,res,next) => { if (actor(req)?.adminRole !== 'super_admin') return res.status(403).json({message:'Only Super Admin can review content changes.'}); next(); };
   router.get('/api/admin/content-requests/mine', async (req,res,next) => {
     const user=actor(req);if(!user)return res.status(401).json({message:'Sign in to view your pending work.'});
@@ -82,7 +82,19 @@ function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
     }
   });
   router.get('/api/admin/content-requests', superOnly, async (_req,res,next) => {
-    try { const rows = await getRequests().find({status:{$in:['pending','processing']}}).sort({createdAt:-1}).limit(300).toArray(); res.set('Cache-Control', 'no-store').json({data:rows.map(({_id,...row})=>({...row,id:String(_id)}))}); } catch(e) { next(e); }
+    try {
+      const store = getRequests();
+      const [pending, reviewed] = await Promise.all([
+        store.find({status:{$in:['pending','processing']}}).sort({createdAt:-1}).limit(300).toArray(),
+        store.find({status:{$in:['approved','rejected']}}, {
+          projection: { action:1, resourceType:1, path:1, contentTitle:1, requestedBy:1, status:1, reviewedAt:1 },
+        }).sort({reviewedAt:-1}).limit(20).toArray(),
+      ]);
+      res.set('Cache-Control', 'no-store').json({
+        data: pending.map(({_id,...row}) => ({...row,id:String(_id)})),
+        reviewed: reviewed.map(({_id,payload,...row}) => ({...row,id:String(_id)})),
+      });
+    } catch(e) { next(e); }
   });
   router.patch('/api/admin/content-requests/:id', superOnly, async (req,res,next) => {
     let id;
@@ -119,12 +131,14 @@ function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
     const root = req.path.split('/')[3];
     if (!requiresApproval(req.method,req.path)) return next();
     const user = actor(req);
-    if (!user || user.adminRole === 'super_admin') return next();
+    const foundationReview = root === 'supporting-foundations' && req.body?.submitForReview === true;
+    if (!user || (user.adminRole === 'super_admin' && !foundationReview)) return next();
     // Team credentials/roles have always been restricted to Super Admin.
     // Do not persist account passwords as reviewable content drafts.
     if (root === 'team') return res.status(403).json({message:'Only Super Admin can manage team accounts.'});
     if (!req.is('application/json')) return res.status(415).json({message:'Submit content as JSON for Super Admin approval.'});
     try {
+      if (foundationReview) delete req.body.submitForReview;
       const item=await savePending(getRequests,user,req,root);
       if(item.error)return res.status(item.error).json({message:item.message});
       res.status(202).json({message:'Latest draft saved for Super Admin approval. You can continue editing your pending work. Live content is unchanged.',data:{requestId:String(item._id),status:'pending',draft:draftData(item)}});

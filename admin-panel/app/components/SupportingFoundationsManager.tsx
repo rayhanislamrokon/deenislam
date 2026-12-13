@@ -15,7 +15,7 @@ async function request(signal?: AbortSignal, card?: Card) {
   const response = await fetch(url, {
     method: card ? (card.id ? "PUT" : "POST") : "GET",
     headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-    body: card ? JSON.stringify(card) : undefined,
+    body: card ? JSON.stringify({ ...card, submitForReview: true }) : undefined,
     signal,
   });
   const payload = await response.json().catch(() => ({}));
@@ -115,7 +115,7 @@ export default function SupportingFoundationsManager() {
               <label>Upload logo<input key={fileVersion} type="file" accept="image/*" onChange={event => setFile(event.target.files?.[0] || null)} /></label>
               <label>Logo URL<input type="url" maxLength={2048} value={draft.logo} onChange={event => setDraft({ ...draft, logo: event.target.value })} /></label>
               <label className={styles.checkbox}><input type="checkbox" checked={draft.published} onChange={event => setDraft({ ...draft, published: event.target.checked })} /> Show on homepage</label>
-              <button type="submit">{saving ? "Saving…" : "Save foundation"}</button>
+              <button type="submit">{saving ? "Submitting…" : "Submit for review"}</button>
             </fieldset>
           </form>
           <div>
