@@ -12,7 +12,7 @@ function requiresApproval(method, path) {
   return clean.startsWith('/api/admin/') && CONTENT.has(clean.split('/')[3]) &&
     ['POST','PUT','PATCH'].includes(method) &&
     !/\/(?:cover-upload|icon-upload|image-upload|extract-pdf|commentary-match)$/.test(clean) &&
-    clean !== '/api/admin/supporting-foundations/logo-upload' &&
+    !/^\/api\/admin\/(?:supporting-foundations|homepage-popup)\/logo-upload$/.test(clean) &&
     !/^\/api\/admin\/media(?:\/|$)/.test(clean);
 }
 function requestTitle(payload) {
@@ -137,7 +137,8 @@ function createContentApprovalRouter(getRequests, secret, port, getAuditLogs) {
       const result = await response.json().catch(()=>({}));
       if (!response.ok || response.status === 202) {
         await getRequests().updateOne({_id:id},{$set:{status:'pending',lastError:result.message || 'Publishing failed.'}});
-        return res.status(409).json({message:result.message || 'Publishing failed. Live content was not approved.'});
+        const status = [400, 413, 422].includes(response.status) ? response.status : 409;
+        return res.status(status).json({message:result.message || 'Publishing failed. Live content was not approved.'});
       }
       await getRequests().updateOne({_id:id,status:'processing'},closeRequest('approved', item));
       const isDraft = result.data?.published === false || (result.data?.published == null && item.payload?.published === false);

@@ -32,6 +32,8 @@ const {
 } = require("./admin-audit");
 const { createDailyPrayerRouter } = require("./daily-prayer-admin");
 const { createHomeEventsRouter } = require("./home-events-admin");
+const { createHomepagePopupRouter } = require("./homepage-popup");
+const { createIslamicQuestionsRouter } = require("./islamic-questions");
 const { createContentEngagementAdminRouter } = require("./content-engagement-admin");
 const { createDailyFeaturedContentRouter } = require("./daily-featured-content-admin");
 const { createSupportingFoundationsRouter } = require("./supporting-foundations");
@@ -1137,7 +1139,9 @@ app.put("/api/tasbih/progress", async (req, res) => {
     res.status(500).json({ message: "Unable to save Tasbih progress." });
   }
 });
+let islamicQuestions;
 app.use(createAdminAccess(() => adminUsers, jwtSecret, process.env.ADMIN_API_KEY, () => books));
+app.use(createIslamicQuestionsRouter(() => islamicQuestions, () => users, optionalUserId));
 const teamFounderEmail = process.env.TEAM_FOUNDER_EMAIL || "mdrokon909000@gmail.com";
 app.get("/api/deen-islam-team", createPublicTeamHandler(() => adminUsers, teamFounderEmail, () => publicTeamMembers));
 app.use(createTeamManagement(() => adminUsers, () => publicTeamMembers, teamFounderEmail));
@@ -1171,6 +1175,7 @@ app.use(
   ),
 );
 app.use(createHomeEventsRouter(() => homeEvents, jwtSecret));
+app.use(createHomepagePopupRouter(() => appSettings));
 app.use(createNewsletterRouter(() => newsletterSubscribers, jwtSecret));
 app.use(createContentEngagementAdminRouter(() => analyticsEvents, jwtSecret));
 app.use(createDailyFeaturedContentRouter(() => appSettings, jwtSecret, { surahs: () => surahs, hadith: () => hadithContent }));
@@ -1901,6 +1906,9 @@ async function start() {
   duaContent = db.collection("dua_content");
   tafsirContent = db.collection("tafsir_content");
   appSettings = db.collection("app_settings");
+  islamicQuestions = db.collection("islamic_questions");
+  await islamicQuestions.createIndex({ userId: 1, _id: -1 });
+  await islamicQuestions.createIndex({ published: 1, _id: -1 });
   adminUsers = db.collection("admin_users");
   publicTeamMembers = db.collection("public_team_members");
   deviceInstallations = db.collection("device_installations");

@@ -208,6 +208,10 @@ export function MasalaWorkspace({ query = "", language = "en" }: { query?: strin
 
         {/* BADGES */}
         <div className='masala-hero-badges'>
+          <a className="masala-hero-badge-item" href="/islamic-questions">
+            <MessageCircleQuestion size={16} />
+            <span>{isBn ? "ইসলামিক প্রশ্ন করুন" : "Ask an Islamic question"}</span>
+          </a>
           <span className='masala-hero-badge-item'>
             <BookOpen size={16} />
             <span>

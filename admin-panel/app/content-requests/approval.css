@@ -77,4 +77,12 @@
 .approvalChange dt{font-weight:700}
 .approvalChange dd{margin:0 0 8px}
 .approvalCompareNote{color:#725724}
+.approvalChangeCount{margin:12px 0;color:#486657;font-size:13px;font-weight:700}
+.approvalChangeHeading{display:flex;align-items:start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.approvalChangeHeading h4{margin:0}
+.approvalChangeHeading .approvalBadge{flex:none}
+.approvalChangeAdded{background:#def4e7;color:#075c3d}
+.approvalChangeRemoved{background:#f9eeeb;color:#71372e}
+.approvalChangeEdited{background:#fff0cf;color:#745112}
+.approvalChange summary{cursor:pointer;font-weight:700}
 @media(max-width:640px){.approvalChangeColumns{grid-template-columns:1fr}}

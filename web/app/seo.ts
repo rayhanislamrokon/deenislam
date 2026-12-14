@@ -25,6 +25,7 @@ export const INDEXABLE_SLUGS = new Set([
   "islamic-ai",
   "daily-prayer",
   "masala",
+  "islamic-questions",
   "nearby-mosques",
   "ramadan",
   "islamic-calendar",
@@ -132,6 +133,11 @@ const pageSeo: Record<string, PageSeo> = {
       "Islamic History",
       ...common,
     ],
+  },
+  "islamic-questions": {
+    title: "Islamic Questions & Answers | Deen Islam",
+    description: "Ask an Islamic question privately or read published questions and answers on Deen Islam.",
+    keywords: ["Islamic questions", "Islamic answers", ...common],
   },
   masala: {
     title: "Islamic Masala & Fiqh Answers | Deen Islam",

@@ -7,6 +7,7 @@ export const ADMIN_PERMISSION_GROUPS=[
  ["Worship & Pages",[["duas.manage","Duas Content"],["daily_prayer.manage","Daily Prayer Control"],["amol.manage","Amol Content"],["about.manage","About Page"],["privacy.manage","Privacy Policy"],["notifications.manage","Push Notifications & Home Event Slider"],["newsletter.manage","Newsletter Subscribers"]]],
  ["Actions",[["users.manage","Manage users"],["content.publish","Publish content"],["content.delete","Delete content"]]],
  ["Volunteer Applications",[["volunteers.manage","Review Volunteer Applications"]]],
+ ["Islamic Questions",[["islamic_questions.manage","Reply to and publish Islamic Questions"]]],
 ] as const;
 
 export const ADMIN_ROLE_DEFAULTS:Record<string,string[]>={

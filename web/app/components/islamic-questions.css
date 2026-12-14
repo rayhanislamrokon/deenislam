@@ -1,0 +1,181 @@
+.islamic-questions {
+  --question-surface: #fff;
+  --question-soft: #f0f7f3;
+  --question-border: #d6e7de;
+  --question-muted: #4e6e62;
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  display: grid;
+  gap: 20px;
+}
+
+.dark .islamic-questions {
+  --question-surface: #142d26;
+  --question-soft: #1b382e;
+  --question-border: #36594a;
+  --question-muted: #b5d3c5;
+}
+
+.islamic-questions > header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(22px, 4vw, 36px);
+  min-height: 225px;
+  border: 1px solid #1b6751;
+  border-radius: 22px;
+  box-shadow: 0 12px 28px #123d3022;
+  color: #fff;
+  background: linear-gradient(115deg, #063c2e, #105741);
+}
+
+.islamic-questions > header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 35%;
+  background: linear-gradient(0deg, #082b2359, #082b2322), url("/images/knowledge-feature.png") center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 61%);
+}
+
+.islamic-questions > header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto auto 0 0;
+  width: 36%;
+  height: 2px;
+  background: linear-gradient(90deg, #e8c575, transparent);
+}
+
+.islamic-questions h1 {
+  margin: 0 0 8px;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 750;
+  line-height: 1.12;
+}
+
+.islamic-questions p { margin: 0; line-height: 1.6; }
+
+.islamic-questions-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.islamic-questions :is(form, .islamic-questions-signin, .islamic-questions-list) {
+  display: grid;
+  gap: 12px;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--question-border);
+  border-radius: 16px;
+  background: var(--question-surface);
+}
+
+.islamic-questions :is(label, h2) { font-weight: 700; }
+
+.islamic-questions article {
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid var(--question-border);
+  border-radius: 10px;
+  background: var(--question-soft);
+}
+
+.islamic-questions article :is(h2, p) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.islamic-questions textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 12px;
+  border: 1px solid var(--question-border);
+  border-radius: 10px;
+  color: inherit;
+  background: var(--question-soft);
+  resize: vertical;
+}
+
+.islamic-questions-count { text-align: end; font-size: 12px; color: var(--question-muted); }
+.islamic-questions-privacy { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--question-muted); }
+.islamic-questions-privacy svg { flex: none; margin-top: 2px; }
+.islamic-questions-feedback { padding: 10px 0; }
+.islamic-questions-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.islamic-questions button, .islamic-questions-signin a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--question-border);
+  border-radius: 9px;
+  color: inherit;
+  background: var(--question-soft);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.islamic-questions button[aria-pressed="true"], .islamic-questions button[type="submit"], .islamic-questions-signin a {
+  color: #fff;
+  background: #087450;
+}
+
+.islamic-questions button:disabled { opacity: .55; cursor: default; }
+.islamic-questions :is(button, a, textarea):focus-visible { outline: 2px solid #229367; outline-offset: 2px; }
+.islamic-questions-refresh { margin-inline-start: auto; }
+.islamic-questions-empty { display: grid; justify-items: center; gap: 9px; padding: 28px 12px; border-radius: 12px; background: var(--question-soft); color: var(--question-muted); text-align: center; }
+
+@media (max-width: 760px) {
+  .islamic-questions-layout { grid-template-columns: 1fr; }
+}
+
+.islamic-questions > header p { max-width: 35ch; color: #e2eee6; }
+.islamic-questions-form-title { display: flex; align-items: center; gap: 9px; font-size: 19px; }
+.islamic-questions-form-title svg { color: var(--question-muted); }
+.islamic-questions :is(form, .islamic-questions-signin, .islamic-questions-list) { box-shadow: 0 7px 20px #173d2e0a; }
+.islamic-questions .islamic-questions-privacy { padding: 10px; border-radius: 8px; background: var(--question-soft); }
+.islamic-questions-tabs { padding-bottom: 12px; border-bottom: 1px solid var(--question-border); }
+.islamic-questions article { gap: 12px; background: var(--question-surface); }
+.islamic-questions-entry { display: grid; gap: 4px; }
+.islamic-questions-entry > span, .islamic-questions-pending { font-size: 12px; font-weight: 700; color: var(--question-muted); }
+.islamic-questions-answer { padding: 10px 12px; border-inline-start: 3px solid #439b75; border-radius: 7px; background: var(--question-soft); }
+.islamic-questions-empty { border: 1px dashed var(--question-border); }
+
+.islamic-questions-signin {
+  align-content: start;
+}
+
+.islamic-questions-lock {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid var(--question-border);
+  border-radius: 12px;
+  background: var(--question-soft);
+  color: var(--question-muted);
+}
+
+.islamic-questions-signin h2, .islamic-questions-list-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.islamic-questions-signin p { color: var(--question-muted); }
+.islamic-questions-tabs { align-items: center; }
+.islamic-questions-list-title { display: flex; align-items: center; gap: 8px; }
+.islamic-questions-list-title svg { color: var(--question-muted); }
+.islamic-questions-empty { min-height: 136px; align-content: center; }
+
+@media (max-width: 760px) {
+  .islamic-questions > header { min-height: 170px; }
+  .islamic-questions > header::before { inset-inline-start: 20%; opacity: .55; }
+}

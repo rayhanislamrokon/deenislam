@@ -102,6 +102,7 @@ const sections = {
   'billing-history':'billing.view', 'library-books':'books.manage', books:'pdf_books.manage',
   'islamic-lifestyle':'lifestyle.manage', prophets:'prophets.manage', sahaba:'sahaba.manage',
   'islamic-history':'islamic_history.manage', blogs:'blogs.manage', masala:'masala.manage',
+  'islamic-questions':'islamic_questions.manage',
   quran:'quran.manage', tafsir:'tafsir.manage', hadith:'hadith.manage', duas:'duas.manage',
   amol:'amol.manage', 'daily-prayer':'daily_prayer.manage', 'about-content':'about.manage',
   'privacy-content':'privacy.manage', 'terms-content':'privacy.manage', 'help-content':'privacy.manage',
@@ -139,7 +140,7 @@ function createAdminAccess(getAdmins, secret, adminKey, getBooks) {
     if(!req.path.startsWith('/api/admin/')) return next();
     const root = req.path.split('/')[3];
     if(publicActions.has(root)) return next();
-    if(adminKey && req.get('x-admin-key') === adminKey) return next();
+    if(root !== 'homepage-popup' && adminKey && req.get('x-admin-key') === adminKey) return next();
     try {
       const token = String(req.get('authorization') || '').replace(/^Bearer\s+/i,'');
       const claims = jwt.verify(token,secret);

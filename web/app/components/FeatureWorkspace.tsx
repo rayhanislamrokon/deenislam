@@ -8,6 +8,7 @@ import { TafsirWorkspace } from "./TafsirWorkspace";
 import { IslamicHistoryWorkspace } from "./IslamicHistoryWorkspace";
 import { BlogWorkspace } from "./BlogWorkspace";
 import { MasalaWorkspace } from "./MasalaWorkspace";
+import { IslamicQuestions } from "./IslamicQuestions";
 import { QiblaWorkspace } from "./QiblaWorkspace";
 import { NearbyMosquesWorkspace } from "./NearbyMosquesWorkspace";
 import { RamadanWorkspace } from "./RamadanWorkspace";
@@ -626,6 +627,7 @@ function Feature({
       />
     );
   if (feature === "Masala") return <MasalaWorkspace query={query} language={language} />;
+  if (feature === "Islamic Questions") return <IslamicQuestions language={language} />;
   if (feature === "Duas & Amol")
     return <DuasAmol query={query} language={language} />;
   if (feature === "Daily Tasks" || feature === "Daily Prayer")

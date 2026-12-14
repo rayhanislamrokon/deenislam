@@ -1,5 +1,7 @@
 "use client";
 import SupportingFoundationsManager from "./components/SupportingFoundationsManager";
+import { HomepagePopupManager } from "./components/HomepagePopupManager";
+import { IslamicQuestionsManager } from "./components/IslamicQuestionsManager";
 import "./admin-workspace-nav.css";
 import NavIcon from "./components/AdminNavIcon";
 import BookCoverImages, { bookCoverImages, type BookCoverImage, type BookCoverImagesHandle, type CoverUploadResult } from "./components/BookCoverImages";
@@ -350,6 +352,8 @@ export default function Home() {
       | "hadith"
       | "hadith-books"
       | "home-events"
+      | "homepage-popup"
+      | "islamic-questions"
       | "daily-featured-content"
       | "supporting-foundations"
       | "duas"
@@ -1952,6 +1956,15 @@ export default function Home() {
               <NavIcon name="masala" />
               <span>Masala</span>
             </button>
+            {adminRole !== "moderator" && (
+              <button data-permission="islamic_questions.manage"
+                className={view === "islamic-questions" ? "active" : ""}
+                aria-current={view === "islamic-questions" ? "page" : undefined}
+                onClick={() => setView("islamic-questions")}>
+                <NavIcon name="masala" />
+                <span>Islamic Questions</span>
+              </button>
+            )}
             <button
               className={view === "lifestyle" ? "active" : ""} aria-current={view === "lifestyle" ? "page" : undefined}
               onClick={() => setView("lifestyle")}
@@ -1992,6 +2005,16 @@ export default function Home() {
               <NavIcon name="homeEvents" />
               <span>Home Event Slider</span>
             </button>
+            {adminRole === "super_admin" && (
+              <button
+                className={view === "homepage-popup" ? "active" : ""}
+                aria-current={view === "homepage-popup" ? "page" : undefined}
+                onClick={() => setView("homepage-popup")}
+              >
+                <NavIcon name="featured" />
+                <span>Homepage Popup</span>
+              </button>
+            )}
             <button
               data-daily-featured-nav='true'
               data-permission='notifications.manage'
@@ -2628,6 +2651,8 @@ export default function Home() {
             />
           </section>
         )}
+        {view === "homepage-popup" && adminRole === "super_admin" && <HomepagePopupManager />}
+        {view === "islamic-questions" && adminRole !== "moderator" && <IslamicQuestionsManager />}
         {view === "home-events" && (
           <section
             style={{

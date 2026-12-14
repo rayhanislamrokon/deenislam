@@ -4,6 +4,7 @@ import { FeatureWorkspace } from "./components/FeatureWorkspace";
 import { ContentStatusBadge, type ContentDates } from "./components/ContentStatusBadge";
 import { DeenIcon } from "./components/DeenIcon";
 import { SiteFooter } from "./components/SiteFooter";
+import { HomepagePopup } from "./components/HomeEventPopup";
 import { SupportingFoundations } from "./components/SupportingFoundations";
 import { HOME_LANGUAGES } from "./data/homeLanguages";
 import { getSeoForSlug, SITE_URL, slugFromPath } from "./seo";
@@ -183,6 +184,7 @@ const nav = [
   ["▤", "Hadith"],
   ["▥", "Islamic Books"],
   ["☾", "Masala"],
+  ["?", "Islamic Questions"],
   ["◷", "Prayer Times"],
   ["◇", "Qibla Direction"],
   ["🕌", "Nearby Mosques"],
@@ -379,6 +381,7 @@ const bnCopy: Record<string, string> = {
   "Deen Islam Team": "দ্বীন ইসলাম টিম",
   Blogs: "ব্লগ",
   "Help Center": "হেল্প সেন্টার",
+  "Islamic Questions": "ইসলামিক প্রশ্নোত্তর",
   Contact: "যোগাযোগ",
   "Privacy Policy": "গোপনীয়তা নীতি",
   "Terms & Conditions": "শর্তাবলী",
@@ -1698,6 +1701,7 @@ export default function Home({
           />
         )}
         {active === "Home" && <SupportingFoundations language={language} />}
+        {active === "Home" && <HomepagePopup api={WEB_API} />}
         <SiteFooter navigate={navigate} act={act} />
       </section>
       <nav className='mobile' aria-label='Mobile navigation'>

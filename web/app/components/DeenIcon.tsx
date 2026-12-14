@@ -74,6 +74,7 @@ const icons: Record<
   "Islamic Books": BookText,
   "Dua & Azkar": HandHeart,
   Masala: HandHeart,
+  "Islamic Questions": CircleHelp,
   "Prayer Times": CalendarClock,
   "Qibla Direction": Compass,
   "Nearby Mosques": Landmark,

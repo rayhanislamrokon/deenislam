@@ -76,7 +76,7 @@ async function promoteDraftMedia(value) {
 }
 
 const mediaEditors = new Set([
-  "books", "library-books", "blogs", "masala", "notifications", "home-events",
+  "books", "library-books", "blogs", "masala", "notifications", "home-events", "homepage-popup",
   "hadith", "tafsir", "daily-prayer", "islamic-lifestyle", "islamic-history",
   "prophets", "duas", "about-content", "privacy-content", "terms-content", "help-content", "supporting-foundations",
 ]);
@@ -300,19 +300,20 @@ function managedMediaKey(value) {
   return candidate.startsWith(`${uploadPrefix}/`) || candidate.startsWith("books/covers/") ? candidate : "";
 }
 
-function supportingFoundationLogoKey(value) {
+function managedCoverKey(value, title) {
   try {
     const logo = new URL(value);
     const api = new URL(process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 6002}`);
     if (logo.origin !== api.origin && !["localhost", "127.0.0.1"].includes(logo.hostname)) return "";
     if (!logo.pathname.startsWith("/api/media/")) return "";
     const key = managedMediaKey(value);
-    const root = `${mediaPrefix()}/b2/book-manager/${bookFolderName("Supporting Foundations")}/covers/`;
+    const root = `${mediaPrefix()}/b2/book-manager/${bookFolderName(title)}/covers/`;
     return key.startsWith(root) && /^[a-z0-9-]+\.webp$/i.test(key.slice(root.length)) ? key : "";
   } catch {
     return "";
   }
 }
+const supportingFoundationLogoKey = value => managedCoverKey(value, "Supporting Foundations");
 function collectManagedMediaKeys(value, keys = new Set(), seen = new Set()) {
   if (value == null) return keys;
   if (typeof value === "string") {
@@ -386,6 +387,7 @@ module.exports = {
   deleteBookCover,
   managedMediaKey,
   supportingFoundationLogoKey,
+  managedCoverKey,
   collectManagedMediaKeys,
   deleteStoredImages,
   deleteReplacedImages,

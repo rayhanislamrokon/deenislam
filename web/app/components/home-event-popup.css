@@ -1,0 +1,88 @@
+.home-event-popup {
+  position: fixed;
+  inset: 0;
+  width: min(520px, calc(100% - 40px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.home-event-popup::backdrop {
+  background: #10201fcc;
+  backdrop-filter: blur(5px);
+}
+
+body:has(.home-event-popup[open]) {
+  overflow: hidden;
+}
+
+.home-event-popup-card {
+  position: relative;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 70px #0005;
+}
+
+.home-event-popup-card img {
+  display: block;
+  width: 100%;
+  max-height: 80dvh;
+  object-fit: contain;
+  border-radius: inherit;
+}
+
+.home-event-popup-card a {
+  display: block;
+  border-radius: inherit;
+}
+
+.home-event-popup-card button {
+  position: absolute;
+  inset: -10px -10px auto auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #d6e4dd;
+  border-radius: 50%;
+  background: #fff;
+  color: #14362d;
+  cursor: pointer;
+}
+.home-event-popup[open][data-animation="fade"] .home-event-popup-card {
+  animation: homepage-popup-fade 260ms ease-out both;
+}
+
+.home-event-popup[open][data-animation="zoom"] .home-event-popup-card {
+  animation: homepage-popup-zoom 330ms ease-out both;
+}
+
+.home-event-popup[open][data-animation="slide"] .home-event-popup-card {
+  animation: homepage-popup-slide 330ms ease-out both;
+}
+
+@keyframes homepage-popup-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes homepage-popup-zoom {
+  from { opacity: 0; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes homepage-popup-slide {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-event-popup[open][data-animation] .home-event-popup-card {
+    animation: none;
+  }
+}
