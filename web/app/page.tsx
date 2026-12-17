@@ -166,6 +166,8 @@ const fallbackDailyFeatured: DailyFeaturedContent = {
     arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
     translation: "Indeed, with hardship comes ease.",
     source: "Surah Ash-Sharh (94:6)",
+    surahNumber: 94,
+    ayahNumber: 6,
     link: "/quran",
     published: true,
   },
@@ -1614,19 +1616,21 @@ export default function Home({
                 <i>♜</i>
               </section>
               {dailyFeatured.ayah.published && (
-                <section className='panel railcard'>
+                <section className='panel railcard daily-ayah-card'>
                   <Heading
                     title={t("Daily Ayah")}
                     onClick={() => navigate("Quran")}
                   />
-                  <p dir='rtl'>{dailyFeatured.ayah.arabic}</p>
-                  <blockquote>
-                    “{dailyFeatured.ayah.translation}”
-                    <small>— {dailyFeatured.ayah.source}</small>
-                  </blockquote>
+                  <div className='daily-reading-preview'>
+                    <p lang='ar' dir='rtl'>{dailyFeatured.ayah.arabic}</p>
+                    <blockquote>“{dailyFeatured.ayah.translation}”</blockquote>
+                  </div>
+                  <small className='daily-ayah-source'>— {dailyFeatured.ayah.source}</small>
                   <footer className='daily-content-actions'>
-                    <a className='daily-content-link' href='/duas-and-amol/duas/daily'>
-                      {language === "bn" ? "আজকের দোয়া →" : "Read Today’s Dua →"}
+                    <a className='daily-content-link' href={dailyFeatured.ayah.surahNumber
+                      ? `/quran?surah=${dailyFeatured.ayah.surahNumber}&ayah=${dailyFeatured.ayah.ayahNumber || 1}`
+                      : "/quran"}>
+                      {language === "bn" ? "আরও পড়ুন →" : "Read More →"}
                     </a>
                   </footer>
                 </section>
@@ -1638,7 +1642,7 @@ export default function Home({
                     onClick={() => navigate("Hadith")}
                   />
                   <a
-                    className='daily-hadith-preview'
+                    className='daily-reading-preview'
                     href={dailyHadithHref(dailyFeatured.hadith)}
                     aria-label={language === "bn" ? "আজকের হাদিস পড়ুন" : "Read today’s hadith"}
                   >

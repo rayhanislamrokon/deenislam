@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Methods = { email: boolean; authenticator: boolean };
 type Setup = { key: string; qr: string };
+const signInMessage = "Sign in again to change your verification method.";
 
-export default function AdminVerification({ api, token }: { api: string; token: string }) {
+export default function AdminVerification({ api, token, onSignOut }: { api: string; token: string; onSignOut: () => void }) {
   const [methods, setMethods] = useState<Methods | null>(null);
   const [selection, setSelection] = useState<Methods | null>(null);
   const [setup, setSetup] = useState<Setup | null>(null);
@@ -15,11 +16,21 @@ export default function AdminVerification({ api, token }: { api: string; token: 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const passwordInput = useRef<HTMLInputElement>(null);
   const endpoint = api.replace(/\/$/, "") + "/api/admin/security";
   const headers = { Authorization: "Bearer " + token };
 
   useEffect(() => {
     const controller = new AbortController();
+    let expiry: ReturnType<typeof setTimeout> | undefined;
+    setNeedsSignIn(false);
+    setMethods(null);
+    setSelection(null);
+    setSetup(null);
+    setCode("");
+    setPassword("");
+    setError("");
     void fetch(endpoint, { headers: { Authorization: "Bearer " + token }, cache: "no-store", signal: controller.signal })
       .then(async response => {
         const body = await response.json();
@@ -27,10 +38,24 @@ export default function AdminVerification({ api, token }: { api: string; token: 
         if (!controller.signal.aborted) {
           setMethods(body.data);
           setSelection(body.data);
+          if (typeof body.remainingMs === "number") {
+            const expire = () => {
+              setSetup(null);
+              setCode("");
+              setPassword("");
+              setNeedsSignIn(true);
+              setError(signInMessage);
+            };
+            if (body.remainingMs > 0) expiry = setTimeout(expire, body.remainingMs);
+            else expire();
+          }
         }
       })
       .catch(reason => { if (!controller.signal.aborted) setError(reason.message || "Unable to load verification settings."); });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      clearTimeout(expiry);
+    };
   }, [endpoint, token]);
 
   async function submit(action: "setup" | "confirm" | "methods") {
@@ -44,6 +69,15 @@ export default function AdminVerification({ api, token }: { api: string; token: 
         body: JSON.stringify(action === "confirm" ? { code } : action === "setup" ? { password } : { ...selection, password }),
       });
       const body = await response.json();
+      if (response.status === 403 && (body.code === "RECENT_SIGN_IN_REQUIRED" ||
+          body.message === "Sign in again before changing verification settings.")) {
+        setSetup(null);
+        setCode("");
+        setPassword("");
+        setNeedsSignIn(true);
+        setError(signInMessage);
+        return;
+      }
       if (!response.ok) throw Error(body.message);
       setPassword("");
       if (action === "setup") {
@@ -54,7 +88,10 @@ export default function AdminVerification({ api, token }: { api: string; token: 
         setSelection(body.data);
         setSetup(null);
         setCode("");
-        setMessage(action === "confirm" ? "Authenticator enabled." : "Verification methods saved.");
+        setMessage(action === "confirm" ? "Authenticator enabled."
+          : methods?.authenticator && !body.data.authenticator
+            ? "Google Authenticator removed. Your next sign-in code will be sent by email."
+            : "Verification methods saved.");
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to update verification settings.");
@@ -78,13 +115,14 @@ export default function AdminVerification({ api, token }: { api: string; token: 
   }
 
   const changed = methods && selection && (methods.email !== selection.email || methods.authenticator !== selection.authenticator);
+  const switchingToEmail = methods?.authenticator && selection?.email && !selection.authenticator;
   return (
     <section className="securityPanel" aria-labelledby="admin-verification-heading">
       <div className="securityCopy">
         <h2 id="admin-verification-heading">Two-step verification</h2>
         <p>Use email codes or Google Authenticator. Keep at least one method enabled.</p>
       </div>
-      {selection && methods && <form onSubmit={save}>
+      {selection && methods && !needsSignIn && <form onSubmit={save}>
         {setup ? <>
           <p>In Google Authenticator, tap + and choose Scan a QR code.</p>
           <img className="securitySetupQr" src={setup.qr} width={240} height={240} alt="Authenticator setup QR code" />
@@ -110,13 +148,21 @@ export default function AdminVerification({ api, token }: { api: string; token: 
             Google Authenticator
           </label>
           <label>Current password
-            <input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
+            <input ref={passwordInput} type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
           </label>
+          {methods.authenticator && !switchingToEmail && <button type="button" disabled={busy} onClick={() => {
+            setSelection({ email: true, authenticator: false });
+            setError("");
+            setMessage("");
+            passwordInput.current?.focus();
+          }}>Switch to email codes</button>}
           {!methods.authenticator && <button type="button" disabled={busy || !password} onClick={() => void submit("setup")}>Set up Google Authenticator</button>}
-          <button disabled={busy || !changed || (!selection.email && !selection.authenticator)}>Save verification methods</button>
+          {switchingToEmail && <p>Enter your current password to remove Google Authenticator and receive sign-in codes by email.</p>}
+          <button disabled={busy || !changed || !password || (!selection.email && !selection.authenticator)}>{switchingToEmail ? "Confirm switch to email" : "Save verification methods"}</button>
         </>}
       </form>}
       {error && <p className="error" role="alert">{error}</p>}
+      {needsSignIn && <button type="button" onClick={onSignOut}>Sign out and sign in again</button>}
       {message && <p className="success" role="status">{message}</p>}
     </section>
   );

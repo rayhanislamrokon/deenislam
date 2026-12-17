@@ -2980,28 +2980,47 @@ button {
   text-decoration: underline;
 }
 
-.railcard .daily-hadith-preview {
+.railcard .daily-reading-preview {
   display: block;
   color: inherit;
   text-decoration: none;
 }
 
-.railcard .daily-hadith-preview p,
-.railcard .daily-hadith-preview blockquote {
+.railcard .daily-reading-preview p,
+.railcard .daily-reading-preview blockquote {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
 }
 
-.railcard .daily-hadith-preview p {
+.railcard .daily-reading-preview p {
   -webkit-line-clamp: 3;
   max-block-size: 4.8em;
 }
 
-.railcard .daily-hadith-preview blockquote {
+.railcard .daily-reading-preview blockquote {
   -webkit-line-clamp: 2;
   max-block-size: 3.1em;
+}
+
+.railcard .daily-ayah-source {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daily-ayah-card .daily-reading-preview p {
+  font-size: 21px;
+  margin-top: 10px;
+  -webkit-line-clamp: 2;
+  max-block-size: 3.2em;
+}
+
+.daily-ayah-card .daily-reading-preview blockquote {
+  -webkit-line-clamp: 1;
+  max-block-size: 1.55em;
 }
 
 .aicard {

@@ -61,11 +61,17 @@ const field = (account, key) => account[key] === undefined ? { $exists: false } 
 async function handleAdminMfa(req, res, admins, account, claims, secret) {
   res.set('Cache-Control', 'no-store');
   const path = req.path.replace(/^\/api\/admin\/security\/?/, '');
-  if (req.method === 'GET' && !path) return res.json({ data: methods(account) });
+  const remainingMs = Number.isFinite(claims.mfaAt)
+    ? Math.max(0, claims.mfaAt + 10 * 60_000 - Date.now())
+    : 0;
+  if (req.method === 'GET' && !path) return res.json({ data: methods(account), remainingMs });
   if (req.method !== 'POST' || !['setup', 'confirm', 'methods'].includes(path))
     return res.status(404).json({ message: 'Security action not found.' });
-  if (!Number.isFinite(claims.mfaAt) || Date.now() - claims.mfaAt > 10 * 60_000)
-    return res.status(403).json({ message: 'Sign in again before changing verification settings.' });
+  if (!remainingMs)
+    return res.status(403).json({
+      code: 'RECENT_SIGN_IN_REQUIRED',
+      message: 'Sign out and sign in again before changing verification settings.',
+    });
 
   const filter = { _id: account._id, active: true, passwordHash: account.passwordHash,
     mfaSecret: field(account, 'mfaSecret'), mfaEmailEnabled: field(account, 'mfaEmailEnabled') };

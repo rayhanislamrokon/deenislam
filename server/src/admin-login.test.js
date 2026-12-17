@@ -18,7 +18,12 @@ function authenticatorCode(key, step) {
  const digest=crypto.createHmac('sha1',Buffer.from(bytes)).update(counter).digest();
  return String((digest.readUInt32BE(digest[19]&15)&0x7fffffff)%1_000_000).padStart(6,'0');
 }
-test('admin login verifies email or authenticator, limits attempts, and prevents replay and lockout',async()=>{
+test('admin login verifies email or authenticator, limits attempts, and prevents replay and lockout',async(t)=>{
+ for (const key of ['SMTP_HOST','SMTP_USER','SMTP_PASS']) {
+  const previous=process.env[key];
+  process.env[key]='test';
+  t.after(()=>{ if(previous===undefined) delete process.env[key]; else process.env[key]=previous; });
+ }
  const account={_id:'test-admin',email:'admin@example.com',active:true,role:'super_admin',passwordHash:await bcrypt.hash('test-password',4)};
  const matches=q=>Object.entries(q).every(([k,v])=>k==='$or'?v.some(matches):v&&typeof v==='object'&&!(v instanceof Date)?Object.entries(v).every(([op,x])=>op==='$exists'?(account[k]!==undefined)===x:op==='$lte'?account[k]<=x:op==='$gt'?account[k]>x:op==='$lt'?account[k]<x:false):account[k]===v);
  const update=u=>{Object.assign(account,u.$set);for(const k in u.$unset)delete account[k];for(const k in u.$inc)account[k]=(account[k]||0)+u.$inc[k];};
@@ -66,5 +71,12 @@ test('admin login verifies email or authenticator, limits attempts, and prevents
   assert.equal((await post('verify-login-code',{challengeId:replay.data.challengeId,code:currentCode})).status,400);
   account.loginCodeAttempts=0;account.loginCodeExpiresAt=new Date(0);
   assert.equal((await post('verify-login-code',{challengeId:next.data.challengeId,code:nextCode})).status,400);
+  const switched=await post('security/methods',{email:true,authenticator:false,password:'test-password'},session);
+  assert.equal(switched.status,200);
+  assert.deepEqual(switched.data,{email:true,authenticator:false});
+  assert.equal(account.mfaSecret,undefined);
+  delete account.loginCodeSentAt;
+  const emailLogin=await post('login',{email:account.email,password:'test-password'});
+  assert.equal(emailLogin.data.method,'email');
  } finally {await new Promise(r=>server.close(r));}
 });

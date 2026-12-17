@@ -528,6 +528,16 @@ export default function Home() {
     window.addEventListener("deenislam-admin-session", refresh);
     return () => window.removeEventListener("deenislam-admin-session", refresh);
   }, []);
+  function signOut() {
+    sessionStorage.removeItem("deenislam_admin_token");
+    sessionStorage.removeItem("deenislam_admin_email");
+    setConnected(false);
+    setToken("");
+    setAdminProfile(null);
+    setPassword("");
+    setMessage("");
+  }
+
   async function openSession(sessionToken: string) {
     const sessionResponse = await fetch(api.replace(/\/$/, "") + "/api/admin/session", {
       headers: { Authorization: "Bearer " + sessionToken }, cache: "no-store",
@@ -2248,15 +2258,7 @@ export default function Home() {
         </nav>
         <button
           className='logout'
-          onClick={() => {
-            sessionStorage.removeItem("deenislam_admin_token");
-            sessionStorage.removeItem("deenislam_admin_email");
-            setConnected(false);
-            setToken("");
-            setAdminProfile(null);
-            setPassword("");
-            setMessage("");
-          }}
+          onClick={signOut}
         >
           ↪ Sign out
         </button>
@@ -4495,7 +4497,7 @@ export default function Home() {
               </button>
             </form>
           </section>
-          <AdminVerification api={api} token={token} />
+          <AdminVerification api={api} token={token} onSignOut={signOut} />
         </div>)}
         {(view === "books" || view === "book-library") && (
           <section className='booksWorkspace'>
