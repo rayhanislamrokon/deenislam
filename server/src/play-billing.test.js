@@ -52,9 +52,10 @@ test("authenticated verification persists ownership, restores and reconciles a r
     };
     const accounts = {
       findOne: async q => premium.get(q.ownerKey), updateOne: async (q, update) => apply(premium, q.ownerKey, update) };
+    const purchaseKey = q => q.transactionId ?? [...payment].find(([, row]) => String(row._id) === String(q._id) && !row.superseded)?.[0];
     const purchases = {
-      findOne: async q => payment.get(q.transactionId),
-      updateOne: async (q, update) => apply(payment, q.transactionId, update),
+      findOne: async q => payment.get(purchaseKey(q)),
+      updateOne: async (q, update) => apply(payment, purchaseKey(q), update),
       find: q => {
         const rows = [...payment.values()].filter(row => String(row.userId) === String(q.userId) &&
           !row.superseded && (typeof q.planId === "string" ? row.planId === q.planId : !q.planId || row.planId !== q.planId.$ne) && (!q.entitled || (row.entitled && row.expiresAt > q.expiresAt.$gt)));
@@ -62,6 +63,8 @@ test("authenticated verification persists ownership, restores and reconciles a r
       },
     };
     let acknowledgements = 0;
+    let cancellations = 0;
+    let revocations = 0;
     let googleData;
     let unavailable = false;
     const router = createPlayBillingRouter({
@@ -72,6 +75,18 @@ test("authenticated verification persists ownership, restores and reconciles a r
       getPublisherClient: async () => ({
         request: async args => {
           if (unavailable) throw new Error("test upstream unavailable");
+          if (args.url.endsWith(":cancel")) {
+            assert.equal(args.method, "POST");
+            assert.equal(args.data.cancellationContext.cancellationType, "USER_REQUESTED_STOP_RENEWALS");
+            cancellations++;
+            googleData.lineItems[0].autoRenewingPlan.autoRenewEnabled = false;
+            return {};
+          }
+          if (args.url.endsWith(":revoke")) {
+            assert.deepEqual(args.data.revocationContext, { proratedRefund: {} });
+            revocations++;
+            return {};
+          }
           if (args.method === "POST") {
             acknowledgements++;
             googleData.acknowledgementState = "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED";
@@ -110,6 +125,22 @@ test("authenticated verification persists ownership, restores and reconciles a r
     googleData.lineItems[0].expiryTime = expiryAfterRenewal.toISOString();
     assert.equal((await request("restore", owner, {})).value.data[0].active, true);
     assert.equal(premium.get("user:" + owner).playPremiumUntil.toISOString(), expiryAfterRenewal.toISOString());
+    const premiumPurchase = [...payment.values()][0];
+    premiumPurchase._id = new ObjectId();
+    googleData.lineItems[0].autoRenewingPlan.autoRenewEnabled = true;
+    const cancel = router.stack.find(layer => [].concat(layer.route.path).includes("/api/admin/billing-history/:id/cancel-renewal")).route.stack[0].handle;
+    const cancellation = async adminRole => {
+      const res = { code: 200, status(code) { this.code = code; return this; }, json() { return this; } };
+      await cancel({ admin: { adminRole, adminId: "test-admin" }, params: { id: String(premiumPurchase._id) } }, res);
+      return res.code;
+    };
+    assert.equal(await cancellation("admin"), 403);
+    assert.equal(await cancellation("super_admin"), 200);
+    assert.equal(await cancellation("super_admin"), 200);
+    assert.equal(cancellations, 1);
+    assert.ok([...payment.values()][0].renewalCancelledAt instanceof Date);
+    assert.equal([...payment.values()][0].autoRenew, false);
+    assert.equal(premium.get("user:" + owner).playPremiumUntil.toISOString(), expiryAfterRenewal.toISOString());
     googleData.subscriptionState = "SUBSCRIPTION_STATE_ON_HOLD";
     assert.equal((await request("restore", owner, {})).value.data[0].active, false);
     assert.equal(premium.get("user:" + owner).playPremiumUntil, null);
@@ -126,6 +157,19 @@ test("authenticated verification persists ownership, restores and reconciles a r
     assert.equal(purchase.value.data.active, true);
     assert.deepEqual(premium.get("user:" + owner).playAdFreeUntil, tomorrow);
     assert.equal(premium.get("user:" + owner).playPremiumUntil, null);
+    const adFreeRow = [...payment.values()].find(row => row.productId === adFree.productId);
+    adFreeRow._id = new ObjectId();
+    const revoke = async (refund) => {
+      const res = { code: 200, status(code) { this.code = code; return this; }, json() { return this; } };
+      await cancel({ admin: { adminRole: "super_admin", adminId: "test-admin" }, params: { id: String(adFreeRow._id) }, path: "/api/admin/billing-history/example/revoke-access", body: { refund } }, res);
+      return res.code;
+    };
+    assert.equal(await revoke(undefined), 400);
+    assert.equal(await revoke("prorated"), 200);
+    assert.equal(await revoke("prorated"), 200);
+    assert.equal(revocations, 1);
+    assert.equal(premium.get("user:" + owner).playAdFreeUntil, null);
+    assert.equal((await request("verify", owner, { purchaseToken: "ad-free-fixture-token" })).value.data.active, false);
 
   } finally {
     for (const [i, key] of ["PLAY_BILLING_PLAN_MAP", "PLAY_BILLING_SECRET"].entries()) {

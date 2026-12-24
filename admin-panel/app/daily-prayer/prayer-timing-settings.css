@@ -1,0 +1,83 @@
+.timing-settings {
+  --timing-green: #077447;
+  --timing-ink: #173e33;
+  max-width: 1080px;
+  margin: 17px auto 24px;
+  padding: clamp(12px, 2.8vw, 28px);
+  background: #f3f9f4;
+  color: var(--timing-ink);
+  border: 1px solid #d8e7dc;
+  border-radius: 20px;
+}
+
+.timing-settings .timing-heading,
+.timing-settings .timing-zone,
+.timing-settings .timing-hero-main,
+.timing-settings .timing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.timing-settings h2 { margin: 0; color: var(--timing-ink); font-size: clamp(21px, 3vw, 30px); }
+.timing-settings p { margin: 6px 0 0; color: #4f675b; font-size: 13px; }
+.timing-settings .timing-zone { align-items: end; }
+.timing-settings .timing-zone input { min-width: 180px; }
+.timing-settings .timing-zone-notice { margin-top: 12px; }
+.timing-settings label { display: grid; gap: 5px; font-size: 12px; font-weight: 700; }
+.timing-settings input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px; border: 1px solid #c9ded0; border-radius: 9px; background: #fff; color: var(--timing-ink); }
+.timing-settings .timing-zone button,
+.timing-settings .timing-actions button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 0; border-radius: 9px; color: #fff; background: var(--timing-green); font-weight: 700; cursor: pointer; }
+.timing-settings button:disabled { opacity: .55; cursor: default; }
+.timing-settings :is(input, button):focus-visible { outline: 2px solid #bc922d; outline-offset: 2px; }
+
+.timing-settings .timing-hero {
+  margin-top: 18px;
+  padding: clamp(12px, 2.8vw, 24px);
+  border-radius: 17px;
+  background: radial-gradient(ellipse at 95% 10%, #158c55, transparent 56%), linear-gradient(135deg, #075237, #077744);
+  color: #fff;
+  box-shadow: 0 4px 12px #135b3e24;
+}
+
+.timing-settings .timing-hero-main { align-items: flex-start; }
+.timing-settings .timing-hero-name { display: block; font: 700 22px Georgia, serif; color: #e0f3e6; }
+.timing-settings .timing-hero-main strong { display: block; margin: 4px 0; font: 700 clamp(29px, 5vw, 44px) Georgia, serif; }
+.timing-settings .timing-hero-main small { color: #d8ede0; }
+.timing-settings .timing-hero-icon,
+.timing-settings .timing-steps button span { display: grid; place-items: center; border-radius: 50%; border: 1px solid #ffffff55; background: #ffffff18; }
+.timing-settings .timing-hero-icon { width: 46px; height: 46px; }
+.timing-settings .timing-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 18px; }
+.timing-settings .timing-steps button { display: grid; justify-items: center; gap: 4px; min-height: 48px; padding: 2px 0; border: 0; background: transparent; color: #e7f5ec; font-size: clamp(9px, 1.5vw, 12px); font-weight: 700; cursor: pointer; }
+.timing-settings .timing-steps button span { width: 34px; height: 34px; }
+.timing-settings .timing-steps button[aria-pressed="true"] { color: #ffe49a; }
+.timing-settings .timing-steps button[aria-pressed="true"] span { color: #194b31; background: #ffdb77; }
+
+.timing-settings .timing-fields { min-inline-size: 0; margin: 14px 0 0; padding: 0; border: 0; }
+.timing-settings .timing-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.timing-settings .timing-rows { overflow: hidden; border: 1px solid #dce8df; border-radius: 14px; background: #fff; }
+.timing-settings .timing-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; border-left: 3px solid transparent; }
+.timing-settings .timing-offsets { display: flex; gap: 8px; }
+.timing-settings .timing-offset { width: 66px; }
+.timing-settings .timing-row + .timing-row { border-top: 1px solid #e5ede7; }
+.timing-settings .timing-row-active { border-left-color: #d5a83e; background: #edf6ef; }
+.timing-settings .timing-row-icon { display: grid; width: 28px; place-items: center; color: var(--timing-green); }
+.timing-settings .timing-row-copy strong { font: 700 18px Georgia, serif; }
+.timing-settings .timing-comparison { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
+.timing-settings .timing-comparison span { white-space: nowrap; padding: 4px 6px; border: 1px solid #d9e6dc; border-radius: 6px; color: var(--timing-ink); background: #f8fbf8; font-size: 11px; font-weight: 700; }
+.timing-settings .timing-clock-edit { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid #b9dbc3; border-radius: 6px; background: #e4f3e8; }
+.timing-settings .timing-clock-edit input { width: auto; min-height: 26px; padding: 2px 4px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+.timing-settings .timing-comparison small { font-size: 9px; font-weight: 600; color: #536e5c; }
+.timing-settings h3 { margin: 16px 0 7px; font: 700 18px Georgia, serif; }
+.timing-settings .timing-actions { margin-top: 14px; }
+.timing-settings .timing-actions button { margin-inline-start: auto; }
+
+@media (max-width: 420px) {
+  .timing-settings .timing-row { grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 9px 6px; }
+  .timing-settings .timing-offsets { grid-column: 2; }
+  .timing-settings .timing-zone { width: 100%; }
+  .timing-settings .timing-zone label { flex: 1; min-width: 100px; }
+  .timing-settings .timing-zone input { min-width: 0; }
+}

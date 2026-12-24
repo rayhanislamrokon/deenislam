@@ -97,7 +97,9 @@ function createBooksRouter(getBooks, adminKey) {
         ...visibleOnPlatform(req),
       });
       if (!item) return res.status(404).json({ message: "Book not found." });
-      res.json({ data: publicBook(item, true) });
+      const data = publicBook(item, true);
+      if (req.query.view === "reader" && data.pages.length) delete data.content;
+      res.json({ data });
     } catch (e) {
       res.status(500).json({ message: "Unable to load this book." });
     }

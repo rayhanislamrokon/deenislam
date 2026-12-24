@@ -2,6 +2,7 @@
 import SupportingFoundationsManager from "./components/SupportingFoundationsManager";
 import { HomepagePopupManager } from "./components/HomepagePopupManager";
 import { IslamicQuestionsManager } from "./components/IslamicQuestionsManager";
+import PrayerTimingSettings from "./daily-prayer/PrayerTimingSettings";
 import "./admin-workspace-nav.css";
 import NavIcon from "./components/AdminNavIcon";
 import BookCoverImages, { bookCoverImages, type BookCoverImage, type BookCoverImagesHandle, type CoverUploadResult } from "./components/BookCoverImages";
@@ -358,6 +359,7 @@ export default function Home() {
       | "supporting-foundations"
       | "duas"
       | "daily-prayer"
+      | "prayer-time-adjustments"
       | "about-content"
       | "privacy-content"
       | "terms-content"
@@ -1958,6 +1960,16 @@ export default function Home() {
               <NavIcon name="prayer" />
               <span>Daily Prayer Control</span>
             </button>
+            {adminRole === "super_admin" && (
+              <button
+                className={view === "prayer-time-adjustments" ? "active" : ""}
+                aria-current={view === "prayer-time-adjustments" ? "page" : undefined}
+                onClick={() => setView("prayer-time-adjustments")}
+              >
+                <NavIcon name="prayer" />
+                <span>Prayer Time Adjustments</span>
+              </button>
+            )}
             <button
               data-permission='masala.manage'
               className={view === "masala" ? "active" : ""} aria-current={view === "masala" ? "page" : undefined}
@@ -2724,6 +2736,9 @@ export default function Home() {
               style={{ width: "100%", height: "100%", border: 0 }}
             />
           </section>
+        )}
+        {view === "prayer-time-adjustments" && adminRole === "super_admin" && (
+          <PrayerTimingSettings api={api} />
         )}
         {view === "about-content" && (
           <section

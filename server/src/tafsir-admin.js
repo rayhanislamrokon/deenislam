@@ -562,7 +562,9 @@ async function fetchQuranComSources() {
     return quranComSourcesCache;
   }
   try {
-    const res = await fetch("https://api.quran.com/api/v4/resources/tafsirs");
+    const res = await fetch("https://api.quran.com/api/v4/resources/tafsirs", {
+      signal: AbortSignal.timeout(4000),
+    });
     if (!res.ok) return quranComSourcesCache || [];
     const json = await res.json();
     if (Array.isArray(json.tafsirs)) {
@@ -827,7 +829,7 @@ function createTafsirRouter(getCollection, adminKey, jwtSecret) {
         if (proxyId && /^\d+$/.test(proxyId)) {
           try {
             const quranComUrl = `https://api.quran.com/api/v4/tafsirs/${proxyId}/by_ayah/${surahNumber}:${ayahNumber}`;
-            const qcRes = await fetch(quranComUrl);
+            const qcRes = await fetch(quranComUrl, { signal: AbortSignal.timeout(6000) });
             if (qcRes.ok) {
               const qcJson = await qcRes.json();
               const record = qcJson.tafsir?.text

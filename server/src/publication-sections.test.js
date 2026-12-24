@@ -7,7 +7,55 @@ const {createAdminAccess}=require('./admin-access');
 const {createContentApprovalRouter}=require('./content-approval');
 const {createAppAdminRouter}=require('./admin-panel');
 const {createBooksRouter}=require('./books-admin');
+const {createPrayerTimingSettingsRouter}=require('./prayer-timing-settings');
 const secret='publication-sections-test';
+test('prayer timing changes apply to the selected time zone only after approval', async () => {
+  const settings = memoryCollection();
+  const requests = memoryCollection();
+  const admins = { findOne: async ({ email }) => ({
+    email, active: true, role: email === 'super@test.local' ? 'super_admin' : 'admin',
+    permissions: ['daily_prayer.manage'],
+  }) };
+  const app = express();
+  let approval;
+  app.use(express.json(), createAdminAccess(() => admins, secret, ''));
+  app.use((req, res, next) => approval(req, res, next));
+  app.use(createPrayerTimingSettingsRouter(() => settings));
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const port = server.address().port;
+  approval = createContentApprovalRouter(() => requests, secret, port);
+  const call = (path, method = 'GET', body, email = 'editor@test.local') => fetch(`http://127.0.0.1:${port}${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt.sign({ role: 'admin', email }, secret)}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const path = '/api/admin/daily-prayer/timing-settings/Asia%2FDhaka';
+  const publicPath = '/api/prayer-timing-settings?timeZone=';
+  const offsets = { Fajr: -3, Sunrise: 0, Dhuhr: 2, Asr: 0, Maghrib: 1, Isha: 0 };
+  try {
+    const queued = await call(path, 'PUT', { offsets });
+    assert.equal(queued.status, 202);
+    assert.deepEqual((await (await call(publicPath + 'Asia%2FDhaka')).json()).data.offsets, {});
+    const { data: { requestId } } = await queued.json();
+    const approved = await call(`/api/admin/content-requests/${requestId}`, 'PATCH', { decision: 'approve', revision: 1 }, 'super@test.local');
+    assert.equal(approved.status, 200, await approved.text());
+    assert.deepEqual((await (await call(publicPath + 'Asia%2FDhaka')).json()).data.offsets, offsets);
+    assert.deepEqual((await (await call(publicPath + 'Europe%2FLondon')).json()).data.offsets, {});
+    const londonOffsets = { ...offsets, Fajr: 5 };
+    const londonPath = '/api/admin/daily-prayer/timing-settings/Europe%2FLondon';
+    const london = await call(londonPath, 'PUT', { offsets: londonOffsets, endOffsets: { Fajr: -4, Isha: 0 } }, 'super@test.local');
+    assert.equal(london.status, 200);
+    assert.deepEqual((await (await call(publicPath + 'Europe%2FLondon')).json()).data.offsets, londonOffsets);
+    assert.deepEqual((await (await call(publicPath + 'Europe%2FLondon')).json()).data.endOffsets, { Fajr: -4, Isha: 0 });
+    assert.equal((await call(londonPath, 'PUT', { offsets: londonOffsets }, 'super@test.local')).status, 200);
+    assert.deepEqual((await (await call(publicPath + 'Europe%2FLondon')).json()).data.endOffsets, { Fajr: -4, Isha: 0 });
+    assert.deepEqual((await (await call(publicPath + 'Asia%2FDhaka')).json()).data.offsets, offsets);
+    assert.equal((await call(path, 'PUT', { offsets: { ...offsets, Fajr: 31 } }, 'super@test.local')).status, 400);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
 const factories={masala:'createMasalaRouter',prophets:'createProphetsRouter','islamic-history':'createIslamicHistoryRouter','islamic-lifestyle':'createLifestyleRouter',blogs:'createBlogsRouter',duas:'createDuaRouter'};
 factories.hadith='createHadithRouter';factories.tafsir='createTafsirRouter';
 const modules={'islamic-lifestyle':'lifestyle',blogs:'blog',duas:'dua'};

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { uploadManagedImage } from "../lib/imageUpload";
 import TaskSourceFields from "./TaskSourceFields";
+import PrayerTimingSettings from "./PrayerTimingSettings";
 const API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 ).replace(/\/$/, "");
@@ -371,6 +372,7 @@ export default function DailyPrayerControl() {
         </b>
       </header>
       {message && <div className="message">{message}</div>}
+      <PrayerTimingSettings api={API} />
       <section className="layout">
         <form className="panel editor" onSubmit={save}>
           <div className="panelHead">

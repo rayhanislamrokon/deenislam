@@ -1,4 +1,6 @@
 "use client";
+import { dailyProgressKey, readRecentReading, type ReadingEntry } from "./reading-progress";
+import { homeLocaleFromPath, homeLocalePaths, type HomeLocale } from "./home-locales";
 import { useEffect, useMemo, useState } from "react";
 import { FeatureWorkspace } from "./components/FeatureWorkspace";
 import { ContentStatusBadge, type ContentDates } from "./components/ContentStatusBadge";
@@ -96,6 +98,7 @@ import {
   type WebTranslationTable,
 } from "./services/webTranslation";
 import { detectWebLocale } from "./services/localePreference";
+import { shiftPrayerClock, usePrayerTimingOffsets } from "./services/prayerTimingSettings";
 const WEB_API = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:6002"
 ).replace(/\/$/, "");
@@ -276,29 +279,23 @@ const formatCountdown = (milliseconds: number) => {
     s = seconds % 60;
   return [h, m, s].map((value) => String(value).padStart(2, "0")).join(":");
 };
-const books = [
-  [
-    "Surah Al-Baqarah",
-    "Page 42 · 15%",
-    15,
-    "/images/library/sahih-bukhari.png",
-  ],
-  [
-    "Riyad us-Saliheen",
-    "Chapter 12 · 40%",
-    40,
-    "/images/library/sahih-muslim.png",
-  ],
-  ["40 Hadith Nawawi", "Hadith 8 · 65%", 65, "/images/library/nawawi.png"],
-  ["Al-Adab Al-Mufrad", "Chapter 3 · 22%", 22, "/images/library/muwatta.png"],
-] as const;
 const tasks = [
-  ["🕌", "Five Daily Prayers", "Complete all prayers", "3/5", 60],
-  ["📘", "Today’s Dua", "Read today’s dua", "0/1", 12],
-  ["◌", "Today’s Zikr", "Complete zikr", "0/1", 8],
-  ["▣", "Quran Reading", "Read from Juz 1 – 2", "0/2", 20],
-  ["▢", "Today’s Question", "Answer the question", "0/1", 0],
+  ["prayers", "Five Daily Prayers", "Complete all prayers"],
+  ["dua", "Today?s Dua", "Read today?s dua"],
+  ["dhikr", "Today?s Zikr", "Complete zikr"],
+  ["quran", "Quran Reading", "Read from Juz 1 ? 2"],
+  ["question", "Today?s Question", "Answer the question"],
 ] as const;
+const readingStarters: ReadingEntry[] = [
+  { key: "quran", title: "Surah Al-Baqarah", href: "/quran/al-baqarah/surah-2", cover: "/images/library/sahih-bukhari.png", detail: "", percent: 0 },
+  { key: "riyad-us-saliheen", title: "Riyad us-Saliheen", href: "/islamic-books/riyad-us-saliheen", cover: "/images/library/sahih-muslim.png", detail: "", percent: 0 },
+  { key: "hadith-n", title: "40 Hadith Nawawi", href: "/hadith/forty-hadith-nawawi", cover: "/images/library/nawawi.png", detail: "", percent: 0 },
+  { key: "al-adab-al-mufrad", title: "Al-Adab Al-Mufrad", href: "/islamic-books", cover: "/images/library/muwatta.png", detail: "", percent: 0 },
+];
+type DailyProgress = {
+  prayers?: { status: string }[];
+  tasks?: { type: string; status: string; target?: number; progress?: number; subtitle?: string }[];
+};
 const extraRoutes = [
   "Profile",
   "Notifications",
@@ -425,9 +422,13 @@ const bnCopy: Record<string, string> = {
 };
 export default function Home({
   initialFeatureSlug,
+  initialLanguage,
 }: {
   initialFeatureSlug?: string;
+  initialLanguage?: HomeLocale;
 } = {}) {
+  const [recentReading, setRecentReading] = useState<ReadingEntry[]>([]);
+  const [dailyProgress, setDailyProgress] = useState<DailyProgress>({});
   const [active, setActive] = useState<string>(() => {
     if (initialFeatureSlug) {
       return (
@@ -441,8 +442,9 @@ export default function Home({
     return "Home";
   }),
     [activePrayer, setActivePrayer] = useState<PrayerName>("Dhuhr"),
-    [prayerTimes, setPrayerTimes] =
+    [basePrayerTimes, setPrayerTimes] =
       useState<Record<PrayerName, string>>(fallbackPrayerTimes),
+    [prayerZone, setPrayerZone] = useState("Asia/Dhaka"),
     [now, setNow] = useState(() => new Date(0)),
     [query, setQuery] = useState(""),
     [dark, setDark] = useState(false),
@@ -454,7 +456,7 @@ export default function Home({
     [account, setAccount] = useState<{ name: string; email: string } | null>(
       null,
     ),
-    [language, setLanguage] = useState<AppLanguage>("en"),
+    [language, setLanguage] = useState<AppLanguage>(initialLanguage ?? "en"),
     [countryCode, setCountryCode] = useState(""),
     [translations, setTranslations] = useState<WebTranslationTable>({}),
     [languageOpen, setLanguageOpen] = useState(false),
@@ -464,6 +466,10 @@ export default function Home({
     [dailyFeatured, setDailyFeatured] = useState<DailyFeaturedContent>(
       fallbackDailyFeatured,
     );
+  const prayerOffsets = usePrayerTimingOffsets(prayerZone);
+  const prayerTimes = useMemo(() => Object.fromEntries(prayerNames.map(name => [
+    name, shiftPrayerClock(basePrayerTimes[name], prayerOffsets[name]),
+  ])) as Record<PrayerName, string>, [basePrayerTimes, prayerOffsets]);
   const notificationDeviceId = () => {
     const key = "deenislam_web_notification_device";
     const existing = localStorage.getItem(key);
@@ -683,6 +689,7 @@ export default function Home({
         next[name] = cleanPrayerTime(timings[name]) || next[name];
       });
       setPrayerTimes(next);
+      setPrayerZone(data?.data?.meta?.timezone || "Asia/Dhaka");
     };
     const load = (latitude?: number, longitude?: number) => {
       const date = new Date(),
@@ -717,14 +724,15 @@ export default function Home({
         "deenislam_language",
       ) as AppLanguage | null;
       const manual = localStorage.getItem("deenislam_language_manual") === "1";
-      if (savedLanguage && HOME_LANGUAGES.some((item) => item.code === savedLanguage))
+      if (initialLanguage) localStorage.setItem("deenislam_language", initialLanguage);
+      else if (savedLanguage && HOME_LANGUAGES.some((item) => item.code === savedLanguage))
         setLanguage(savedLanguage);
       void detectWebLocale().then((detected) => {
         if (!active) return;
         setCountryCode(detected.country);
         localStorage.setItem("deenislam_web_country_code", detected.country);
         localStorage.setItem("deenislam_calendar_country", detected.country);
-        if (!manual) {
+        if (!manual && !initialLanguage) {
           setLanguage(detected.language);
           localStorage.setItem("deenislam_language", detected.language);
         }
@@ -777,6 +785,10 @@ export default function Home({
     setLanguageQuery("");
     localStorage.setItem("deenislam_language", value);
     localStorage.setItem("deenislam_language_manual", "1");
+    if (active === "Home" && HOME_LANGUAGES.some(item => item.code === value)) {
+      window.location.assign(homeLocalePaths[value]);
+      return;
+    }
     document.documentElement.lang = value;
     document.documentElement.dir = [
       "ar",
@@ -859,11 +871,13 @@ export default function Home({
   useEffect(() => {
     const sync = (updateSeo = true) => {
       const feature = featureFromPath(window.location.pathname);
+      const locale = homeLocaleFromPath(window.location.pathname);
+      if (locale) setLanguage(locale);
       setActive(feature);
       // Dynamic routes already receive their title/meta tags from
       // generateMetadata on the server. Mutating those tags while React is
       // still hydrating the route head causes a server/client mismatch.
-      if (updateSeo) applyClientSeo(window.location.pathname);
+      if (updateSeo && !locale) applyClientSeo(window.location.pathname);
     };
     sync(false);
     const handlePopState = () => sync(true);
@@ -876,7 +890,33 @@ export default function Home({
       localStorage.setItem("deenislam_theme", next ? "dark" : "light");
       return next;
     });
+  useEffect(() => {
+    if (active !== "Home") return;
+    const sync = () => {
+      setRecentReading(readRecentReading().slice(0, 4));
+      try {
+        setDailyProgress(JSON.parse(localStorage.getItem(dailyProgressKey()) || "{}") ?? {});
+      } catch {
+        setDailyProgress({});
+      }
+    };
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, [active]);
   const navigate = (feature: string, replace = false) => {
+    if (feature === "Home" && HOME_LANGUAGES.some(item => item.code === language)) {
+      const home = homeLocalePaths[language];
+      if (window.location.pathname.replace(/\/$/, "") !== home) {
+        if (replace) window.location.replace(home);
+        else window.location.assign(home);
+      }
+      return;
+    }
     setActive(feature);
     const path = feature === "Home" ? "/" : `/${featureSlug(feature)}`;
     if (window.location.pathname !== path)
@@ -913,14 +953,14 @@ export default function Home({
       ? [
           ...nav.map((x) => x[1]),
           ...features.map((x) => x[1]),
-          ...books.map((x) => x[0]),
+          ...recentReading.map(entry => entry.title),
         ]
           .filter(
             (x, i, a) => x.toLowerCase().includes(q) && a.indexOf(x) === i,
           )
           .slice(0, 6)
       : [];
-  }, [query]);
+  }, [query, recentReading]);
   const act = (text: string) => {
     setNotice(text);
     window.setTimeout(() => setNotice(""), 2200);
@@ -1475,21 +1515,19 @@ export default function Home({
               <section className='panel reading-panel'>
                 <Heading
                   title={t("Continue Reading")}
-                  onClick={() => act("Library opened")}
+                  onClick={() => navigate("Islamic Books")}
                 />
                 <div className='books'>
-                  {books.map(([title, meta, pct, cover], i) => (
-                    <article key={title}>
+                  {[...recentReading, ...readingStarters.filter(starter => !recentReading.some(entry => entry.key === starter.key))].slice(0, 4).map(({ key, title, detail, percent, cover, href }, i) => (
+                    <article key={key}>
                       <div className={`cover c${i}`}>
-                        <img src={cover} alt='' />
+                        {cover || readingStarters.some(starter => starter.key === key) ? <img src={cover || readingStarters.find(starter => starter.key === key)?.cover} alt='' /> : <DeenIcon name="Books" size={25} />}
                       </div>
                       <div>
-                        <strong>{title}</strong>
-                        <small>{meta}</small>
-                        <em>
-                          <i style={{ width: `${pct}%` }} />
-                        </em>
-                        <button onClick={() => act(`Continuing ${title}`)}>
+                        <strong>{t(title)}</strong>
+                        {(detail || percent !== undefined) && <small>{[detail, percent === undefined ? "" : `${percent}%`].filter(Boolean).join(" · ")}</small>}
+                        {percent !== undefined && <em><i style={{ width: `${percent}%` }} /></em>}
+                        <button onClick={() => window.location.assign(href)}>
                           {t("Continue")}
                         </button>
                       </div>
@@ -1501,25 +1539,25 @@ export default function Home({
               <section className='panel tasks-panel'>
                 <Heading
                   title={t("Daily Prayer")}
-                  onClick={() => act("Daily tasks opened")}
+                  onClick={() => navigate("Daily Prayer")}
                 />
                 <div className='tasks'>
-                  {tasks.map(([icon, title, sub, score, pct]) => (
-                    <button key={title} onClick={() => act(`${title} opened`)}>
-                      <i>
-                        <DeenIcon name={title} size={23} />
-                      </i>
+                  {tasks.map(([kind, title, sub]) => {
+                    const task = dailyProgress.tasks?.find(item => item.type === kind || (kind === "question" && item.type === "reflection"));
+                    const total = kind === "prayers" ? dailyProgress.prayers?.length || 5 : task?.target || 1;
+                    const done = kind === "prayers" ? dailyProgress.prayers?.filter(item => item.status === "completed").length ?? 0
+                      : task?.status === "completed" ? total : Math.min(total, task?.progress ?? 0);
+                    return <button key={kind} onClick={() => kind === "prayers" ? navigate("Daily Prayer") : window.location.assign(`/daily-prayer?task=${kind}`)}>
+                      <i><DeenIcon name={title} size={23} /></i>
                       <span>
                         <strong>{t(title)}</strong>
-                        <small>{t(sub)}</small>
-                        <b>{score}</b>
-                        <em>
-                          <u style={{ width: `${pct}%` }} />
-                        </em>
+                        <small>{task?.subtitle || t(sub)}</small>
+                        <b>{done}/{total}</b>
+                        <em><u style={{ width: `${100 * done / total}%` }} /></em>
                       </span>
-                      <b>→</b>
-                    </button>
-                  ))}
+                      <b aria-hidden="true">?</b>
+                    </button>;
+                  })}
                 </div>
               </section>
               <section className='promos'>

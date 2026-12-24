@@ -1287,9 +1287,21 @@
 
 #deen-site-footer.footer-responsive .footer-live-content .footer-socials{gap:10px!important;margin-top:18px!important;padding:4px 0!important;align-items:center!important;justify-content:center!important}
 
-#deen-site-footer.footer-responsive .footer-live-content .footer-socials a{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;flex:0 0 38px!important;padding:0!important;border:1px solid #d9b86e!important;border-radius:50%!important;background:#fffaf0!important;color:#08624d!important;box-shadow:0 2px 5px #58421c0a;transition:background .18s,color .18s,transform .18s}
+@container (min-width: 1400px) {
+  #deen-site-footer.footer-responsive .footer-live-content .footer-socials {
+    padding-left: 52px !important;
+  }
+}
 
-#deen-site-footer.footer-responsive .footer-live-content .footer-socials a svg{display:block!important;width:17px!important;height:17px!important;position:static!important;transform:none!important;margin:0!important}
+@container (min-width: 980px) and (max-width: 1399px) {
+  #deen-site-footer.footer-responsive .footer-live-content .footer-socials {
+    translate: 28px 0;
+  }
+}
+
+#deen-site-footer.footer-responsive .footer-live-content .footer-socials :is(a,.footer-social-placeholder){display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;flex:0 0 38px!important;padding:0!important;border:1px solid #d9b86e!important;border-radius:50%!important;background:#fffaf0!important;color:#08624d!important;box-shadow:0 2px 5px #58421c0a;transition:background .18s,color .18s,transform .18s}
+
+#deen-site-footer.footer-responsive .footer-live-content .footer-socials :is(a,.footer-social-placeholder) svg{display:block!important;width:17px!important;height:17px!important;position:static!important;transform:none!important;margin:0!important}
 
 #deen-site-footer.footer-responsive .footer-live-content .footer-socials a:hover{background:#08624d!important;color:#fff5d7!important;border-color:#08624d!important;transform:translateY(-2px)}
 
@@ -1445,5 +1457,122 @@
     font-size:12px!important;
     padding:16px 12px!important;
     margin:0!important;
+  }
+}
+
+#deen-site-footer.footer-responsive .footer-store {
+  margin-top: 6px;
+}
+
+#deen-site-footer.footer-responsive .footer-mobile-stores {
+  display: none;
+}
+
+#deen-site-footer.footer-responsive .footer-store-badge {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 144px;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #e1cc9e;
+  border-radius: 11px;
+  background: #fffdf7;
+  box-shadow: 0 2px 6px #48371912;
+  color: #133d32;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: normal;
+  text-wrap: balance;
+  text-decoration: none;
+}
+
+#deen-site-footer.footer-responsive .footer-store-badge svg {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 7px;
+  background: #f4f1e7;
+}
+
+#deen-site-footer.footer-responsive a.footer-store-badge:hover {
+  background: #f6ebd2;
+}
+
+#deen-site-footer.footer-responsive a.footer-store-badge:focus-visible {
+  outline: 2px solid #087451;
+  outline-offset: 3px;
+}
+
+@container (min-width: 600px) and (max-width: 1399px) {
+  #deen-site-footer.footer-responsive .footer-live-content .footer-socials {
+    gap: 7px !important;
+    justify-content: flex-end !important;
+  }
+
+  #deen-site-footer.footer-responsive .footer-live-content .footer-socials a {
+    width: 34px !important;
+    height: 34px !important;
+    flex-basis: 34px !important;
+  }
+
+  #deen-site-footer.footer-responsive .footer-store-badge {
+    grid-template-columns: 21px minmax(0, 1fr);
+    gap: 5px;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+
+  #deen-site-footer.footer-responsive .footer-store-badge svg {
+    width: 21px;
+    height: 21px;
+    padding: 3px;
+  }
+}
+
+@container (min-width: 600px) {
+  #deen-site-footer.footer-responsive .footer-live-content .footer-column {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #deen-site-footer.footer-responsive .footer-store {
+    margin-top: auto;
+    padding-block: 8px 112px;
+  }
+}
+
+@container (max-width: 599px) {
+  #deen-site-footer.footer-responsive .footer-column .footer-store {
+    display: none;
+  }
+
+  #deen-site-footer.footer-responsive .footer-mobile-stores {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #deen-site-footer.footer-responsive .footer-mobile-stores .footer-store-badge {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 64px;
+    padding: 6px 3px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  #deen-site-footer.footer-responsive .footer-mobile-stores .footer-store-badge svg {
+    width: 24px;
+    height: 24px;
   }
 }

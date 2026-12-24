@@ -2009,7 +2009,7 @@
 /* Effective desktop placement; important because legacy rules repeat below. */
 @media (min-width: 1251px) {
   .maincol>.hero blockquote {
-    right: 150px !important;
+    right: 62px !important;
     left: auto !important;
     top: 64px !important;
   }

@@ -1,4 +1,6 @@
 "use client";
+import { dailyProgressKey, saveRecentReading } from "../reading-progress";
+import { shiftPrayerClock, usePrayerTimingSettings } from "../services/prayerTimingSettings";
 import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 import { ArrowLeft, ArrowRight, Banknote, Bookmark, ChartNoAxesCombined, Coins, HandCoins, Info, LayoutGrid, List, Medal, Package, Plus, ReceiptText, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -1663,7 +1665,9 @@ function IslamicBooks({
   const navigateBook = (part: number | null, page = 0) => {
     if (!selected) return;
     setSelectedPart(part); setSelectedPage(page);
-    window.history.pushState({}, '', bookUrl(selected, part ?? undefined, page));
+    const href = bookUrl(selected, part ?? undefined, page);
+    window.history.pushState({}, '', href);
+    saveRecentReading({ key: selected.slug, title: selected.title, detail: part === null ? "" : `Part ${part + 1} ? Page ${page + 1}`, href, cover: selected.coverImageUrl ?? "" });
   };
   const open = async (item: LibraryBook, updateUrl = true, routePart: number | string | null = null, routePage = 0) => {
     if (!item.slug) return;
@@ -1683,6 +1687,7 @@ function IslamicBooks({
       const page = Math.min(Math.max(0, routePage), pages - 1);
       setSelected(book); setSelectedPart(part); setSelectedPage(page);
       const url = bookUrl(book, part ?? undefined, page);
+      saveRecentReading({ key: book.slug, title: book.title, detail: part === null ? "" : `Part ${part + 1} ? Page ${page + 1}`, href: url, cover: book.coverImageUrl ?? "" });
       if (updateUrl) window.history.pushState({}, '', url);
       else if (window.location.pathname !== url) window.history.replaceState({}, '', url);
     } catch (reason) {
@@ -2893,6 +2898,29 @@ function Quran({
     }, 200);
     return () => window.clearTimeout(timer);
   }, [selected]);
+  useEffect(() => {
+    if (!selected || tafsir || !Array.isArray(selected.ayahs)) return;
+    const ayahs = selected.ayahs;
+    const href = `/quran/${surahSlug(selected)}/surah-${selected.number}`;
+    const target = Number(new URLSearchParams(window.location.search).get("ayah"));
+    const save = (ayah: number) => saveRecentReading({
+      key: "quran", title: `Surah ${selected.englishName}`, detail: `Ayah ${ayah}`,
+      href: `${href}?ayah=${ayah}`, cover: "",
+      percent: Math.min(100, Math.round(100 * ayah / Math.max(1, ayahs.length))),
+    });
+    save(target || 1);
+    let reachedTarget = !target;
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).map(entry => Number(entry.target.id.split("-").pop())).sort((a, b) => a - b);
+      if (!reachedTarget && visible.includes(target)) reachedTarget = true;
+      if (reachedTarget && visible[0]) save(visible[0]);
+    }, { rootMargin: "-25% 0px -55% 0px" });
+    ayahs.forEach((ayah: { numberInSurah: number }) => {
+      const element = document.getElementById(`ayah-${selected.number}-${ayah.numberInSurah}`);
+      if (element) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, [selected, tafsir]);
   const closeSurah = () => {
     setSelected(null);
     window.history.pushState({}, "", tafsir ? "/tafsir" : "/quran");
@@ -3832,7 +3860,7 @@ function Prayer({ tracker }: { tracker: boolean }) {
     Maghrib: "17:40",
     Isha: "18:55",
   };
-  const [times, setTimes] = useState<Record<string, string>>(fallback),
+  const [baseTimes, setTimes] = useState<Record<string, string>>(fallback),
     [place, setPlace] = useState("Dhaka, Bangladesh"),
     [zone, setZone] = useState("Asia/Dhaka"),
     [error, setError] = useState(""),
@@ -3848,6 +3876,11 @@ function Prayer({ tracker }: { tracker: boolean }) {
       Isha: true,
     }),
     [prayed, setPrayed] = useState<Record<string, boolean>>({});
+  const { offsets, endOffsets } = usePrayerTimingSettings(zone);
+  const prayerRequest = useRef(0);
+  const times = useMemo(() => Object.fromEntries(Object.entries(baseTimes).map(([name, value]) => [
+    name, shiftPrayerClock(value, offsets[name === "NextFajr" ? "Fajr" : name]),
+  ])), [baseTimes, offsets]);
   const names = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"],
     clean = (value: string) => String(value || "").split(" ")[0],
     format = (value: string) => {
@@ -3858,8 +3891,7 @@ function Prayer({ tracker }: { tracker: boolean }) {
         minute: "2-digit",
       });
     },
-    dateStamp = () => {
-      const d = new Date();
+    dateStamp = (d = new Date()) => {
       return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
     };
   const applyTimes = (body: any, label: string) => {
@@ -3876,14 +3908,27 @@ function Prayer({ tracker }: { tracker: boolean }) {
     );
     setPlace(label);
   };
+  const loadPrayerTimes = async (endpoint: string, query: string, label: string) => {
+    const id = ++prayerRequest.current;
+    const request = async (stamp: string) => {
+      const response = await fetch(`https://api.aladhan.com/v1/${endpoint}/${stamp}?${query}&method=${method}`);
+      if (!response.ok) throw new Error("Prayer times unavailable");
+      return response.json();
+    };
+    const body = await request(dateStamp());
+    if (id !== prayerRequest.current) return;
+    applyTimes(body, label);
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    void request(dateStamp(tomorrow)).then(next => {
+      const fajr = clean(next?.data?.timings?.Fajr);
+      if (id === prayerRequest.current && fajr) setTimes(previous => ({ ...previous, NextFajr: fajr }));
+    }).catch(() => {});
+  };
   const loadDhaka = () => {
     setLoading(true);
     setError("");
-    fetch(
-      `https://api.aladhan.com/v1/timingsByCity/${dateStamp()}?city=Dhaka&country=Bangladesh&method=${method}`,
-    )
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
-      .then((body) => applyTimes(body, "Dhaka, Bangladesh"))
+    loadPrayerTimes("timingsByCity", "city=Dhaka&country=Bangladesh", "Dhaka, Bangladesh")
       .catch(() =>
         setError(
           "Live prayer times are unavailable. Showing saved Dhaka times.",
@@ -3903,13 +3948,7 @@ function Prayer({ tracker }: { tracker: boolean }) {
     navigator.geolocation?.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        fetch(
-          `https://api.aladhan.com/v1/timings/${dateStamp()}?latitude=${latitude}&longitude=${longitude}&method=${method}`,
-        )
-          .then((response) =>
-            response.ok ? response.json() : Promise.reject(),
-          )
-          .then((body) => applyTimes(body, "Your current location"))
+        loadPrayerTimes("timings", `latitude=${latitude}&longitude=${longitude}`, "Your current location")
           .catch(() => setError("Local prayer times could not be updated."))
           .finally(() => setLoading(false));
       },
@@ -3940,7 +3979,7 @@ function Prayer({ tracker }: { tracker: boolean }) {
       .map((name) => ({ name, date: prayerDate(times[name]) }))
       .find((item) => item.date > now) || {
       name: "Fajr",
-      date: prayerDate(times.Fajr, true),
+      date: prayerDate(times.NextFajr || times.Fajr, true),
     },
     currentIndex = Math.max(0, names.indexOf(upcoming.name));
   const duration = (ms: number) => {
@@ -3951,14 +3990,11 @@ function Prayer({ tracker }: { tracker: boolean }) {
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     },
     endTime = (index: number) => {
-      const next =
-          index < names.length - 1 ? times[names[index + 1]] : times.Fajr,
-        [h, m] = clean(next).split(":").map(Number),
-        date = new Date(2000, 0, 1, h, m - 1);
-      return date.toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit",
-      });
+      const name = names[index];
+      const nextKey = name === "Fajr" ? "Sunrise" : names[index + 1] || (baseTimes.NextFajr ? "NextFajr" : "Fajr");
+      const customEnd = endOffsets[name];
+      const next = (customEnd === undefined ? times : baseTimes)[nextKey];
+      return format(shiftPrayerClock(shiftPrayerClock(clean(next), -1), customEnd));
     };
   const gregorian = new Intl.DateTimeFormat("en-GB", {
       timeZone: zone,
@@ -4216,8 +4252,8 @@ const dailyFallbackTasks: WebDailyTask[] = [
     title: "Today's Dhikr",
     subtitle: "SubhanAllahi wa bihamdihi",
     rewardPoints: 20,
-    status: "inProgress",
-    progress: 35,
+    status: "pending",
+    progress: 0,
     target: 100,
   },
   {
@@ -4269,7 +4305,7 @@ function DailyTasks() {
   const [planDates, setPlanDates] = useState<ContentDates>({});
   const now = new Date(),
     today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
-    storage = `deenislam_daily_tasks_${today}`,
+    storage = dailyProgressKey(now),
     [tasks, setTasks] = useState<WebDailyTask[]>(dailyFallbackTasks),
     [prayers, setPrayers] = useState<WebDailyPrayer[]>(dailyFallbackPrayers),
     [focus, setFocus] = useState(
@@ -4389,6 +4425,14 @@ function DailyTasks() {
     if (!loading)
       localStorage.setItem(storage, JSON.stringify({ tasks, prayers, focus }));
   }, [tasks, prayers, focus, loading, storage]);
+  const openedHomeTask = useRef(false);
+  useEffect(() => {
+    if (loading || openedHomeTask.current) return;
+    openedHomeTask.current = true;
+    const type = new URLSearchParams(window.location.search).get("task");
+    const task = tasks.find(item => item.type === type || (type === "question" && item.type === "reflection"));
+    if (task) setActiveTask(task);
+  }, [loading, tasks]);
   const completeTask = (task: WebDailyTask) => {
     if (task.type === "dhikr") {
       setActiveTask(task);

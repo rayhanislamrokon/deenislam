@@ -31,6 +31,7 @@ const {
   startAdminAuditCleanup,
 } = require("./admin-audit");
 const { createDailyPrayerRouter } = require("./daily-prayer-admin");
+const { createPrayerTimingSettingsRouter } = require("./prayer-timing-settings");
 const { createHomeEventsRouter } = require("./home-events-admin");
 const { createHomepagePopupRouter } = require("./homepage-popup");
 const { createIslamicQuestionsRouter } = require("./islamic-questions");
@@ -1176,6 +1177,7 @@ app.use(
 );
 app.use(createHomeEventsRouter(() => homeEvents, jwtSecret));
 app.use(createHomepagePopupRouter(() => appSettings));
+app.use(createPrayerTimingSettingsRouter(() => appSettings));
 app.use(createNewsletterRouter(() => newsletterSubscribers, jwtSecret));
 app.use(createContentEngagementAdminRouter(() => analyticsEvents, jwtSecret));
 app.use(createDailyFeaturedContentRouter(() => appSettings, jwtSecret, { surahs: () => surahs, hadith: () => hadithContent }));
@@ -1400,9 +1402,13 @@ app.get("/api/quran/surahs/:number", async (req, res) => {
       return res
         .status(404)
         .json({ message: "Surah data has not been added yet." });
-    res.json({
-      data: (await localize([item], req.query.language, req.query.edition, req))[0],
-    });
+    const [data] = await localize([item], req.query.language, req.query.edition, req);
+    if (req.query.view === "tafsir") {
+      const { localizedNames, translationMeta, ...surah } = data;
+      surah.ayahs = data.ayahs.map(({ translations, pronunciations, ...ayah }) => ayah);
+      return res.json({ data: surah });
+    }
+    res.json({ data });
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: "Unable to load this Surah right now." });
@@ -1415,6 +1421,27 @@ app.get("/api/quran/juz/:number", async (req, res) => {
       return res
         .status(400)
         .json({ message: "Juz number must be between 1 and 30." });
+    if (req.query.view === "mushaf") {
+      const items = await surahs.aggregate([
+        { $match: { "ayahs.juz": number } },
+        { $sort: { number: 1 } },
+        { $project: {
+          _id: 0, number: 1, name: 1, englishName: 1,
+          englishNameTranslation: 1, revelationType: 1, localizedNames: 1,
+          ayahs: { $map: {
+            input: { $filter: { input: "$ayahs", as: "ayah", cond: { $eq: ["$$ayah.juz", number] } } },
+            as: "ayah",
+            in: {
+              number: "$$ayah.number", numberInSurah: "$$ayah.numberInSurah",
+              juz: "$$ayah.juz", page: "$$ayah.page", text: "$$ayah.text",
+            },
+          } },
+        } },
+      ]).toArray();
+      const sections = (await localize(items, req.query.language, "", req))
+        .map(({ localizedNames, ...section }) => section);
+      return res.json({ data: { number, sections } });
+    }
     const items = await surahs
         .find({ "ayahs.juz": number }, { projection: { _id: 0 } })
         .sort({ number: 1 })
@@ -1680,7 +1707,7 @@ app.get("/api/account/billing-history", async (req, res) => {
         .status(401)
         .json({ message: "Please sign in to view billing history." });
     const items = await billingTransactions
-      .find({ userId }, { projection: { _id: 0, userId: 0, tokenCiphertext: 0 } })
+      .find({ userId }, { projection: { _id: 0, userId: 0, tokenCiphertext: 0, renewalCancelledBy: 0, adminHistoryDeletedAt: 0, adminHistoryDeletedBy: 0, accessRevokedBy: 0 } })
       .sort({ purchasedAt: -1, createdAt: -1 })
       .limit(200)
       .toArray();

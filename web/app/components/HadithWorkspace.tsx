@@ -1,4 +1,5 @@
 "use client";
+import { saveRecentReading } from "../reading-progress";
 import { ContentStatusBadge, type ContentDates } from "./ContentStatusBadge";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen } from "lucide-react";
@@ -706,6 +707,11 @@ export function HadithWorkspace({
     const index = items.findIndex((row) => row.id === item.id);
     if (selected) {
       saveProgress(selected.id, item.no, index < 0 ? 0 : index);
+      saveRecentReading({
+        key: `hadith-${selected.id}`, title: selected.title, detail: `Hadith ${item.no}`,
+        href: `/hadith/${collectionSlug(selected)}/${hadithSlug(item.no)}`,
+        cover: selected.coverImageUrl || collectionCovers[selected.id] || "",
+      });
       window.history.pushState(
         {},
         "",

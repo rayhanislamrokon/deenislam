@@ -141,7 +141,10 @@ function createPlayBillingRouter({ client, purchases, accounts, users, optionalU
           (obfuscated && obfuscated !== accountId(config.key, userId)) || (!row && !linked && !obfuscated)) {
         throw failure(409, "Google Play could not match the purchase to this Deen Islam account.");
       }
-      if (row?.verifiedAt > observedAt) return { status: row.subscriptionState, active: row.entitled && !row.superseded && row.expiresAt > observedAt, productId: row.productId, expiresAt: row.expiresAt };
+      if (!snapshot?.revocation && row?.verifiedAt > observedAt) return { status: row.subscriptionState, active: row.entitled && !row.superseded && row.expiresAt > observedAt, productId: row.productId, expiresAt: row.expiresAt };
+      const revocation = snapshot?.revocation;
+      const revoked = Boolean(revocation || row?.accessRevokedAt);
+      const active = item.active && !revoked;
       await purchases().updateOne(query, {
         $setOnInsert: {
           provider: PROVIDER, transactionId, userId, source: "google_play_verified",
@@ -150,8 +153,9 @@ function createPlayBillingRouter({ client, purchases, accounts, users, optionalU
         $set: {
           tokenCiphertext: seal(config.key, token), productId: item.productId, basePlanId: item.basePlanId,
           productName: item.planId, planId: item.planId, durationMonths: item.months, expiresAt: item.expiresAt,
-          orderId: item.orderId, autoRenew: item.autoRenew, subscriptionState: item.state, entitled: item.active,
-          status: item.pending ? "pending" : item.active ? "paid" : "inactive",
+          orderId: item.orderId, autoRenew: item.autoRenew && !revoked, subscriptionState: item.state, entitled: active,
+          status: revoked ? "refunded" : item.pending ? "pending" : active ? "paid" : "inactive",
+          ...(revocation || {}),
           acknowledged: item.acknowledged, verifiedAt: observedAt,
         },
       }, { upsert: true, session });
@@ -167,7 +171,7 @@ function createPlayBillingRouter({ client, purchases, accounts, users, optionalU
         $setOnInsert: { ownerKey, verificationUserId: crypto.randomUUID(), createdAt: observedAt },
         $set: { playPremiumUntil: top?.expiresAt ?? null, playPremiumPlan: top?.planId ?? null, playPremiumUpdatedAt: observedAt, playAdFreeUntil: adFree?.expiresAt ?? null },
       }, { upsert: true, session });
-      return { status: item.state, active: item.active && !row?.superseded, productId: item.productId, expiresAt: item.expiresAt };
+      return { status: item.state, active: active && !row?.superseded, productId: item.productId, expiresAt: item.expiresAt };
     }));
 
     if (result.active && !item.acknowledged) {
@@ -187,6 +191,84 @@ function createPlayBillingRouter({ client, purchases, accounts, users, optionalU
     }
     return result;
   }
+
+  router.post(["/api/admin/billing-history/:id/cancel-renewal", "/api/admin/billing-history/:id/revoke-access"], async (req, res) => {
+    if (req.admin?.adminRole !== "super_admin") {
+      return res.status(403).json({ message: "Super Admin access is required." });
+    }
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ message: "Invalid billing record." });
+    }
+    const revoke = req.path?.endsWith("/revoke-access");
+    const refund = req.body?.refund;
+    if (revoke && !["full", "prorated"].includes(refund)) {
+      return res.status(400).json({ message: "Choose a full or prorated refund before revoking access." });
+    }
+
+    try {
+      const { key, mapping } = configuration();
+      if (!key) throw failure(503, "Google Play billing is not configured.");
+      const query = {
+        _id: new ObjectId(req.params.id), provider: PROVIDER,
+        superseded: { $ne: true },
+      };
+      const row = await purchases().findOne(query);
+      if (!row?.tokenCiphertext) throw failure(404, "Google Play subscription not found.");
+      if (revoke && row.accessRevokedAt) return res.json({ message: "Subscription access has already been revoked." });
+      const google = await getPublisherClient();
+      const token = unseal(key, row.tokenCiphertext);
+      const url = publisher + "/purchases/subscriptionsv2/tokens/" + encodeURIComponent(token);
+      const { data } = await google.request({ url, timeout: 10000 });
+      const item = verifiedSubscription(data, mapping);
+      if (!item || item.productId !== row.productId || (row.basePlanId && item.basePlanId !== row.basePlanId)) {
+        throw failure(409, "Google Play returned a different subscription. Refresh and try again.");
+      }
+      if (revoke) {
+        if (!item.active) {
+          await verify(token, row.userId, { key, mapping }, { data });
+          throw failure(409, "Google Play reports this subscription is inactive. The account has been synchronized.");
+        }
+        await google.request({
+          url: url + ":revoke", method: "POST", timeout: 10000,
+          data: { revocationContext: {
+            [refund === "full" ? "fullRefund" : "proratedRefund"]: {},
+            ...(data.etag ? { etag: data.etag } : {}),
+          } },
+        });
+        const observedAt = new Date();
+        await verify(token, row.userId, { key, mapping }, {
+          data: { ...data, subscriptionState: "SUBSCRIPTION_STATE_EXPIRED" },
+          observedAt,
+          revocation: { accessRevokedAt: observedAt, accessRevokedBy: req.admin.adminId, refundType: refund },
+        });
+        return res.json({ message: "Subscription access revoked. Google Play will process the selected refund." });
+      }
+      if (!(item.expiresAt > new Date()) || (!item.autoRenew && !item.active)) {
+        throw failure(409, "This subscription is no longer active.");
+      }
+      if (item.autoRenew) {
+        await google.request({
+          url: url + ":cancel",
+          method: "POST",
+          timeout: 10000,
+          data: { cancellationContext: {
+            cancellationType: "USER_REQUESTED_STOP_RENEWALS",
+            ...(data.etag ? { etag: data.etag } : {}),
+          } },
+        });
+      }
+      await purchases().updateOne(query, { $set: {
+        autoRenew: false,
+        ...(item.autoRenew ? { renewalCancelledAt: new Date(), renewalCancelledBy: req.admin.adminId } : {}),
+      } });
+      return res.json({ message: "Auto-renewal is off. Paid access continues until the current period ends." });
+    } catch (error) {
+      const status = error.response?.status;
+      if (status === 403) return res.status(502).json({ message: "Google Play rejected the billing service account's permission for this action." });
+      if ([409, 412].includes(status)) return res.status(409).json({ message: "The subscription changed in Google Play. Refresh and try again." });
+      return res.status(error.publicStatus || 502).json({ message: error.publicStatus ? error.message : "Unable to confirm this action with Google Play. Refresh and try again." });
+    }
+  });
 
   router.get("/api/account/google-play/catalog", guarded(async (req, userId) => {
     const config = configuration();
